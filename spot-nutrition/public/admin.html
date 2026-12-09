@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace gérant · Spot Nutrition</title>
+<meta name="claude:search" content="Espace de gestion des rendez-vous d'un centre de nutrition : agenda par jour, ajout manuel de rendez-vous, annulation et rétablissement, fiches clients avec téléphone et e-mail, réglages des prestations et des horaires. Interface de type carnet de rendez-vous en vert profond et mangue.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de travail clair et rapide, pensé pour le téléphone derrière le comptoir
+   IDEA: le carnet de rendez-vous du Spot, une page par jour avec les heures en marge
+   PICTURE: l'agenda lui-même, heures larges suspendues à gauche
+   COLOUR and TYPE: vert profond, mangue pour l'action principale, corail pour l'annulation ; Archivo + Inter
+   LAYOUT: barre de chiffres du jour, agenda en colonne, panneau d'ajout ; réglages dans un onglet */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0d1a14);--ink:light-dark(#13261d,#eef3ec);--soft:light-dark(#566a5e,#a9bbb0);
+--card:light-dark(#fff,#15261e);--line:light-dark(#dfe5dc,#284035);--green:#174d36;--green2:light-dark(#1f6a49,#2f8a62);--mango:#ffb43c;--coral:light-dark(#d9411f,#ff6d4f);--hero:light-dark(#174d36,#0f2a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,38px)}h2{font-size:24px}h3{font-size:18px}
+header{background:var(--hero);color:#fff}
+.top{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top b{font:800 19px Archivo,sans-serif}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:#ffffff26}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,26px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:0;font:700 15px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.main{background:var(--mango);color:#1b2a12}.btn.dark{background:var(--green2);color:#fff}.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:transparent;color:var(--coral);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:16px Inter,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+textarea{min-height:80px;resize:vertical}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+.err{color:var(--coral);font-size:14px;font-weight:500}
+.note{color:var(--soft);font-size:14px}
+.hidden{display:none!important}
+/* login */
+.login{max-width:420px;margin:8vh auto;display:grid;gap:16px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font:800 clamp(26px,4vw,36px) Archivo,sans-serif}
+.stat span{color:var(--soft);font-size:14px}
+.stat.hl{background:var(--green2);border-color:var(--green2);color:#fff}.stat.hl span{color:#d7ecdf}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{flex:1 1 200px;width:auto}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:light-dark(#e9eee6,#1a2d23);flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.dayh:first-child{margin-top:0}
+.dayh h3{font-size:19px}.dayh.today h3{color:var(--green2)}
+.rdv{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.rdv .h{font:800 24px Archivo,sans-serif;white-space:nowrap;line-height:1}
+.rdv .h small{display:block;font:500 13px Inter,sans-serif;color:var(--soft);margin-top:4px}
+.rdv .who{font-weight:700;font-size:17px}
+.rdv .who em{font-style:normal;font-weight:500;color:var(--soft);font-size:14px}
+.rdv .p{color:var(--green2);font-weight:600;font-size:15px}
+.rdv .c{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin-top:4px}
+.rdv .c a{color:inherit}
+.rdv .msg{margin-top:6px;font-size:14px;color:var(--soft);font-style:italic}
+.rdv .act{display:flex;flex-direction:column;gap:6px}
+.rdv.annule{opacity:.55}.rdv.annule .who{text-decoration:line-through}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#fde7e1,#3a1d16);color:var(--coral);margin-left:6px;vertical-align:middle}
+.badge.g{background:light-dark(#e7f2ea,#1d3a2c);color:var(--green2)}
+.empty{padding:28px;text-align:center;color:var(--soft)}
+form.add{display:grid;gap:12px}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500}.chk input{width:auto;min-height:0}
+.sticky{position:sticky;top:16px}
+/* réglages */
+.set{display:grid;gap:22px}
+.hgrid{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;align-items:center}
+.pedit{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:16px}
+.pedit .r3{display:grid;grid-template-columns:minmax(0,2fr) 110px minmax(0,1fr);gap:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;max-width:calc(100vw - 32px)}
+.demo{background:var(--mango);color:#1b2a12;text-align:center;font-size:14px;padding:8px 16px;font-weight:600}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sticky{position:static}#addCard{order:-1}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rdv{grid-template-columns:62px minmax(0,1fr)}.rdv .act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.r2,.pedit .r3{grid-template-columns:minmax(0,1fr)}.hgrid{grid-template-columns:90px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo hidden">Mode démonstration : données enregistrées dans ce navigateur uniquement (mot de passe : demo).</div>
+<header><div class="top"><b>Spot Nutrition · Espace gérant</b>
+  <nav id="tabs" class="hidden" role="tablist">
+    <button class="tab" role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
+    <button class="tab" role="tab" data-tab="reglages" aria-selected="false">Réglages</button>
+    <a class="tab" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Voir le site</a>
+    <button class="tab" id="logout">Déconnexion</button>
+  </nav></div></header>
+
+<main>
+  <form id="login" class="login card hidden">
+    <h1>Connexion</h1>
+    <p class="note">Accès réservé à la gérance du Spot.</p>
+    <label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn dark" type="submit">Se connecter</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+
+  <section id="agenda" class="hidden">
+    <div class="stats" id="stats"></div>
+    <div class="layout">
+      <div class="card">
+        <div class="tools">
+          <div class="seg" id="filters">
+            <button data-f="avenir" aria-pressed="true">À venir</button>
+            <button data-f="jour" aria-pressed="false">Aujourd'hui</button>
+            <button data-f="annules" aria-pressed="false">Annulés</button>
+            <button data-f="passes" aria-pressed="false">Passés</button>
+          </div>
+          <input type="search" id="q" placeholder="Rechercher un nom, un numéro, SN-…" aria-label="Rechercher">
+          <button class="btn ghost" id="csv" type="button">Copier en CSV</button>
+        </div>
+        <div id="list"></div>
+      </div>
+      <div class="card sticky" id="addCard">
+        <h2>Ajouter un rendez-vous</h2>
+        <p class="note">Pour un client venu au comptoir ou qui a appelé.</p>
+        <form class="add" id="addForm" novalidate>
+          <label>Prestation<select name="prestationId" id="addP"></select></label>
+          <div class="r2"><label>Date<input type="date" name="date" required></label><label>Heure<input type="time" name="heure" step="300" required></label></div>
+          <div class="r2"><label>Civilité<select name="civilite"><option value="">—</option><option>Femme</option><option>Homme</option></select></label><label>Durée (min)<input type="number" name="duree" min="5" max="240" step="5"></label></div>
+          <div class="r2"><label>Prénom<input name="prenom" required></label><label>Nom<input name="nom" required></label></div>
+          <div class="r2"><label>Téléphone<input name="telephone" type="tel"></label><label>E-mail<input name="email" type="email"></label></div>
+          <label>Note<textarea name="message"></textarea></label>
+          <label class="chk"><input type="checkbox" name="forcer"> Autoriser même si le créneau est déjà occupé</label>
+          <div class="err" id="addErr"></div>
+          <button class="btn main" type="submit">Ajouter au planning</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="reglages" class="hidden set">
+    <div class="card"><h2>Le centre</h2><p class="note">Ces informations s'affichent sur la page publique.</p>
+      <div class="set" style="gap:12px;margin-top:14px" id="centreF"></div></div>
+    <div class="card"><h2>Horaires de prise de rendez-vous</h2>
+      <p class="note">Format « 08:30-12:00 » ; plusieurs plages séparées par une virgule : « 08:30-12:00, 14:00-18:00 ». Vide = fermé.</p>
+      <div class="hgrid" id="hoursF" style="margin-top:14px"></div>
+      <div class="r2" style="margin-top:16px">
+        <label>Intervalle entre créneaux (min)<input type="number" id="pas" min="5" max="120" step="5"></label>
+        <label>Délai minimum avant un RDV (heures)<input type="number" id="delai" min="0" max="72"></label>
+      </div>
+      <label style="margin-top:12px">Jours de fermeture exceptionnelle (AAAA-MM-JJ, séparés par des virgules)<input id="ferm" placeholder="2026-12-25, 2027-01-01"></label>
+    </div>
+    <div class="card"><h2>Prestations</h2><div class="set" style="gap:12px;margin-top:14px" id="presF"></div>
+      <button class="btn ghost" type="button" id="addPres" style="margin-top:12px">+ Ajouter une prestation</button></div>
+    <div><button class="btn main" type="button" id="saveCfg">Enregistrer les réglages</button> <span class="err" id="cfgErr"></span></div>
+  </section>
+</main>
+
+<script src="core.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const C = SpotCore, S = SpotStore, $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtH = h => String(h).replace(':', 'h');
+const longDate = s => C.parseDate(s).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+let cfg = null, rdvs = [], filtre = 'avenir', timer = null;
+
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2600); }
+function show(view) {
+  ['login', 'agenda', 'reglages'].forEach(v => $('#' + v).classList.toggle('hidden', v !== view));
+  $('#tabs').classList.toggle('hidden', view === 'login');
+  document.querySelectorAll('.tab[data-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === view));
+}
+
+async function load() {
+  try { rdvs = await S.liste(); render(); }
+  catch (e) { if (e.status === 401) { S.logout(); show('login'); } }
+}
+
+function render() {
+  const today = C.localISO(new Date()), now = new Date();
+  const act = rdvs.filter(r => r.statut !== 'annule');
+  const in7 = C.localISO(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+  const fut = act.filter(r => r.date >= today);
+  const mois = C.localISO(new Date(now.getFullYear(), now.getMonth(), 1));
+  $('#stats').innerHTML = [
+    ['hl', act.filter(r => r.date === today).length, "Aujourd'hui"],
+    ['', fut.filter(r => r.date <= in7).length, '7 prochains jours'],
+    ['', fut.length, 'À venir au total'],
+    ['', rdvs.filter(r => r.statut === 'annule' && r.date >= mois).length, 'Annulés ce mois-ci']
+  ].map(([c, n, l]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+
+  const q = $('#q').value.trim().toLowerCase();
+  let list = rdvs.filter(r => {
+    if (filtre === 'avenir') return r.statut !== 'annule' && r.date >= today;
+    if (filtre === 'jour') return r.date === today;
+    if (filtre === 'annules') return r.statut === 'annule';
+    return r.date < today;
+  }).filter(r => !q || [r.nom, r.prenom, r.telephone, r.email, r.ref, r.prestationNom].join(' ').toLowerCase().includes(q));
+  list.sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+  if (filtre === 'passes' || filtre === 'annules') list.reverse();
+  if (!list.length) { $('#list').innerHTML = `<div class="empty">${q ? 'Aucun résultat pour cette recherche.' : filtre === 'jour' ? "Aucun rendez-vous aujourd'hui." : 'Aucun rendez-vous ici pour le moment.'}</div>`; return; }
+  let html = '', cur = null;
+  for (const r of list) {
+    if (r.date !== cur) {
+      cur = r.date; const n = list.filter(x => x.date === cur).length;
+      html += `<div class="dayh ${cur === today ? 'today' : ''}"><h3>${esc(longDate(cur))}${cur === today ? " · aujourd'hui" : ''}</h3><span class="note">${n} RDV</span></div>`;
+    }
+    const an = r.statut === 'annule', tel = String(r.telephone || '');
+    const fin = C.toHHMM(C.toMin(r.heure) + Number(r.duree));
+    html += `<div class="rdv ${an ? 'annule' : ''}">
+      <div class="h">${esc(fmtH(r.heure))}<small>→ ${esc(fmtH(fin))}</small></div>
+      <div>
+        <div class="who">${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())} ${r.civilite ? `<em>· ${esc(r.civilite)}</em>` : ''}
+          ${an ? `<span class="badge">Annulé${r.annulePar === 'client' ? ' par le client' : ''}</span>` : ''}${r.source === 'gerant' ? '<span class="badge g">Ajouté par vous</span>' : ''}</div>
+        <div class="p">${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
+        <div class="c">${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}</div>
+        ${r.message ? `<div class="msg">« ${esc(r.message)} »</div>` : ''}
+      </div>
+      <div class="act">${an ? `<button class="btn ghost" data-a="retablir" data-id="${esc(r.id)}">Rétablir</button><button class="btn danger" data-a="supprimer" data-id="${esc(r.id)}">Supprimer</button>`
+        : `<button class="btn danger" data-a="annuler" data-id="${esc(r.id)}">Annuler</button>`}</div>
+    </div>`;
+  }
+  $('#list').innerHTML = html;
+}
+
+const LABELS = { annuler: 'Confirmer l’annulation', supprimer: 'Supprimer définitivement' };
+async function action(btn) {
+  const a = btn.dataset.a;
+  if (LABELS[a] && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = LABELS[a]; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ''; btn.textContent = a === 'annuler' ? 'Annuler' : 'Supprimer'; } }, 4000); return; }
+  btn.disabled = true;
+  try { await S.action(btn.dataset.id, a); toast(a === 'annuler' ? 'Rendez-vous annulé' : a === 'retablir' ? 'Rendez-vous rétabli' : 'Rendez-vous supprimé'); await load(); }
+  catch (e) { toast(e.message || 'Action impossible'); btn.disabled = false; }
+}
+
+function fillPrestaSelect() {
+  $('#addP').innerHTML = cfg.prestations.map(p => `<option value="${esc(p.id)}">${esc(p.nom)} (${esc(p.duree)} min)</option>`).join('');
+  syncDuree();
+}
+function syncDuree() { const p = cfg.prestations.find(x => x.id === $('#addP').value); if (p) $('#addForm').duree.value = p.duree; }
+
+async function add(e) {
+  e.preventDefault(); $('#addErr').textContent = '';
+  const fd = Object.fromEntries(new FormData(e.target)); fd.forcer = !!fd.forcer;
+  if (!fd.date || !fd.heure) { $('#addErr').textContent = 'Indiquez la date et l’heure.'; return; }
+  if (!fd.nom || !fd.prenom) { $('#addErr').textContent = 'Indiquez le nom et le prénom.'; return; }
+  try {
+    await S.ajouter(fd); toast('Rendez-vous ajouté');
+    const keep = { prestationId: fd.prestationId, date: fd.date };
+    e.target.reset(); e.target.prestationId.value = keep.prestationId; e.target.date.value = keep.date; syncDuree();
+    await load();
+  } catch (err) { $('#addErr').textContent = err.data && err.data.errors ? Object.values(err.data.errors).join(' ') : (err.message || 'Ajout impossible'); }
+}
+
+function csv() {
+  const cols = ['ref', 'date', 'heure', 'duree', 'prestationNom', 'statut', 'civilite', 'prenom', 'nom', 'telephone', 'email', 'message', 'source'];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const txt = [cols.join(';')].concat(rdvs.map(r => cols.map(c => q(r[c])).join(';'))).join('\n');
+  navigator.clipboard.writeText(txt).then(() => toast('Liste copiée : collez-la dans un tableur'), () => toast('Copie refusée par le navigateur'));
+}
+
+/* ---- réglages ---- */
+const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['email', 'E-mail (facultatif)'], ['intro', 'Phrase d’accueil']];
+function renderCfg() {
+  $('#centreF').innerHTML = CENTRE.map(([k, l]) => k === 'intro' ? `<label>${l}<textarea data-c="${k}">${esc(cfg.centre[k])}</textarea></label>` : `<label>${l}<input data-c="${k}" value="${esc(cfg.centre[k])}"></label>`).join('')
+    + `<label class="chk"><input type="checkbox" data-c="relais" ${cfg.centre.relais ? 'checked' : ''}> Afficher la mention « point relais colis »</label>`;
+  $('#hoursF').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-h="${d}" value="${esc(cfg.horaires[d] || '')}" placeholder="Fermé">`).join('');
+  $('#pas').value = cfg.pasMinutes; $('#delai').value = cfg.delaiMinHeures; $('#ferm').value = (cfg.fermetures || []).join(', ');
+  renderPres(cfg.prestations);
+}
+function renderPres(list) {
+  $('#presF').innerHTML = list.map((p, i) => `<div class="pedit" data-i="${i}" data-id="${esc(p.id)}">
+    <div class="r3"><label>Nom<input data-k="nom" value="${esc(p.nom)}"></label><label>Durée (min)<input data-k="duree" type="number" min="5" step="5" value="${esc(p.duree)}"></label><label>Tarif affiché<input data-k="prix" value="${esc(p.prix)}" placeholder="Tarif sur place"></label></div>
+    <label>Description<textarea data-k="desc">${esc(p.desc)}</textarea></label>
+    <div><button type="button" class="btn danger" data-del="${i}">Retirer cette prestation</button></div></div>`).join('');
+}
+function readPres() {
+  return [...document.querySelectorAll('.pedit')].map(el => {
+    const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
+    const nom = g('nom');
+    let id = el.dataset.id || nom.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'p' + Date.now();
+    return { id, nom, duree: Math.max(5, Number(g('duree')) || 30), prix: g('prix'), desc: g('desc') };
+  });
+}
+async function saveCfg() {
+  $('#cfgErr').textContent = '';
+  const centre = Object.assign({}, cfg.centre);
+  document.querySelectorAll('[data-c]').forEach(el => centre[el.dataset.c] = el.type === 'checkbox' ? el.checked : el.value.trim());
+  const horaires = {};
+  for (const el of document.querySelectorAll('[data-h]')) {
+    const v = el.value.trim();
+    if (v && !v.split(',').every(p => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p))) { $('#cfgErr').textContent = `Horaire du ${C.JOURS[el.dataset.h]} invalide (ex. 08:30-18:00).`; return; }
+    horaires[el.dataset.h] = v;
+  }
+  const prestations = readPres();
+  if (!prestations.length || prestations.some(p => !p.nom)) { $('#cfgErr').textContent = 'Chaque prestation doit avoir un nom.'; return; }
+  const ids = new Set(); prestations.forEach(p => { while (ids.has(p.id)) p.id += '-2'; ids.add(p.id); });
+  const fermetures = $('#ferm').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
+  try {
+    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, horaires, prestations, fermetures, pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
+    fillPrestaSelect(); renderCfg(); toast('Réglages enregistrés');
+  } catch (e) { $('#cfgErr').textContent = e.message || 'Enregistrement impossible'; }
+}
+
+/* ---- événements ---- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a) action(b);
+  else if (b.dataset.tab) { show(b.dataset.tab); if (b.dataset.tab === 'reglages') renderCfg(); }
+  else if (b.dataset.f) { filtre = b.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }
+  else if (b.dataset.del) { const l = readPres(); if (l.length > 1) { l.splice(+b.dataset.del, 1); renderPres(l); } else toast('Gardez au moins une prestation'); }
+});
+$('#addPres').onclick = () => { const l = readPres(); l.push({ id: '', nom: 'Nouvelle prestation', duree: 30, prix: '', desc: '' }); renderPres(l); };
+$('#saveCfg').onclick = saveCfg;
+$('#q').addEventListener('input', render);
+$('#csv').onclick = csv;
+$('#addP').addEventListener('change', syncDuree);
+$('#addForm').addEventListener('submit', add);
+$('#logout').onclick = () => { S.logout(); clearInterval(timer); show('login'); };
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  try { await S.login(e.target.password.value); e.target.reset(); start(); }
+  catch (err) { $('#loginErr').textContent = err.message; }
+});
+async function start() {
+  show('agenda'); $('#addForm').date.value = C.localISO(new Date());
+  cfg = await S.config(); fillPrestaSelect(); await load();
+  clearInterval(timer); timer = setInterval(load, 30000);
+}
+(async () => {
+  await S.detect();
+  if (S.mode === 'demo') $('#demoBar').classList.remove('hidden');
+  if (S.connecte) start(); else show('login');
+})();
+}
+</script>
+</body>
+</html>
