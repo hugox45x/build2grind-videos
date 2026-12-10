@@ -6,7 +6,7 @@
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
   // Horaires propres à Catarina (0 = dimanche)
-  const CATARINA = { '0': '', '1': '07:00-12:00', '2': '07:00-19:00', '3': '15:00-17:00', '4': '07:00-17:00', '5': '07:00-17:00', '6': '07:00-15:00' };
+  const CATARINA = { '0': '', '1': '07:00-12:00', '2': '07:00-19:00', '3': '15:00-17:00', '4': '07:00-17:00', '5': '07:00-09:00,12:00-17:00', '6': '07:00-15:00' };
 
   const SPORT_DESC = "Venez essayer une séance encadrée d'une heure en tout petit groupe (2 personnes maximum) : step, cardio, musculation ou renforcement, quel que soit votre niveau. Un shaker vous est offert à la fin de la séance.";
 
@@ -36,7 +36,7 @@
       '2': '07:00-18:00',
       '3': '07:00-17:00',
       '4': '07:00-17:00',
-      '5': '07:00-17:00',
+      '5': '07:00-09:00,12:00-17:00', // pas de rendez-vous le vendredi de 9h à 12h
       '6': '07:00-15:00'
     },
     // Horaires d'OUVERTURE du club (passage sans rendez-vous), affichés seulement — n'influencent pas les rendez-vous
@@ -181,6 +181,12 @@
     if (!c.maj.includes('ouverture-6h-11h')) {
       c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
       c.maj.push('ouverture-6h-11h');
+    }
+    // Vendredi : aucun rendez-vous avec un coach entre 9h et 12h (une seule fois, modifiable ensuite)
+    if (!c.maj.includes('vendredi-9h-12h')) {
+      c.horaires = Object.assign({}, c.horaires, { '5': '07:00-09:00,12:00-17:00' });
+      c.coachs = c.coachs.map(x => x.horaires && typeof x.horaires === 'object' ? Object.assign({}, x, { horaires: Object.assign({}, x.horaires, { '5': '07:00-09:00,12:00-17:00' }) }) : x);
+      c.maj.push('vendredi-9h-12h');
     }
     if (!c.ouverture) c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
     // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)

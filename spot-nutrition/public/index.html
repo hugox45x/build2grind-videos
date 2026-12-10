@@ -400,7 +400,8 @@ function renderConfig() {
   $('#plist').innerHTML = cfg.prestations.map(p => `<button type="button" class="popt" data-id="${esc(p.id)}" aria-pressed="false"><span>${esc(p.nom)}</span><small>${esc(p.duree)} min</small></button>`).join('');
   const todayDow = new Date().getDay();
   const hc = t => { const [h, m] = t.trim().split(':'); return Number(h) + 'h' + (m === '00' ? '' : m); }; // 07:00 → 7h, 08:30 → 8h30
-  const fmtP = txt => String(txt || '').split(',').map(s => s.trim()).filter(Boolean).map(p => p.split('-').map(hc).join(' – ')).join(', ');
+  const br = t => esc(t).replace(/\n/g, '<br>');
+  const fmtP = txt => String(txt || '').split(',').map(s => s.trim()).filter(Boolean).map(p => p.split('-').map(hc).join(' – ')).join('\n'); // une plage par ligne
   const ouv = cfg.ouverture || {};
   // Une colonne par coach qui a ses propres horaires ; les autres suivent la colonne « Rendez-vous »
   const propres = cfg.coachs.filter(c => c.horaires && typeof c.horaires === 'object');
@@ -408,7 +409,7 @@ function renderConfig() {
   $('#hoursHead').innerHTML = `<tr><th>Jour</th><th>Club ouvert</th><th>${propres.length && autres.length ? 'RDV ' + esc(autres.join(', ')) : 'Rendez-vous'}</th>${propres.map(c => `<th>RDV ${esc(c.nom)}</th>`).join('')}</tr>`;
   $('#hours').innerHTML = [1,2,3,4,5,6,0].map(d => {
     const o = fmtP(ouv[d]), h = fmtP(cfg.horaires[d]);
-    return `<tr class="${d === todayDow ? 'today' : ''}"><td>${C.JOURS[d][0].toUpperCase() + C.JOURS[d].slice(1)}</td><td>${o ? esc(o) : 'Fermé'}</td><td>${h ? esc(h) : '—'}</td>${propres.map(c => { const x = fmtP(c.horaires[d]); return `<td>${x ? esc(x) : '—'}</td>`; }).join('')}</tr>`;
+    return `<tr class="${d === todayDow ? 'today' : ''}"><td>${C.JOURS[d][0].toUpperCase() + C.JOURS[d].slice(1)}</td><td>${o ? br(o) : 'Fermé'}</td><td>${h ? br(h) : '—'}</td>${propres.map(c => { const x = fmtP(c.horaires[d]); return `<td>${x ? br(x) : '—'}</td>`; }).join('')}</tr>`;
   }).join('');
   const hh = x => String(x).split('-').map(hc).join(' à ');
   const pdj = cfg.prestations.filter(p => p.plage && !Array.isArray(p.seances));
