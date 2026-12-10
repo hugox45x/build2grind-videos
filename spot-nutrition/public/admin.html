@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Espace gérant · Spot Nutrition</title>
-<meta name="claude:search" content="Espace de gestion des rendez-vous d'un centre de nutrition : agenda par jour, ajout manuel de rendez-vous, annulation et rétablissement, fiches clients avec téléphone et e-mail, agenda par coach, réglages des prestations et des horaires. Interface de type carnet de rendez-vous en vert clair et mangue.">
+<meta name="claude:search" content="Espace de gestion des rendez-vous d'un centre de nutrition : agenda par jour, ajout manuel de rendez-vous, annulation et rétablissement, fiches clients avec téléphone et e-mail, agenda par coach, vue semaine en couleurs par prestation, réglages des prestations et des horaires. Interface de type carnet de rendez-vous en vert clair et mangue.">
 <link rel="icon" type="image/png" href="logo-petit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -82,6 +82,34 @@ form.add{display:grid;gap:12px}
 .hgrid{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;align-items:center}
 .pedit{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:16px}
 .pedit .r3{display:grid;grid-template-columns:minmax(0,2fr) 110px minmax(0,1fr);gap:10px}
+.wkbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:12px}
+.wkbar h1{font-size:clamp(22px,3vw,30px);flex:1 1 260px}
+.wknav{display:flex;gap:6px}.wknav .btn{min-width:44px;padding:0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px;font-size:14px;font-weight:500}
+.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.wkcard{padding:0;overflow:hidden}
+.scroll{overflow-x:auto}
+.week{display:grid;grid-template-columns:54px repeat(7,minmax(118px,1fr));min-width:880px;padding-bottom:14px}
+.wh{position:sticky;top:0;z-index:3;background:var(--card);padding:10px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.wh b{display:block;font:800 22px Archivo,sans-serif;color:var(--ink)}
+.wh.today b{color:#fff;background:var(--green2);border-radius:50%;width:38px;height:38px;line-height:38px;margin:2px auto 0}
+.wh small{display:block;font-weight:600;color:var(--green2)}
+.times{position:relative;border-right:1px solid var(--line)}
+.times span{position:absolute;right:6px;transform:translateY(-50%);font-size:12px;color:var(--soft);white-space:nowrap}
+.col{position:relative;border-right:1px solid var(--line);cursor:copy;background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--hh));background-position:0 0}
+.col:last-child{border-right:0}
+.col.closed{background-color:light-dark(#f2f4f1,#132219);cursor:default}
+.col.today{background-color:light-dark(#f3fbf5,#14281d)}
+.ev{position:absolute;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.25;overflow:hidden;cursor:pointer;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink);text-align:left;font-family:Inter,sans-serif;box-shadow:0 1px 2px #0002}
+.ev:hover,.ev:focus-visible{background:color-mix(in srgb,var(--c) 34%,var(--card));z-index:2}
+.ev b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--coral);z-index:2;pointer-events:none}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:middle}
+.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:40;padding:16px}
+.modal .card{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:12px}
+.modal .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;max-width:calc(100vw - 32px)}
 .demo{background:var(--mango);color:#1b2a12;text-align:center;font-size:14px;padding:8px 16px;font-weight:600}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sticky{position:static}#addCard{order:-1}}
@@ -93,6 +121,7 @@ form.add{display:grid;gap:12px}
 <header><div class="top"><img src="logo-petit.png" alt="" width="40" height="40" style="border-radius:50%;background:#fff"><b>Spot Nutrition · Espace gérant</b>
   <nav id="tabs" class="hidden" role="tablist">
     <button class="tab" role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
+    <button class="tab" role="tab" data-tab="semaine" aria-selected="false">Semaine</button>
     <button class="tab" role="tab" data-tab="reglages" aria-selected="false">Réglages</button>
     <a class="tab" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Voir le site</a>
     <button class="tab" id="logout">Déconnexion</button>
@@ -134,12 +163,22 @@ form.add{display:grid;gap:12px}
           <div class="r2"><label>Prénom<input name="prenom" required></label><label>Nom<input name="nom" required></label></div>
           <div class="r2"><label>Téléphone<input name="telephone" type="tel"></label><label>E-mail<input name="email" type="email"></label></div>
           <label>Note<textarea name="message"></textarea></label>
-          <label class="chk"><input type="checkbox" name="forcer"> Autoriser même si le créneau est déjà occupé</label>
           <div class="err" id="addErr"></div>
           <button class="btn main" type="submit">Ajouter au planning</button>
         </form>
       </div>
     </div>
+  </section>
+
+  <section id="semaine" class="hidden">
+    <div class="wkbar">
+      <div class="wknav"><button class="btn ghost" type="button" id="wkPrev" aria-label="Semaine précédente">‹</button><button class="btn ghost" type="button" id="wkNow">Cette semaine</button><button class="btn ghost" type="button" id="wkNext" aria-label="Semaine suivante">›</button></div>
+      <h1 id="wkTitle"></h1>
+      <div class="seg" id="wkCoach"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="card wkcard"><div class="scroll"><div class="week" id="week"></div></div></div>
+    <p class="note">Cliquez sur un rendez-vous pour le voir ou l'annuler, ou sur un espace libre pour ajouter un rendez-vous à cette heure-là.</p>
   </section>
 
   <section id="reglages" class="hidden set">
@@ -152,6 +191,7 @@ form.add{display:grid;gap:12px}
         <label>Intervalle entre créneaux (min)<input type="number" id="pas" min="5" max="120" step="5"></label>
         <label>Délai minimum avant un RDV (heures)<input type="number" id="delai" min="0" max="72"></label>
       </div>
+      <label style="margin-top:12px;max-width:340px">Rendez-vous avec un coach à partir de<input type="time" id="debutC" step="900"></label>
       <label style="margin-top:12px">Jours de fermeture exceptionnelle (AAAA-MM-JJ, séparés par des virgules)<input id="ferm" placeholder="2026-12-25, 2027-01-01"></label>
     </div>
     <div class="card"><h2>Prestations</h2><div class="set" style="gap:12px;margin-top:14px" id="presF"></div>
@@ -172,13 +212,13 @@ let cfg = null, rdvs = [], filtre = 'avenir', coachF = '', timer = null;
 
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2600); }
 function show(view) {
-  ['login', 'agenda', 'reglages'].forEach(v => $('#' + v).classList.toggle('hidden', v !== view));
+  ['login', 'agenda', 'semaine', 'reglages'].forEach(v => $('#' + v).classList.toggle('hidden', v !== view));
   $('#tabs').classList.toggle('hidden', view === 'login');
   document.querySelectorAll('.tab[data-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === view));
 }
 
 async function load() {
-  try { rdvs = await S.liste(); render(); }
+  try { rdvs = await S.liste(); render(); if (!$('#semaine').classList.contains('hidden')) renderWeek(); refreshModal(); }
   catch (e) { if (e.status === 401) { S.logout(); show('login'); } }
 }
 
@@ -218,7 +258,7 @@ function render() {
       <div>
         <div class="who">${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())} ${r.civilite ? `<em>· ${esc(r.civilite)}</em>` : ''}
           ${an ? `<span class="badge">Annulé${r.annulePar === 'client' ? ' par le client' : ''}</span>` : ''}${r.source === 'gerant' ? '<span class="badge g">Ajouté par vous</span>' : ''}</div>
-        <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${r.groupe ? `<span class="badge g" style="margin:0 6px 0 0">Groupe ${groupeCompte(r)}</span>` : ''}${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
+        <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${r.groupe ? `<span class="badge g" style="margin:0 6px 0 0">Groupe ${groupeCompte(r)}</span>` : ''}<span class="dot" style="--c:${esc(couleur(r.prestationId))}"></span>${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
         <div class="c">${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}</div>
         ${r.message ? `<div class="msg">« ${esc(r.message)} »</div>` : ''}
       </div>
@@ -260,7 +300,7 @@ function groupeCompte(r) {
 
 async function add(e) {
   e.preventDefault(); $('#addErr').textContent = '';
-  const fd = Object.fromEntries(new FormData(e.target)); fd.forcer = !!fd.forcer;
+  const fd = Object.fromEntries(new FormData(e.target)); delete fd.forcer;
   if (!fd.coach) fd.coach = '';
   if (!fd.date || !fd.heure) { $('#addErr').textContent = 'Indiquez la date et l’heure.'; return; }
   if (!fd.nom || !fd.prenom) { $('#addErr').textContent = 'Indiquez le nom et le prénom.'; return; }
@@ -279,19 +319,137 @@ function csv() {
   navigator.clipboard.writeText(txt).then(() => toast('Liste copiée : collez-la dans un tableur'), () => toast('Copie refusée par le navigateur'));
 }
 
+/* ---- agenda de la semaine ---- */
+const couleur = id => ((cfg && cfg.prestations.find(p => p.id === id)) || {}).couleur || '#8d6e63';
+const JC = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const HH = 64; // pixels par heure
+let wkStart = lundi(new Date()), wkCoach = '', modalKey = null;
+function lundi(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+function bornes(jours, evs) {
+  let a = 24 * 60, b = 0;
+  const range = txt => String(txt || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const [u, v] = x.split('-').map(y => C.toMin(y.trim())); if (v > u) { a = Math.min(a, u); b = Math.max(b, v); } });
+  Object.values(cfg.horaires).forEach(range);
+  cfg.prestations.filter(p => p.groupe).forEach(p => range(p.plage));
+  evs.forEach(e => { a = Math.min(a, e.t); b = Math.max(b, e.t + e.d); });
+  if (b <= a) { a = 8 * 60; b = 19 * 60; }
+  return [Math.floor(a / 60) * 60, Math.ceil(b / 60) * 60];
+}
+
+function evenements(dates) {
+  const set = new Set(dates);
+  const list = rdvs.filter(r => r.statut !== 'annule' && set.has(r.date))
+    .filter(r => !wkCoach || (wkCoach === '__groupe' ? r.groupe : r.coach === wkCoach));
+  const out = [], groupes = {};
+  for (const r of list) {
+    if (r.groupe) {
+      const k = r.date + '|' + r.heure + '|' + r.prestationId;
+      if (!groupes[k]) { groupes[k] = { key: k, date: r.date, t: C.toMin(r.heure), d: Number(r.duree), p: r.prestationId, groupe: true, items: [] }; out.push(groupes[k]); }
+      groupes[k].items.push(r);
+    } else out.push({ key: r.id, date: r.date, t: C.toMin(r.heure), d: Number(r.duree), p: r.prestationId, items: [r] });
+  }
+  return out;
+}
+
+// Répartit les rendez-vous qui se chevauchent (coachs différents) en colonnes côte à côte
+function couloirs(evs) {
+  evs.sort((x, y) => x.t - y.t || y.d - x.d);
+  let grp = [], fin = -1;
+  const flush = () => { const n = Math.max(1, ...grp.map(e => e.lane + 1)); grp.forEach(e => e.n = n); grp = []; };
+  for (const e of evs) {
+    if (e.t >= fin && grp.length) flush();
+    const lanes = []; grp.forEach(g => { if (g.t + g.d > e.t) lanes[g.lane] = true; });
+    e.lane = 0; while (lanes[e.lane]) e.lane++;
+    grp.push(e); fin = Math.max(fin, e.t + e.d);
+  }
+  if (grp.length) flush();
+}
+
+function renderWeek() {
+  const dates = [...Array(7)].map((_, i) => C.localISO(addDays(wkStart, i)));
+  const today = C.localISO(new Date());
+  const f = C.parseDate(dates[0]), l = C.parseDate(dates[6]);
+  $('#wkTitle').textContent = 'Semaine du ' + f.getDate() + (f.getMonth() !== l.getMonth() ? ' ' + f.toLocaleDateString('fr-FR', { month: 'long' }) : '') + ' au ' + l.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('#wkCoach').innerHTML = `<button data-wc="" aria-pressed="${!wkCoach}">Tous</button>` + cfg.coachs.map(c => `<button data-wc="${esc(c.id)}" aria-pressed="${wkCoach === c.id}">${esc(c.nom)}</button>`).join('')
+    + (cfg.prestations.some(p => p.groupe) ? `<button data-wc="__groupe" aria-pressed="${wkCoach === '__groupe'}">Petit-déj</button>` : '');
+  $('#legend').innerHTML = cfg.prestations.map(p => `<span style="--c:${esc(p.couleur)}"><i></i>${esc(p.nom)}</span>`).join('');
+  const evs = evenements(dates);
+  const [a, b] = bornes(dates, evs), H = (b - a) / 60 * HH;
+  let html = '<div class="wh"></div>' + dates.map(d => {
+    const dt = C.parseDate(d), n = evs.filter(e => e.date === d).reduce((s, e) => s + e.items.length, 0);
+    return `<div class="wh ${d === today ? 'today' : ''}">${JC[dt.getDay()]}<b>${dt.getDate()}</b><small>${n ? n + ' RDV' : '&nbsp;'}</small></div>`;
+  }).join('');
+  html += `<div class="times" style="height:${H}px">` + [...Array((b - a) / 60 + 1)].map((_, i) => i ? `<span style="top:${i * HH}px">${String(a / 60 + i).padStart(2, '0')}h</span>` : '').join('') + '</div>';
+  for (const d of dates) {
+    const de = evs.filter(e => e.date === d); couloirs(de);
+    const ferme = !C.plages(cfg, d).length;
+    html += `<div class="col ${ferme ? 'closed' : ''} ${d === today ? 'today' : ''}" data-day="${d}" style="height:${H}px;--hh:${HH / 2}px">`;
+    for (const e of de) {
+      const r = e.items[0], p = cfg.prestations.find(x => x.id === e.p) || {};
+      const top = (e.t - a) / 60 * HH, h = Math.max(22, e.d / 60 * HH - 2), w = 100 / e.n;
+      const titre = e.groupe ? `${p.nom || r.prestationNom} · ${e.items.length}/${p.capacite || '?'}` : `${r.prenom} ${(r.nom || '').toUpperCase()}`;
+      const sous = e.groupe ? e.items.map(x => x.prenom).join(', ') : `${r.coachNom ? r.coachNom + ' · ' : ''}${r.prestationNom}`;
+      html += `<button type="button" class="ev" data-ev="${esc(e.key)}" style="--c:${esc(couleur(e.p))};top:${top}px;height:${h}px;left:calc(${e.lane * w}% + 3px);width:calc(${w}% - 6px)" title="${esc(C.toHHMM(e.t).replace(':', 'h') + ' ' + titre + ' — ' + sous)}"><b>${esc(C.toHHMM(e.t).replace(':', 'h'))} ${esc(titre)}</b>${h > 34 ? `<span>${esc(sous)}</span>` : ''}</button>`;
+    }
+    if (d === today) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (m >= a && m <= b) html += `<div class="now" style="top:${(m - a) / 60 * HH}px"></div>`; }
+    html += '</div>';
+  }
+  $('#week').innerHTML = html;
+  $('#week').dataset.a = a;
+}
+
+function trouverEv(key) {
+  const dates = [...Array(7)].map((_, i) => C.localISO(addDays(wkStart, i)));
+  return evenements(dates).find(e => e.key === key);
+}
+function ouvrirModal(key) { modalKey = key; refreshModal(); }
+function fermerModal() { modalKey = null; const m = $('#modal'); if (m) m.remove(); }
+function refreshModal() {
+  if (!modalKey) return;
+  const e = trouverEv(modalKey);
+  if (!e) { fermerModal(); return; }
+  const p = cfg.prestations.find(x => x.id === e.p) || {};
+  let m = $('#modal');
+  if (!m) { m = document.createElement('div'); m.id = 'modal'; m.className = 'modal'; m.addEventListener('click', ev => { if (ev.target === m) fermerModal(); }); document.body.append(m); }
+  const fin = C.toHHMM(e.t + e.d).replace(':', 'h');
+  m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="Détail du rendez-vous">
+    <h2><span class="dot" style="--c:${esc(couleur(e.p))};width:14px;height:14px"></span>${esc(p.nom || e.items[0].prestationNom)}</h2>
+    <p class="note" style="margin:0">${esc(longDate(e.date))} · ${esc(C.toHHMM(e.t).replace(':', 'h'))} → ${esc(fin)}${e.groupe ? ` · ${e.items.length}/${esc(p.capacite || '?')} personnes` : ''}${e.items[0].coachNom ? ' · avec ' + esc(e.items[0].coachNom) : ''}</p>
+    ${e.items.map(r => `<div class="row"><div><b>${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())}</b>${r.civilite ? ` <span class="note">· ${esc(r.civilite)}</span>` : ''}<br>
+      ${r.telephone ? `<a href="tel:${esc(String(r.telephone).replace(/[^\d+]/g, ''))}">${esc(r.telephone)}</a>` : ''}${r.email ? ` · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}
+      <br><span class="note">${esc(r.ref)}</span>${r.message ? `<br><i class="note">« ${esc(r.message)} »</i>` : ''}</div>
+      <button class="btn danger" data-a="annuler" data-id="${esc(r.id)}">Annuler</button></div>`).join('')}
+    <div><button class="btn ghost" type="button" id="closeModal">Fermer</button></div></div>`;
+  $('#closeModal').onclick = fermerModal;
+}
+
+// Clic sur un espace libre : préremplit le formulaire d'ajout
+function clicLibre(col, ev) {
+  if (col.classList.contains('closed')) return;
+  const a = Number($('#week').dataset.a), y = ev.clientY - col.getBoundingClientRect().top;
+  const m = Math.floor((a + y / HH * 60) / 30) * 30;
+  show('agenda');
+  const f = $('#addForm'); f.date.value = col.dataset.day; f.heure.value = C.toHHMM(m);
+  $('#addCard').scrollIntoView({ block: 'start' }); f.prenom.focus();
+  toast('Nouveau rendez-vous le ' + longDate(col.dataset.day) + ' à ' + C.toHHMM(m).replace(':', 'h'));
+}
+
 /* ---- réglages ---- */
 const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['email', 'E-mail (facultatif)'], ['instagram', 'Lien Instagram'], ['intro', 'Phrase d’accueil']];
 function renderCfg() {
   $('#centreF').innerHTML = CENTRE.map(([k, l]) => k === 'intro' ? `<label>${l}<textarea data-c="${k}">${esc(cfg.centre[k])}</textarea></label>` : `<label>${l}<input data-c="${k}" value="${esc(cfg.centre[k])}"></label>`).join('')
     + `<div class="r2">${cfg.coachs.map((c, i) => `<label>Coach ${i + 1}<input data-coach="${esc(c.id)}" value="${esc(c.nom)}"></label>`).join('')}</div>`;
   $('#hoursF').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-h="${d}" value="${esc(cfg.horaires[d] || '')}" placeholder="Fermé">`).join('');
+  $('#debutC').value = cfg.debutCoachs || '';
   $('#pas').value = cfg.pasMinutes; $('#delai').value = cfg.delaiMinHeures; $('#ferm').value = (cfg.fermetures || []).join(', ');
   renderPres(cfg.prestations);
 }
 function renderPres(list) {
   $('#presF').innerHTML = list.map((p, i) => `<div class="pedit" data-i="${i}" data-id="${esc(p.id)}">
-    <div class="r3"><label>Nom<input data-k="nom" value="${esc(p.nom)}"></label><label>Durée (min)<input data-k="duree" type="number" min="5" step="5" value="${esc(p.duree)}"></label><label>Tarif affiché<input data-k="prix" value="${esc(p.prix)}" placeholder="Tarif sur place"></label></div>
+    <div class="r3"><label>Nom<input data-k="nom" value="${esc(p.nom)}"></label><label>Durée (min)<input data-k="duree" type="number" min="5" step="5" value="${esc(p.duree)}"></label><label>Tarif affiché<input data-k="prix" value="${esc(p.prix)}" placeholder="Offert"></label></div>
     <label>Description<textarea data-k="desc">${esc(p.desc)}</textarea></label>
+    <label style="display:flex;align-items:center;gap:10px">Couleur dans l'agenda <input data-k="couleur" type="color" value="${esc(p.couleur || '#2e9a62')}" style="width:64px;padding:4px;min-height:40px"></label>
     <label class="chk"><input type="checkbox" data-k="groupe" ${p.groupe ? 'checked' : ''}> Réservation en groupe, sans choix du coach</label>
     <div class="r2"><label>Places par créneau (groupe)<input data-k="capacite" type="number" min="1" max="50" value="${esc(p.capacite || 5)}"></label><label>Horaires du groupe<input data-k="plage" value="${esc(p.plage || '06:30-11:00')}" placeholder="06:30-11:00"></label></div>
     <div><button type="button" class="btn danger" data-del="${i}">Retirer cette prestation</button></div></div>`).join('');
@@ -302,7 +460,7 @@ function readPres() {
     const nom = g('nom');
     let id = el.dataset.id || nom.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'p' + Date.now();
     const groupe = el.querySelector('[data-k="groupe"]').checked;
-    const o = { id, nom, duree: Math.max(5, Number(g('duree')) || 30), prix: g('prix'), desc: g('desc'), groupe };
+    const o = { id, nom, duree: Math.max(5, Number(g('duree')) || 30), prix: g('prix'), desc: g('desc'), couleur: g('couleur'), groupe };
     if (groupe) { o.capacite = Math.max(1, Number(g('capacite')) || 1); o.plage = g('plage'); }
     return o;
   });
@@ -325,7 +483,7 @@ async function saveCfg() {
   const ids = new Set(); prestations.forEach(p => { while (ids.has(p.id)) p.id += '-2'; ids.add(p.id); });
   const fermetures = $('#ferm').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
   try {
-    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, coachs, horaires, prestations, fermetures, pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
+    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, coachs, horaires, prestations, fermetures, debutCoachs: $('#debutC').value || '', pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
     fillPrestaSelect(); renderCfg(); toast('Réglages enregistrés');
   } catch (e) { $('#cfgErr').textContent = e.message || 'Enregistrement impossible'; }
 }
@@ -334,13 +492,20 @@ async function saveCfg() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.a) action(b);
-  else if (b.dataset.tab) { show(b.dataset.tab); if (b.dataset.tab === 'reglages') renderCfg(); }
+  else if (b.dataset.tab) { show(b.dataset.tab); if (b.dataset.tab === 'reglages') renderCfg(); if (b.dataset.tab === 'semaine') renderWeek(); }
+  else if (b.dataset.ev) ouvrirModal(b.dataset.ev);
+  else if (b.dataset.wc !== undefined) { wkCoach = b.dataset.wc; renderWeek(); }
   else if (b.dataset.cf !== undefined) { coachF = b.dataset.cf; document.querySelectorAll('#coachF button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }
   else if (b.dataset.f) { filtre = b.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }
   else if (b.dataset.del) { const l = readPres(); if (l.length > 1) { l.splice(+b.dataset.del, 1); renderPres(l); } else toast('Gardez au moins une prestation'); }
 });
 $('#addPres').onclick = () => { const l = readPres(); l.push({ id: '', nom: 'Nouvelle prestation', duree: 30, prix: '', desc: '' }); renderPres(l); };
 $('#saveCfg').onclick = saveCfg;
+$('#wkPrev').onclick = () => { wkStart = addDays(wkStart, -7); renderWeek(); };
+$('#wkNext').onclick = () => { wkStart = addDays(wkStart, 7); renderWeek(); };
+$('#wkNow').onclick = () => { wkStart = lundi(new Date()); renderWeek(); };
+$('#week').addEventListener('click', e => { const col = e.target.closest('.col'); if (col && !e.target.closest('.ev')) clicLibre(col, e); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerModal(); });
 $('#q').addEventListener('input', render);
 $('#csv').onclick = csv;
 $('#addP').addEventListener('change', syncDuree);

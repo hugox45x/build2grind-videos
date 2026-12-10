@@ -21,6 +21,7 @@
       { id: 'catarina', nom: 'Catarina' }
     ],
     pasMinutes: 30,
+    debutCoachs: '11:30', // les rendez-vous avec un coach commencent à partir de cette heure
     delaiMinHeures: 2,
     joursMax: 60,
     // Horaires par jour (0 = dimanche). Plusieurs plages possibles : "08:30-12:00,14:00-18:00"
@@ -63,6 +64,10 @@
     }).filter(([a, b]) => b > a);
   }
 
+  // Couleur de chaque prestation dans l'agenda de la semaine
+  const COULEURS = { 'bilan': '#3a86ff', 'perte-poids': '#e4572e', 'sport': '#8338ec', 'suivi': '#2a9d8f', 'decouverte': '#ffb43c' };
+  const PALETTE = ['#3a86ff', '#e4572e', '#8338ec', '#2a9d8f', '#ffb43c', '#ff5d8f', '#00a6c8', '#8d6e63'];
+
   // Complète une config ancienne avec les nouveautés (coachs, Instagram…)
   function normaliser(cfg) {
     const c = Object.assign({}, DEFAULT_CONFIG, cfg || {});
@@ -73,6 +78,8 @@
     // Petit-déjeuner découverte : créneaux de groupe 6h30-11h, 5 places, sans coach (une seule fois, réglable ensuite)
     c.prestations = (c.prestations || []).map(p => p.id === 'decouverte' && p.groupe === undefined
       ? Object.assign({}, p, { groupe: true, capacite: 5, plage: '06:30-11:00' }) : p);
+    if (c.debutCoachs === undefined) c.debutCoachs = DEFAULT_CONFIG.debutCoachs;
+    c.prestations = c.prestations.map((p, i) => p.couleur ? p : Object.assign({}, p, { couleur: COULEURS[p.id] || PALETTE[i % PALETTE.length] }));
     return c;
   }
 
@@ -115,7 +122,9 @@
       return out;
     }
     if (!(config.coachs || []).some(c => c.id === coach)) return [];
-    for (const [a, b] of plages(config, dateStr)) {
+    const debut = /^\d{2}:\d{2}$/.test(config.debutCoachs || '') ? toMin(config.debutCoachs) : 0;
+    for (const [a0, b] of plages(config, dateStr)) {
+      const a = Math.max(a0, debut);
       for (let t = a; t + p.duree <= b; t += config.pasMinutes || 30) {
         const d = new Date(jour); d.setHours(0, t, 0, 0);
         if (d.getTime() < limite) continue;
@@ -141,10 +150,9 @@
     if (Object.keys(v.errors).length) return { code: 400, err: v.errors };
     const duree = parAdmin && Number(input.duree) > 0 ? Number(input.duree) : p.duree;
     if (parAdmin) {
-      if (!input.forcer) {
-        if (p.groupe && inscrits(rdvs, date, p, heure) >= capacite(p)) return { code: 409, err: { heure: `Ce créneau est complet (${capacite(p)} personnes).` } };
-        if (!p.groupe && chevauche(rdvs, date, toMin(heure), duree, null, coach.id)) return { code: 409, err: { heure: 'Ce créneau chevauche un autre rendez-vous.' } };
-      }
+      // Même pour le gérant : jamais deux prestations en même temps pour un coach, jamais plus de places que prévu
+      if (p.groupe && inscrits(rdvs, date, p, heure) >= capacite(p)) return { code: 409, err: { heure: `Ce créneau est complet (${capacite(p)} personnes).` } };
+      if (!p.groupe && chevauche(rdvs, date, toMin(heure), duree, null, coach.id)) return { code: 409, err: { heure: `${coach.nom} a déjà un rendez-vous sur ce créneau.` } };
     } else if (!creneauxDetail(config, rdvs, date, p.id, coach && coach.id).some(x => x.h === heure)) {
       return { code: 409, err: { heure: "Ce créneau vient d'être pris ou n'est plus disponible. Choisissez-en un autre." } };
     }
