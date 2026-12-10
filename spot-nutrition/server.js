@@ -96,6 +96,8 @@ async function api(req, res, url) {
       if (mc[2] === 'supprimer') db.rdvs = db.rdvs.filter(x => x.id !== r.id);
       save(); return send(res, 200, { ok: true });
     }
+    if (m === 'GET' && p === '/api/admin/mail') return send(res, 200, mailer.etat());
+    if (m === 'POST' && p === '/api/admin/mail/test') { const b = await body(req); return send(res, 200, await mailer.test(String(b.to || '').trim(), db.config.centre)); }
     if (m === 'PUT' && p === '/api/admin/config') {
       const b = await body(req);
       if (!Array.isArray(b.prestations) || !b.prestations.length || !b.horaires || !b.centre) return send(res, 400, { error: 'Réglages incomplets.' });

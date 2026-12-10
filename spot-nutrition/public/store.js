@@ -70,6 +70,8 @@ window.SpotStore = (function () {
       if (act === 'supprimer') demo.rdvs = demo.rdvs.filter(x => x.id !== id);
       demoSave();
     },
+    async mailEtat() { if ((await detect()) === 'api') return call('GET', 'api/admin/mail'); return { demo: true }; },
+    async mailTest(to) { if ((await detect()) === 'api') return call('POST', 'api/admin/mail/test', { to }); return { ok: false, message: 'Mode démonstration : aucun e-mail ne peut partir. Testez sur le site en ligne.' }; },
     async enregistrerConfig(cfg) {
       if ((await detect()) === 'api') return call('PUT', 'api/admin/config', cfg);
       demo = demoLoad(); demo.config = C.normaliser(cfg); demoSave(); return demo.config;

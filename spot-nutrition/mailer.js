@@ -7,8 +7,9 @@
    Sans BREVO_API_KEY, aucun e-mail n'est envoyé (le site fonctionne normalement). */
 const core = require('./public/core.js');
 
-const KEY = process.env.BREVO_API_KEY || '';
-const FROM = process.env.MAIL_FROM || '';
+const KEY = String(process.env.BREVO_API_KEY || '').trim();
+const FROM = String(process.env.MAIL_FROM || '').trim();
+let derniereErreur = '';
 const actif = () => !!(KEY && FROM);
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,17 +47,28 @@ function gabarit(c, titre, corps) {
 const recap = r => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#fff6e3;border:1px dashed #ffb43c;border-radius:12px"><tr><td style="padding:14px 16px;font-size:15px;line-height:1.6">
 <b>${esc(r.prestationNom)}</b>${r.coachNom ? `<br>Avec ${esc(r.coachNom)}` : ''}<br>Le <b>${esc(dateLongue(r.date))} à ${esc(heureFr(r.heure))}</b> (${esc(r.duree)} min)<br><span style="color:#4b6656">Réservation ${esc(r.ref)}</span></td></tr></table>`;
 
+// Traduit les refus de Brevo en conseils compréhensibles
+function expliquer(status, txt) {
+  const t = String(txt || '').toLowerCase();
+  if (t.includes('ip address') || t.includes('authorised_ips') || t.includes('authorized_ips')) return "Brevo bloque l'adresse du serveur Render. Dans Brevo : Paramètres > Sécurité > IP autorisées (Authorized IPs), désactivez le blocage des adresses IP inconnues, puis réessayez.";
+  if (status === 401 || t.includes('key not found') || t.includes('unauthorized')) return 'Clé API refusée par Brevo. Recopiez la clé entière (elle commence par « xkeysib- ») dans BREVO_API_KEY sur Render, sans espace.';
+  if (t.includes('sender')) return `L'adresse d'expédition ${FROM} n'est pas validée dans Brevo. Dans Brevo : Expéditeurs, domaines et IP dédiées > Expéditeurs > Ajouter, puis cliquez sur le lien reçu dans cette boîte mail.`;
+  if (t.includes('not yet activated') || t.includes('not activated') || t.includes('suspended') || t.includes('permission')) return "Le compte Brevo n'est pas encore activé pour l'envoi d'e-mails. Terminez l'inscription dans Brevo (profil, adresse, validation du compte) ou contactez leur support.";
+  if (status === 400 && t.includes('email')) return "Brevo refuse l'adresse du destinataire : vérifiez qu'elle est correcte.";
+  return `Brevo a refusé l'envoi (code ${status}).`;
+}
+
 async function envoyer(a, sujet, html, piece) {
-  if (!actif()) { console.log(`[e-mail non envoyé : BREVO_API_KEY ou MAIL_FROM manquant] ${sujet}`); return 'non-configure'; }
+  if (!actif()) { derniereErreur = 'E-mails non configurés.'; console.log(`[e-mail non envoyé : BREVO_API_KEY ou MAIL_FROM manquant] ${sujet}`); return 'non-configure'; }
   try {
     const res = await fetch(process.env.BREVO_API_URL || 'https://api.brevo.com/v3/smtp/email', {
       method: 'POST', headers: { 'api-key': KEY, 'Content-Type': 'application/json', accept: 'application/json' },
       body: JSON.stringify(Object.assign({ sender: { email: FROM, name: a.nomExp }, to: [{ email: a.email, name: a.nom || undefined }], subject: sujet, htmlContent: html },
         a.replyTo ? { replyTo: { email: a.replyTo } } : {}, piece ? { attachment: [piece] } : {}))
     });
-    if (!res.ok) { console.error('Brevo', res.status, await res.text()); return 'erreur'; }
-    return 'envoye';
-  } catch (e) { console.error('Brevo', e.message); return 'erreur'; }
+    if (!res.ok) { const txt = await res.text(); console.error('Brevo', res.status, txt); derniereErreur = expliquer(res.status, txt) + ' Réponse de Brevo : ' + txt.slice(0, 300); return 'erreur'; }
+    derniereErreur = ''; return 'envoye';
+  } catch (e) { console.error('Brevo', e.message); derniereErreur = 'Impossible de joindre Brevo : ' + e.message; return 'erreur'; }
 }
 
 const exp = c => ({ nomExp: c.nom, replyTo: c.email || undefined });
@@ -83,4 +95,14 @@ function alerteClub(r, c) {
   return envoyer({ nomExp: 'Site ' + c.nom, email: dest, replyTo: r.email || undefined }, `Nouveau RDV : ${r.prenom} ${r.nom} – ${dateLongue(r.date)} ${heureFr(r.heure)}`, gabarit(c, 'Nouvelle réservation en ligne', corps));
 }
 
-module.exports = { actif, confirmation, annulation, alerteClub, ics };
+// Pour l'espace gérant : état des réglages (sans jamais montrer la clé) et e-mail de test
+function etat() { return { cle: !!KEY, cleFormat: !KEY || KEY.startsWith('xkeysib-'), expediteur: FROM, actif: actif() }; }
+async function test(dest, c) {
+  if (!KEY) return { ok: false, message: 'BREVO_API_KEY est vide sur Render (rubrique Environment).' };
+  if (!FROM) return { ok: false, message: "MAIL_FROM est vide sur Render : indiquez l'adresse validée dans Brevo." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(dest || ''))) return { ok: false, message: 'Indiquez une adresse e-mail valide pour le test.' };
+  const st = await envoyer({ nomExp: c.nom, email: dest }, 'Test des e-mails – ' + c.nom, gabarit(c, 'Les e-mails fonctionnent ✅', '<p style="margin:0;font-size:16px">Cet e-mail de test confirme que les confirmations de rendez-vous partent bien.</p>'));
+  return st === 'envoye' ? { ok: true, message: `E-mail de test envoyé à ${dest}. Vérifiez la boîte de réception (et les indésirables).` } : { ok: false, message: derniereErreur };
+}
+
+module.exports = { actif, etat, test, confirmation, annulation, alerteClub, ics };
