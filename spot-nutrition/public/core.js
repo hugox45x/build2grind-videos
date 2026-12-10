@@ -44,7 +44,7 @@
         desc: "Pour les sportifs et ceux qui veulent se muscler : apports en protéines, timing des repas, récupération et énergie à l'entraînement." },
       { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 30, prix: '',
         desc: "Votre point régulier : mesures, ajustements du programme, motivation et réponses à vos questions pour garder le cap." },
-      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 30, prix: '', groupe: true, capacite: 5, plage: '06:30-11:00',
+      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 30, prix: 'Tarif sur place', groupe: true, capacite: 5, plage: '06:30-11:00',
         desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré et repartez avec des idées faciles à refaire chez vous." }
     ]
   };
@@ -79,6 +79,12 @@
     c.prestations = (c.prestations || []).map(p => p.id === 'decouverte' && p.groupe === undefined
       ? Object.assign({}, p, { groupe: true, capacite: 5, plage: '06:30-11:00' }) : p);
     if (c.debutCoachs === undefined) c.debutCoachs = DEFAULT_CONFIG.debutCoachs;
+    // Le petit-déjeuner est payant : « Tarif sur place » (appliqué une seule fois, modifiable ensuite dans Réglages)
+    c.maj = Array.isArray(c.maj) ? c.maj.slice() : [];
+    if (!c.maj.includes('prix-petit-dej')) {
+      c.prestations = c.prestations.map(p => p.id === 'decouverte' && !p.prix ? Object.assign({}, p, { prix: 'Tarif sur place' }) : p);
+      c.maj.push('prix-petit-dej');
+    }
     c.prestations = c.prestations.map((p, i) => p.couleur ? p : Object.assign({}, p, { couleur: COULEURS[p.id] || PALETTE[i % PALETTE.length] }));
     return c;
   }
