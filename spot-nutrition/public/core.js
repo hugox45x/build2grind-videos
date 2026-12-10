@@ -16,6 +16,7 @@
       adresse: '68 rue du Maréchal Foch',
       ville: '54590 Hussigny-Godbrange',
       telephone: '06 75 57 17 50',
+      telephone2: '06 42 72 83 41',
       email: '',
       instagram: 'https://www.instagram.com/spotnutritionhussigny/',
       facebook: 'https://www.facebook.com/luxfitcouple',
@@ -128,6 +129,7 @@
     c.centre = Object.assign({}, DEFAULT_CONFIG.centre, c.centre || {});
     delete c.centre.relais;
     if (!c.centre.instagram) c.centre.instagram = DEFAULT_CONFIG.centre.instagram;
+    if (!(c.maj || []).includes('telephone2')) { if (!c.centre.telephone2) c.centre.telephone2 = DEFAULT_CONFIG.centre.telephone2; c.maj = (c.maj || []).concat('telephone2'); }
     if (!(c.maj || []).includes('facebook')) { if (!c.centre.facebook) c.centre.facebook = DEFAULT_CONFIG.centre.facebook; c.maj = (c.maj || []).concat('facebook'); }
     if (!Array.isArray(c.coachs) || !c.coachs.length) c.coachs = DEFAULT_CONFIG.coachs.map(x => Object.assign({}, x));
     // Petit-déjeuner découverte : créneaux de groupe 6h30-11h, 5 places, sans coach (une seule fois, réglable ensuite)

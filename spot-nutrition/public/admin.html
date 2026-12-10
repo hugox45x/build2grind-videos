@@ -447,7 +447,7 @@ function clicLibre(col, ev) {
 }
 
 /* ---- réglages ---- */
-const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['email', 'E-mail (facultatif)'], ['instagram', 'Lien Instagram'], ['facebook', 'Lien Facebook (vide = pas de bouton)'], ['intro', 'Phrase d’accueil']];
+const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['telephone2', 'Deuxième téléphone (facultatif)'], ['email', 'E-mail (facultatif)'], ['instagram', 'Lien Instagram'], ['facebook', 'Lien Facebook (vide = pas de bouton)'], ['intro', 'Phrase d’accueil']];
 function renderCfg() {
   $('#centreF').innerHTML = CENTRE.map(([k, l]) => k === 'intro' ? `<label>${l}<textarea data-c="${k}">${esc(cfg.centre[k])}</textarea></label>` : `<label>${l}<input data-c="${k}" value="${esc(cfg.centre[k])}"></label>`).join('')
     + `<div class="r2">${cfg.coachs.map((c, i) => `<label>Coach ${i + 1}<input data-coach="${esc(c.id)}" value="${esc(c.nom)}"></label>`).join('')}</div>`;

@@ -189,7 +189,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         <a class="btn main" href="#reserver">Réserver mon rendez-vous</a>
         <a class="btn ghost" href="#prestations">Voir les prestations</a>
       </div>
-      <div class="facts"><span><b>68 rue du Maréchal Foch</b>, Hussigny-Godbrange</span><span>Tél. <b class="tel">06 75 57 17 50</b></span><span id="heroPdj"></span></div>
+      <div class="facts"><span><b>68 rue du Maréchal Foch</b>, Hussigny-Godbrange</span><span>Tél. <b class="tel">06 75 57 17 50</b><span class="tel2w"> · <b class="tel2">06 42 72 83 41</b></span></span><span id="heroPdj"></span></div>
     </div>
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 520 500">
@@ -331,7 +331,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       <h2>Infos pratiques</h2>
       <div class="contact">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b id="adr">68 rue du Maréchal Foch</b><br><span id="ville">54590 Hussigny-Godbrange</span><br><a href="https://www.google.com/maps/search/?api=1&query=68+rue+du+Mar%C3%A9chal+Foch+54590+Hussigny-Godbrange">Ouvrir l'itinéraire</a></span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span><a id="telLink" href="tel:+33675571750"><b class="tel">06 75 57 17 50</b></a><br><span class="note">Appel ou SMS</span></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span><a id="telLink" href="tel:+33675571750"><b class="tel">06 75 57 17 50</b></a><span class="tel2w"><br><a id="telLink2" href="tel:+33642728341"><b class="tel2">06 42 72 83 41</b></a></span><br><span class="note">Appel ou SMS</span></span></div>
         <div id="mailRow" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span id="mail"></span></div>
       </div>
       <a class="igbig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>Suivez-nous sur Instagram<br><small style="font-weight:500">@spotnutritionhussigny</small></span></a>
@@ -388,6 +388,10 @@ function renderConfig() {
   if (c.intro) $('#intro').textContent = c.intro;
   document.querySelectorAll('.tel').forEach(e => e.textContent = c.telephone);
   $('#telLink').href = 'tel:+33' + c.telephone.replace(/\D/g, '').replace(/^0/, '');
+  const t2 = String(c.telephone2 || '').trim();
+  document.querySelectorAll('.tel2').forEach(e => e.textContent = t2);
+  document.querySelectorAll('.tel2w').forEach(e => e.hidden = !t2);
+  if (t2) $('#telLink2').href = 'tel:+33' + t2.replace(/\D/g, '').replace(/^0/, '');
   $('#adr').textContent = c.adresse; $('#ville').textContent = c.ville;
   if (c.email) { $('#mailRow').classList.remove('hidden'); $('#mail').innerHTML = '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>'; }
   if (/^https:\/\//.test(c.instagram || '')) document.querySelectorAll('.igLink').forEach(a => a.href = c.instagram);
