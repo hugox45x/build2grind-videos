@@ -185,7 +185,7 @@ form.add{display:grid;gap:12px}
     <div class="card"><h2>Le centre</h2><p class="note">Ces informations s'affichent sur la page publique.</p>
       <div class="set" style="gap:12px;margin-top:14px" id="centreF"></div></div>
     <div class="card"><h2>Horaires du club (ouverture sans rendez-vous)</h2>
-      <p class="note">Affichés sur le site uniquement : ils ne limitent pas les rendez-vous. Format « 08:30-16:30 ». Vide = fermé.</p>
+      <p class="note">Affichés sur le site uniquement : ils ne limitent pas les rendez-vous. Format « 06:00-11:00 ». Vide = fermé.</p>
       <div class="hgrid" id="ouvF" style="margin-top:14px"></div>
     </div>
     <div class="card"><h2>Horaires de chaque coach</h2>
@@ -521,7 +521,7 @@ async function saveCfg() {
   const ouverture = {};
   for (const el of document.querySelectorAll('[data-o]')) {
     const v = el.value.trim();
-    if (v && !v.split(',').every(p => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p))) { $('#cfgErr').textContent = `Ouverture du ${C.JOURS[el.dataset.o]} invalide (ex. 08:30-16:30).`; return; }
+    if (v && !v.split(',').every(p => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p))) { $('#cfgErr').textContent = `Ouverture du ${C.JOURS[el.dataset.o]} invalide (ex. 06:00-11:30).`; return; }
     ouverture[el.dataset.o] = v;
   }
   const prestations = readPres();

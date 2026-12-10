@@ -42,12 +42,12 @@
     // Horaires d'OUVERTURE du club (passage sans rendez-vous), affichés seulement — n'influencent pas les rendez-vous
     ouverture: {
       '0': '',
-      '1': '08:30-16:30',
-      '2': '08:30-16:30',
-      '3': '08:30-16:30',
-      '4': '08:30-16:30',
-      '5': '08:30-16:30',
-      '6': '08:30-16:30'
+      '1': '06:00-11:00',
+      '2': '06:00-11:00',
+      '3': '06:00-11:00',
+      '4': '06:00-11:00',
+      '5': '06:00-11:00',
+      '6': '08:00-12:00'
     },
     fermetures: [], // dates "AAAA-MM-JJ" où le centre est fermé
     prestations: [
@@ -176,6 +176,11 @@
         return p;
       });
       c.maj.push('coachs-horaires');
+    }
+    // Club ouvert sans rendez-vous : 6h-11h du lundi au vendredi, 8h-12h le samedi (une seule fois, modifiable ensuite)
+    if (!c.maj.includes('ouverture-6h-11h')) {
+      c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
+      c.maj.push('ouverture-6h-11h');
     }
     if (!c.ouverture) c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
     // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)
