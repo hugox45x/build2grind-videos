@@ -7,6 +7,7 @@
 
   // Horaires propres à Catarina (0 = dimanche)
   const CATARINA = { '0': '', '1': '07:00-12:00', '2': '07:00-19:00', '3': '15:00-17:00', '4': '07:00-17:00', '5': '07:00-09:00,12:00-17:00', '6': '07:00-15:00' };
+  const TONY = { '0': '', '1': '07:00-17:00', '2': '07:00-18:15', '3': '07:00-17:00', '4': '07:00-18:15', '5': '07:00-09:00,12:00-17:00', '6': '07:00-15:00' };
 
   const SPORT_DESC = "Rejoignez une vraie séance collective d'une heure, encadrée par nos coachs : step, cardio, musculation ou renforcement, quel que soit votre niveau. Pour bien accueillir chaque nouveau, nous prenons au maximum 2 personnes en découverte par séance. Un shaker vous est offert à la fin de la séance.";
 
@@ -24,7 +25,7 @@
       intro: "Un espace convivial au cœur d'Hussigny pour reprendre en main votre alimentation, votre énergie et votre forme, avec un accompagnement humain et un suivi régulier."
     },
     coachs: [
-      { id: 'tony', nom: 'Tony' }, // sans horaires propres : suit les horaires des rendez-vous
+      { id: 'tony', nom: 'Tony', horaires: TONY }, // mardi et jeudi : dernier rendez-vous à 17h30
       { id: 'catarina', nom: 'Catarina', horaires: CATARINA }
     ],
     pasMinutes: 45,
@@ -200,6 +201,11 @@
     }
     if (!c.ouverture) c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
     // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)
+    // Tony : rendez-vous possibles jusqu'à 17h30 (dernier créneau) le mardi et le jeudi
+    if (!c.maj.includes('tony-mardi-jeudi-1730')) {
+      c.coachs = c.coachs.map(x => x.id !== 'tony' ? x : Object.assign({}, x, { horaires: Object.assign({}, x.horaires && typeof x.horaires === 'object' ? x.horaires : c.horaires, { '2': '07:00-18:15', '4': '07:00-18:15' }) }));
+      c.maj.push('tony-mardi-jeudi-1730');
+    }
     if (!c.maj.includes('petit-dej-45')) {
       c.prestations = c.prestations.map(p => p.id === 'decouverte' ? Object.assign({}, p, { duree: 45 }) : p);
       c.maj.push('petit-dej-45');

@@ -72,6 +72,9 @@ window.SpotStore = (function () {
     },
     async mailEtat() { if ((await detect()) === 'api') return call('GET', 'api/admin/mail'); return { demo: true }; },
     async mailTest(to) { if ((await detect()) === 'api') return call('POST', 'api/admin/mail/test', { to }); return { ok: false, message: 'Mode démonstration : aucun e-mail ne peut partir. Testez sur le site en ligne.' }; },
+    async agendaEtat() { if ((await detect()) === 'api') return call('GET', 'api/admin/agenda'); return { demo: true }; },
+    async agendaSync() { if ((await detect()) === 'api') return call('POST', 'api/admin/agenda/sync'); return { ok: false, message: 'Mode démonstration : la synchro ne fonctionne que sur le site en ligne.' }; },
+    async agendaNouveauLien() { return call('POST', 'api/admin/agenda/nouveau-lien'); },
     async enregistrerConfig(cfg) {
       if ((await detect()) === 'api') return call('PUT', 'api/admin/config', cfg);
       demo = demoLoad(); demo.config = C.normaliser(cfg); demoSave(); return demo.config;

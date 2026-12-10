@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const core = require('./public/core.js');
 const mailer = require('./mailer.js');
+const gcal = require('./gcal.js');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'SpotHussigny2026';
@@ -22,6 +23,7 @@ const save = () => {
   fs.renameSync(tmp, DB_FILE);
 };
 db.config = core.normaliser(db.config);
+if (!db.agendaToken) { db.agendaToken = crypto.randomBytes(20).toString('hex'); save(); }
 if (!process.env.ADMIN_PASSWORD) console.warn('⚠ Mot de passe gérant par défaut (SpotHussigny2026) : définissez ADMIN_PASSWORD.');
 
 const tokens = new Map(); // token -> expiration
@@ -41,6 +43,10 @@ const today = () => core.localISO(new Date());
 const publicRdv = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom, email: r.email || '' });
 // Envoi en arrière-plan : la réservation ne dépend jamais de l'e-mail ; le résultat est noté sur le rendez-vous
 const noterMail = (r, champ, envoi) => envoi.then(st => { const x = db.rdvs.find(y => y.id === r.id); if (x) { x[champ] = st; save(); } }).catch(() => {});
+// Google Agenda : même principe, en arrière-plan
+const versAgenda = r => noterMail(r, 'gcal', gcal.ajouter(r));
+const horsAgenda = r => { const p = gcal.retirer(r); if (db.rdvs.some(x => x.id === r.id)) noterMail(r, 'gcal', p.then(st => st === 'ok' ? 'retire' : st)); };
+const baseUrl = req => (req.headers['x-forwarded-proto'] || 'http').split(',')[0] + '://' + req.headers.host;
 
 function creerRdv(input, parAdmin) {
   const out = core.preparer(db.config, db.rdvs, input, parAdmin);
@@ -64,6 +70,7 @@ async function api(req, res, url) {
     if (!out.rdv) return send(res, out.code, { errors: out.err });
     noterMail(out.rdv, 'mailConfirmation', mailer.confirmation(out.rdv, db.config.centre));
     mailer.alerteClub(out.rdv, db.config.centre).catch(() => {});
+    versAgenda(out.rdv);
     return send(res, 201, publicRdv(out.rdv));
   }
   if (m === 'POST' && p === '/api/admin/login') {
@@ -79,6 +86,7 @@ async function api(req, res, url) {
     if (m === 'POST' && p === '/api/admin/rdv') {
       const out = creerRdv(await body(req), true);
       if (out.rdv && out.rdv.email) noterMail(out.rdv, 'mailConfirmation', mailer.confirmation(out.rdv, db.config.centre));
+      if (out.rdv) versAgenda(out.rdv);
       return out.rdv ? send(res, 201, out.rdv) : send(res, out.code, { errors: out.err });
     }
     const mc = p.match(/^\/api\/admin\/rdv\/([\w-]+)\/(annuler|retablir|supprimer)$/);
@@ -88,16 +96,21 @@ async function api(req, res, url) {
       if (mc[2] === 'annuler' && r.statut !== 'annule') {
         r.statut = 'annule'; r.annulePar = 'gerant'; r.annuleLe = new Date().toISOString();
         if (r.email && r.date >= today()) noterMail(r, 'mailAnnulation', mailer.annulation(r, db.config.centre));
+        horsAgenda(r);
       }
       if (mc[2] === 'retablir') {
         if (!core.retablissable(db.config, db.rdvs, r)) return send(res, 409, { error: 'Le créneau a été repris entre-temps.' });
         r.statut = 'confirme'; delete r.annulePar; delete r.annuleLe;
+        versAgenda(r);
       }
-      if (mc[2] === 'supprimer') db.rdvs = db.rdvs.filter(x => x.id !== r.id);
+      if (mc[2] === 'supprimer') { db.rdvs = db.rdvs.filter(x => x.id !== r.id); if (r.statut !== 'annule') horsAgenda(r); }
       save(); return send(res, 200, { ok: true });
     }
     if (m === 'GET' && p === '/api/admin/mail') return send(res, 200, mailer.etat());
     if (m === 'POST' && p === '/api/admin/mail/test') { const b = await body(req); return send(res, 200, await mailer.test(String(b.to || '').trim(), db.config.centre)); }
+    if (m === 'GET' && p === '/api/admin/agenda') return send(res, 200, Object.assign(gcal.etat(), { flux: baseUrl(req) + '/agenda/' + db.agendaToken + '.ics' }));
+    if (m === 'POST' && p === '/api/admin/agenda/sync') { const out = await gcal.toutSynchroniser(db.rdvs, today()); save(); return send(res, 200, out); }
+    if (m === 'POST' && p === '/api/admin/agenda/nouveau-lien') { db.agendaToken = crypto.randomBytes(20).toString('hex'); save(); return send(res, 200, { flux: baseUrl(req) + '/agenda/' + db.agendaToken + '.ics' }); }
     if (m === 'PUT' && p === '/api/admin/config') {
       const b = await body(req);
       if (!Array.isArray(b.prestations) || !b.prestations.length || !b.horaires || !b.centre) return send(res, 400, { error: 'Réglages incomplets.' });
@@ -114,10 +127,18 @@ http.createServer(async (req, res) => {
   catch (_) { res.writeHead(400); return res.end('Adresse invalide'); }
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    const fa = url.pathname.match(/^\/agenda\/([0-9a-f]{40})\.ics$/);
+    if (fa) {
+      const a = Buffer.from(fa[1]), e = Buffer.from(db.agendaToken);
+      if (a.length !== e.length || !crypto.timingSafeEqual(a, e)) { res.writeHead(404); return res.end('Introuvable'); }
+      const depuis = core.localISO(new Date(Date.now() - 60 * 864e5));
+      res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(gcal.flux(db.rdvs, db.config.centre, depuis));
+    }
     let f = url.pathname === '/' ? '/index.html' : url.pathname === '/gerant' ? '/admin.html' : url.pathname;
     f = path.normalize(path.join(PUBLIC, decodeURIComponent(f)));
     if (!f.startsWith(PUBLIC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Page introuvable'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
     fs.createReadStream(f).pipe(res);
   } catch (e) { send(res, 400, { error: 'Requête invalide' }); }
-}).listen(PORT, () => console.log(`Spot Nutrition : http://localhost:${PORT}  (espace gérant : /gerant)` + (mailer.actif() ? '' : '\n⚠ E-mails désactivés : définissez BREVO_API_KEY et MAIL_FROM.')));
+}).listen(PORT, () => console.log(`Spot Nutrition : http://localhost:${PORT}  (espace gérant : /gerant)` + (mailer.actif() ? '' : '\n⚠ E-mails désactivés : définissez BREVO_API_KEY et MAIL_FROM.') + (gcal.actif() ? '\n✓ Synchro Google Agenda active' : '')));

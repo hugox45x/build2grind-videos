@@ -19,6 +19,10 @@ services:
         sync: false
       - key: MAIL_FROM          # adresse d'expédition validée dans Brevo
         sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT  # contenu du fichier JSON de la clé du compte de service Google
+        sync: false
+      - key: GOOGLE_CALENDAR_ID      # identifiant de l'agenda Google (partagé avec le compte de service)
+        sync: false
     disk:
       name: donnees-rdv
       mountPath: /var/data

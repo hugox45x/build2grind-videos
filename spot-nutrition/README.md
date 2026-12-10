@@ -32,6 +32,17 @@ N'importe quel hébergeur Node.js avec un disque persistant convient (Render, Ra
 
 Sans serveur (fichiers ouverts tels quels), les pages passent en **mode démonstration** : tout reste dans le navigateur, mot de passe gérant `SpotHussigny2026`.
 
+## Google Agenda
+
+Chaque rendez-vous (réservé en ligne ou ajouté par le gérant) est envoyé dans Google Agenda ; une annulation ou une suppression le retire, un rétablissement le remet.
+
+1. Sur console.cloud.google.com : créer un projet, activer « Google Calendar API », créer un compte de service, puis une clé JSON.
+2. Dans Google Agenda : partager l'agenda choisi avec l'adresse du compte de service (« Apporter des modifications aux événements »).
+3. Sur Render : `GOOGLE_SERVICE_ACCOUNT` = contenu du fichier JSON, `GOOGLE_CALENDAR_ID` = identifiant de l'agenda (adresse Gmail pour l'agenda principal).
+4. Espace gérant → Réglages → « Tester et envoyer les rendez-vous à venir ».
+
+Sans configuration, un lien d'abonnement secret (.ics) est aussi proposé dans Réglages (Google le relit toutes les quelques heures).
+
 ## E-mails de confirmation
 
 Les e-mails partent par [Brevo](https://www.brevo.com) (société française, gratuit jusqu'à 300 e-mails par jour) :
