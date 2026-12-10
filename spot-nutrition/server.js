@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const core = require('./public/core.js');
+const mailer = require('./mailer.js');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'SpotHussigny2026';
@@ -37,7 +38,9 @@ const body = req => new Promise((ok, ko) => {
   req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch (e) { ko(e); } });
 });
 const today = () => core.localISO(new Date());
-const publicRdv = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom });
+const publicRdv = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom, email: r.email || '' });
+// Envoi en arrière-plan : la réservation ne dépend jamais de l'e-mail ; le résultat est noté sur le rendez-vous
+const noterMail = (r, champ, envoi) => envoi.then(st => { const x = db.rdvs.find(y => y.id === r.id); if (x) { x[champ] = st; save(); } }).catch(() => {});
 
 function creerRdv(input, parAdmin) {
   const out = core.preparer(db.config, db.rdvs, input, parAdmin);
@@ -47,8 +50,6 @@ function creerRdv(input, parAdmin) {
   return { code: 201, rdv: r };
 }
 
-const chiffres = v => String(v || '').replace(/\D/g, '').slice(-9);
-const trouver = (ref, tel) => chiffres(tel).length === 9 && db.rdvs.find(r => r.ref === String(ref || '').trim().toUpperCase() && chiffres(r.telephone) === chiffres(tel));
 
 async function api(req, res, url) {
   const m = req.method, p = url.pathname;
@@ -60,17 +61,10 @@ async function api(req, res, url) {
   }
   if (m === 'POST' && p === '/api/rdv') {
     const out = creerRdv(await body(req), false);
-    return out.rdv ? send(res, 201, publicRdv(out.rdv)) : send(res, out.code, { errors: out.err });
-  }
-  if (m === 'POST' && p === '/api/rdv/chercher') {
-    const b = await body(req); const r = trouver(b.ref, b.telephone);
-    return r ? send(res, 200, publicRdv(r)) : send(res, 404, { error: 'Aucun rendez-vous ne correspond à ce numéro de réservation et ce téléphone.' });
-  }
-  if (m === 'POST' && p === '/api/rdv/annuler') {
-    const b = await body(req); const r = trouver(b.ref, b.telephone);
-    if (!r) return send(res, 404, { error: 'Aucun rendez-vous ne correspond à ce numéro de réservation et ce téléphone.' });
-    if (r.statut !== 'annule') { r.statut = 'annule'; r.annulePar = 'client'; r.annuleLe = new Date().toISOString(); save(); }
-    return send(res, 200, publicRdv(r));
+    if (!out.rdv) return send(res, out.code, { errors: out.err });
+    noterMail(out.rdv, 'mailConfirmation', mailer.confirmation(out.rdv, db.config.centre));
+    mailer.alerteClub(out.rdv, db.config.centre).catch(() => {});
+    return send(res, 201, publicRdv(out.rdv));
   }
   if (m === 'POST' && p === '/api/admin/login') {
     const b = await body(req);
@@ -84,13 +78,17 @@ async function api(req, res, url) {
     if (m === 'GET' && p === '/api/admin/rdv') return send(res, 200, db.rdvs);
     if (m === 'POST' && p === '/api/admin/rdv') {
       const out = creerRdv(await body(req), true);
+      if (out.rdv && out.rdv.email) noterMail(out.rdv, 'mailConfirmation', mailer.confirmation(out.rdv, db.config.centre));
       return out.rdv ? send(res, 201, out.rdv) : send(res, out.code, { errors: out.err });
     }
     const mc = p.match(/^\/api\/admin\/rdv\/([\w-]+)\/(annuler|retablir|supprimer)$/);
     if (m === 'POST' && mc) {
       const r = db.rdvs.find(x => x.id === mc[1]);
       if (!r) return send(res, 404, { error: 'Rendez-vous introuvable.' });
-      if (mc[2] === 'annuler') { r.statut = 'annule'; r.annulePar = 'gerant'; r.annuleLe = new Date().toISOString(); }
+      if (mc[2] === 'annuler' && r.statut !== 'annule') {
+        r.statut = 'annule'; r.annulePar = 'gerant'; r.annuleLe = new Date().toISOString();
+        if (r.email && r.date >= today()) noterMail(r, 'mailAnnulation', mailer.annulation(r, db.config.centre));
+      }
       if (mc[2] === 'retablir') {
         if (!core.retablissable(db.config, db.rdvs, r)) return send(res, 409, { error: 'Le créneau a été repris entre-temps.' });
         r.statut = 'confirme'; delete r.annulePar; delete r.annuleLe;
@@ -120,4 +118,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
     fs.createReadStream(f).pipe(res);
   } catch (e) { send(res, 400, { error: 'Requête invalide' }); }
-}).listen(PORT, () => console.log(`Spot Nutrition : http://localhost:${PORT}  (espace gérant : /gerant)`));
+}).listen(PORT, () => console.log(`Spot Nutrition : http://localhost:${PORT}  (espace gérant : /gerant)` + (mailer.actif() ? '' : '\n⚠ E-mails désactivés : définissez BREVO_API_KEY et MAIL_FROM.')));

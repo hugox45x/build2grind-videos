@@ -13,6 +13,12 @@ services:
         sync: false
       - key: DATA_DIR
         value: /var/data
+      - key: TZ                 # heure française pour les créneaux et les e-mails
+        value: Europe/Paris
+      - key: BREVO_API_KEY      # e-mails de confirmation (brevo.com, gratuit jusqu'à 300 e-mails/jour)
+        sync: false
+      - key: MAIL_FROM          # adresse d'expédition validée dans Brevo
+        sync: false
     disk:
       name: donnees-rdv
       mountPath: /var/data

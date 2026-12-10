@@ -295,7 +295,7 @@
     const date = String(input.date || ''), heure = String(input.heure || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(heure)) return { code: 400, err: { heure: 'Choisissez une date et un horaire.' } };
     const v = validerClient(input);
-    if (parAdmin) { delete v.errors.email; delete v.errors.civilite; delete v.errors.telephone; }
+    if (parAdmin) { if (!v.fields.email) delete v.errors.email; delete v.errors.civilite; delete v.errors.telephone; }
     if (Object.keys(v.errors).length) return { code: 400, err: v.errors };
     const duree = parAdmin && Number(input.duree) > 0 ? Number(input.duree) : p.duree;
     if (parAdmin) {
@@ -341,7 +341,8 @@
     if (!f.nom) e.nom = 'Le nom est obligatoire.';
     if (!f.prenom) e.prenom = 'Le prénom est obligatoire.';
     if (f.telephone.replace(/[^\d]/g, '').length < 9) e.telephone = 'Numéro de téléphone invalide.';
-    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = 'Adresse e-mail invalide.';
+    if (!f.email) e.email = 'Indiquez votre e-mail pour recevoir la confirmation.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = 'Adresse e-mail invalide.';
     return { fields: f, errors: e };
   }
 

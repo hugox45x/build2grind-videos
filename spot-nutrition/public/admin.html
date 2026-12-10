@@ -114,6 +114,7 @@ form.add{display:grid;gap:12px}
 .modal .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;max-width:calc(100vw - 32px)}
 .addToggle{display:none}
+.mst{display:block;font-size:12px;color:var(--soft)}.mst.erreur{color:var(--coral);font-weight:600}
 .demo{background:var(--mango);color:#1b2a12;text-align:center;font-size:14px;padding:8px 16px;font-weight:600}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sticky{position:static}#addCard{order:-1}.layout .addToggle{display:flex;order:-2}#addCard:not(.open){display:none}}
 @media(max-width:600px){.top{padding-top:8px;padding-bottom:6px;gap:6px}.top b{font-size:17px}.top nav{flex-wrap:nowrap;overflow-x:auto;margin:0 -4px;width:calc(100% + 8px);scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}.tab{flex:none;padding:0 12px}}
@@ -166,7 +167,7 @@ form.add{display:grid;gap:12px}
           <div class="r2"><label>Date<input type="date" name="date" required></label><label>Heure<input type="time" name="heure" step="300" required></label></div>
           <div class="r2"><label>Civilité<select name="civilite"><option value="">—</option><option>Femme</option><option>Homme</option></select></label><label>Durée (min)<input type="number" name="duree" min="5" max="240" step="5"></label></div>
           <div class="r2"><label>Prénom<input name="prenom" required></label><label>Nom<input name="nom" required></label></div>
-          <div class="r2"><label>Téléphone<input name="telephone" type="tel"></label><label>E-mail<input name="email" type="email"></label></div>
+          <div class="r2"><label>Téléphone<input name="telephone" type="tel"></label><label>E-mail (reçoit la confirmation)<input name="email" type="email"></label></div>
           <label>Note<textarea name="message"></textarea></label>
           <div class="err" id="addErr"></div>
           <button class="btn main" type="submit">Ajouter au planning</button>
@@ -272,7 +273,7 @@ function render() {
         <div class="who">${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())} ${r.civilite ? `<em>· ${esc(r.civilite)}</em>` : ''}
           ${an ? `<span class="badge">Annulé${r.annulePar === 'client' ? ' par le client' : ''}</span>` : ''}${r.source === 'gerant' ? '<span class="badge g">Ajouté par vous</span>' : ''}</div>
         <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${r.groupe && groupeCompte(r) ? `<span class="badge g" style="margin:0 6px 0 0">${r.seance ? 'Découverte' : 'Groupe'} ${groupeCompte(r)}</span>` : ''}<span class="dot" style="--c:${esc(couleur(r.prestationId))}"></span>${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
-        <div class="c">${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}</div>
+        <div class="c">${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}${MAILST[r.mailAnnulation] ? `<span class="mst ${r.mailAnnulation}">${MAILST[r.mailAnnulation]} (annulation)</span>` : MAILST[r.mailConfirmation] ? `<span class="mst ${r.mailConfirmation}">${MAILST[r.mailConfirmation]}</span>` : ''}</div>
         ${r.message ? `<div class="msg">« ${esc(r.message)} »</div>` : ''}
       </div>
       <div class="act">${an ? `<button class="btn ghost" data-a="retablir" data-id="${esc(r.id)}">Rétablir</button><button class="btn danger" data-a="supprimer" data-id="${esc(r.id)}">Supprimer</button>`
@@ -452,7 +453,8 @@ function clicLibre(col, ev) {
 }
 
 /* ---- réglages ---- */
-const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['telephone2', 'Deuxième téléphone (facultatif)'], ['email', 'E-mail (facultatif)'], ['instagram', 'Lien Instagram'], ['facebook', 'Lien Facebook (vide = pas de bouton)'], ['avisGoogle', 'Lien avis Google (vide = pas de bouton)'], ['intro', 'Phrase d’accueil']];
+const MAILST = { envoye: '✉ E-mail envoyé', erreur: '⚠ E-mail non parti', 'non-configure': '✉ E-mails pas encore activés' };
+const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['telephone2', 'Deuxième téléphone (facultatif)'], ['email', 'E-mail du centre (reçoit une alerte à chaque réservation)'], ['instagram', 'Lien Instagram'], ['facebook', 'Lien Facebook (vide = pas de bouton)'], ['avisGoogle', 'Lien avis Google (vide = pas de bouton)'], ['intro', 'Phrase d’accueil']];
 function renderCfg() {
   $('#centreF').innerHTML = CENTRE.map(([k, l]) => k === 'intro' ? `<label>${l}<textarea data-c="${k}">${esc(cfg.centre[k])}</textarea></label>` : `<label>${l}<input data-c="${k}" value="${esc(cfg.centre[k])}"></label>`).join('')
     + `<div class="r2">${cfg.coachs.map((c, i) => `<label>Coach ${i + 1}<input data-coach="${esc(c.id)}" value="${esc(c.nom)}"></label>`).join('')}</div>`;

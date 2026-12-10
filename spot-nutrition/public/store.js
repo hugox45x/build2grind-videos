@@ -31,7 +31,7 @@ window.SpotStore = (function () {
   }
 
   // ---- implémentation démo (même règles que le serveur) ----
-  const pub = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom });
+  const pub = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom, email: r.email || '' });
   function demoCreate(input, admin) {
     const out = C.preparer(demo.config, demo.rdvs, input, admin);
     if (!out.rdv) fail(out.code, { errors: out.err });
@@ -39,7 +39,6 @@ window.SpotStore = (function () {
     demo.rdvs.push(r); demoSave(); return r;
   }
   const dig = v => String(v || '').replace(/\D/g, '').slice(-9);
-  const demoFind = (ref, tel) => { demo = demoLoad(); return dig(tel).length === 9 && demo.rdvs.find(r => r.ref === String(ref || '').trim().toUpperCase() && dig(r.telephone) === dig(tel)); };
 
   return {
     detect,
@@ -52,15 +51,6 @@ window.SpotStore = (function () {
       return date < C.localISO(new Date()) ? [] : C.creneauxDetail(demo.config, demo.rdvs, date, prestation, coach);
     },
     async reserver(input) { if ((await detect()) === 'api') return call('POST', 'api/rdv', input); demo = demoLoad(); return pub(demoCreate(input, false)); },
-    async chercher(ref, telephone) {
-      if ((await detect()) === 'api') return call('POST', 'api/rdv/chercher', { ref, telephone });
-      const r = demoFind(ref, telephone); if (!r) fail(404, { error: 'Aucun rendez-vous ne correspond à ce numéro de réservation et ce téléphone.' }); return pub(r);
-    },
-    async annulerClient(ref, telephone) {
-      if ((await detect()) === 'api') return call('POST', 'api/rdv/annuler', { ref, telephone });
-      const r = demoFind(ref, telephone); if (!r) fail(404, { error: 'Aucun rendez-vous ne correspond à ce numéro de réservation et ce téléphone.' });
-      r.statut = 'annule'; r.annulePar = 'client'; demoSave(); return pub(r);
-    },
     async login(password) {
       if ((await detect()) === 'api') token = (await call('POST', 'api/admin/login', { password })).token;
       else if (password === 'SpotHussigny2026') token = 'demo'; else fail(401, { error: 'Mot de passe incorrect.' });
