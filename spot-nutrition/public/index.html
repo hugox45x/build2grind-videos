@@ -129,6 +129,37 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .igbig{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px 10px 12px;border-radius:14px;background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4);color:#fff;font-weight:700;text-decoration:none;min-height:48px;line-height:1.25}
 .igbig svg{width:28px;height:28px;flex:none}
 .fbbig{background:#1877f2;margin-top:10px}
+/* onglet Conseils */
+body.vc>section:not(#conseils),body.vc>.wave{display:none}
+.nav nav a[aria-current=page]{background:#ffffff2e}
+.ch1{font-size:clamp(32px,5vw,52px);font-weight:800}
+.cfil{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.cfil button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:600 15px Inter,sans-serif;cursor:pointer}
+.cfil button[aria-pressed=true]{background:var(--green2);border-color:var(--green2);color:#fff}
+.ctag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--green2)}
+.cv{display:grid;place-items:center;aspect-ratio:3/2;border-radius:18px}
+.cv svg{width:34%;max-width:110px}
+.cune{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:28px;padding:clamp(14px,2vw,22px);border-radius:26px;background:var(--card);border:1px solid var(--line);text-decoration:none}
+.cune h2{font-size:clamp(24px,3vw,34px);margin:8px 0 10px}.cune p{color:var(--soft);margin:0 0 10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;margin-top:22px}
+.ccard{display:flex;flex-direction:column;gap:8px;padding:12px 12px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:transform .15s}
+.ccard:hover,.cune:hover{transform:translateY(-2px)}
+.ccard .ctag{margin:4px 4px 0}.ccard b{font:700 19px/1.2 Archivo,sans-serif;margin:0 4px}.ccard .note{margin:auto 4px 0}
+.cbil{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:32px;padding:20px 22px;border-radius:22px;background:light-dark(#fff3dc,#2a2414);border:1px solid var(--mango)}
+.cbil b{font:800 21px Archivo,sans-serif}.cbil p{margin:4px 0 0;color:var(--soft);max-width:60ch}
+.cart{max-width:780px}.cart .ch1{margin:6px 0 10px}
+.cfil-ar{margin-bottom:18px}.cfil-ar a{color:var(--green2)}
+.cess{margin-top:22px;padding:18px 20px;border-left:5px solid var(--green2);border-radius:0 16px 16px 0;background:var(--tint)}
+.cess p{margin:6px 0 0;font-size:17px}
+.csom{margin-top:26px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.csom ol{margin:8px 0 0;padding-left:22px}.csom a{color:var(--green2);font-weight:600}
+.csec h2{font-size:clamp(24px,3vw,30px);margin:36px 0 10px;scroll-margin-top:80px}
+.csec p,.csec li{font-size:17px;line-height:1.65}.csec ul{padding-left:22px}.csec li{margin:6px 0}
+.cmed{margin-top:30px;padding-top:16px;border-top:1px solid var(--line)}
+.csuite{font-size:clamp(24px,3vw,32px);margin-top:36px}
+@media(max-width:700px){.cune{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nav nav{flex-wrap:nowrap}}
+@media(max-width:400px){.nav nav .lg{display:none}.nav .ig{width:38px}}
 .coachs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .coach{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:700 17px Inter,sans-serif;cursor:pointer;min-height:60px;text-align:left}
 .coach .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--mango);color:#1b2a12;font:800 17px Archivo,sans-serif;flex:none}
@@ -154,7 +185,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 .demo{background:var(--mango);color:#1b2a12;text-align:center;font-size:14px;padding:8px 16px;font-weight:600}
 .hidden{display:none!important}
 @media (max-width:900px){.hero .wrap,.bookgrid,.two{grid-template-columns:minmax(0,1fr)}.art{max-width:460px;margin:0 auto;width:100%}.hero .txt{padding-bottom:0}}
-@media (max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.nav{flex-wrap:nowrap;gap:8px}.nav nav a:not(.cta){display:none}.hero p{font-size:17px}}
+@media (max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.nav{flex-wrap:nowrap;gap:8px}.nav nav a:not(.cta,.nc){display:none}.nav nav a{padding:10px 8px}.hero p{font-size:17px}}
 @media (max-width:420px){.logo span{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}#steam{display:none}}
 @keyframes rise{from{transform:translateY(8px);opacity:0}50%{opacity:.8}to{transform:translateY(-22px);opacity:0}}
@@ -173,7 +204,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       <a href="#planning">Séances de sport</a>
       <a href="#mon-rdv">Mon rendez-vous</a>
       <a href="#infos">Infos pratiques</a>
-      <a class="cta" href="#reserver">Prendre RDV</a>
+      <a class="nc" href="#conseils">Conseils</a>
+      <a class="cta" href="#reserver"><span class="lg">Prendre </span>RDV</a>
     </nav>
     <a class="ig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener" aria-label="Spot Nutrition sur Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
     <a class="ig fbLink" href="https://www.facebook.com/luxfitcouple" target="_blank" rel="noopener" aria-label="Spot Nutrition sur Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21Z"/></svg></a>
@@ -238,6 +270,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   </div>
 </section>
 <div class="wave" aria-hidden="true" style="background:var(--bg)"><svg viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 0h1440v8c-240 30-480 32-720 16S240 0 0 24Z" fill="var(--hero)"/></svg></div>
+
+<section class="band" id="conseils" hidden></section>
 
 <section class="band" id="prestations">
   <div class="wrap">
@@ -352,13 +386,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> Spot Nutrition Hussigny · 68 rue du Maréchal Foch, 54590 Hussigny-Godbrange</span>
-    <span style="display:flex;gap:8px;align-items:center"><a class="ig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a><a class="ig fbLink" href="https://www.facebook.com/luxfitcouple" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21Z"/></svg></a><a href="admin.html">Espace gérant</a></span>
+    <span style="display:flex;gap:8px;align-items:center"><a class="ig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a><a class="ig fbLink" href="https://www.facebook.com/luxfitcouple" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21Z"/></svg></a><a href="#conseils">Conseils</a><a href="admin.html">Espace gérant</a></span>
   </div>
 </footer>
 
 <script>if (location.hash === '#gerant') location.replace('admin.html');</script>
 <script src="core.js"></script>
 <script src="store.js"></script>
+<script src="conseils.js"></script>
 <script>
 {
 const C = SpotCore, S = SpotStore;
@@ -571,6 +606,19 @@ $('#nextD').onclick = () => $('#days').scrollBy({ left: 300 });
 $('#form').addEventListener('submit', submit);
 $('#findForm').addEventListener('submit', find);
 $('#yr').textContent = new Date().getFullYear();
+
+// Onglet « Conseils » : #conseils (liste) et #conseils/<article>
+const titre0 = document.title, vueC = $('#conseils');
+SpotConseils.brancher(vueC);
+function route() {
+  const h = location.hash, vc = /^#conseils(\/|$)/.test(h), avant = document.body.classList.contains('vc');
+  document.body.classList.toggle('vc', vc); vueC.hidden = !vc;
+  document.querySelectorAll('.nav nav a.nc').forEach(a => vc ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (vc) { SpotConseils.afficher(vueC, h); window.scrollTo({ top: 0, behavior: 'instant' }); }
+  else { document.title = titre0; const t = h && h.length > 1 && document.getElementById(h.slice(1)); if (avant && t) t.scrollIntoView({ behavior: 'instant' }); }
+}
+window.addEventListener('hashchange', route);
+route();
 
 (async () => {
   cfg = await S.config();
