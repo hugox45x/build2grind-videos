@@ -1,0 +1,19 @@
+# Mise en ligne en un clic sur Render (render.com) : New > Blueprint > choisir ce dépôt
+services:
+  - type: web
+    name: spot-nutrition-hussigny
+    runtime: node
+    rootDir: spot-nutrition
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    plan: starter
+    healthCheckPath: /api/config
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: donnees-rdv
+      mountPath: /var/data
+      sizeGB: 1
