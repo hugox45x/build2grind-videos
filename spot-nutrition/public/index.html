@@ -118,6 +118,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .pdj svg{width:34px;height:34px;flex:none}
 .pdj b{display:block;font:700 16px Archivo,sans-serif}
 .pdj:empty{display:none}
+.pdj a{font-weight:700;color:var(--green2)}
 @media(max-width:420px){.hours{font-size:14px}}
 .hours tr.today td{color:var(--green2);font-weight:700}
 .contact{display:grid;gap:12px;margin-top:18px}
@@ -421,7 +422,9 @@ function renderConfig() {
   }).join('');
   const hh = x => String(x).split('-').map(hc).join(' à ');
   const pdj = cfg.prestations.filter(p => p.plage && !Array.isArray(p.seances));
-  $('#pdjBox').innerHTML = pdj.map(p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z" fill="#ffb43c"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="#e4572e" stroke-width="2"/><path d="M8 3c-1 1.5 1 2.5 0 4M11.5 3c-1 1.5 1 2.5 0 4" stroke="#23804f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span><b>${esc(p.nom)}</b>de ${esc(hh(p.plage))}, sur rendez-vous · ${esc(p.duree)} min</span>`).join('');
+  // Encadré au-dessus des horaires : bilan offert, cliquable pour réserver
+  const bil = cfg.prestations.find(p => p.id === 'bilan');
+  $('#pdjBox').innerHTML = bil ? `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="#ffb43c"/><rect x="9" y="2.5" width="6" height="3.5" rx="1.2" fill="#23804f"/><path d="m8.5 13 2.3 2.3 4.7-4.8" fill="none" stroke="#1b2a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Bilan nutritionnel ${bil.prix ? '· ' + esc(bil.prix) : 'offert'}</b>${esc(bil.duree)} min avec ${esc(cfg.coachs.map(c => c.nom).join(' ou '))}, sur rendez-vous · <a href="#reserver" data-bilan>Réserver</a></span>` : '';
   $('#heroPdj').innerHTML = pdj.length ? `Petit-déj <b>${esc(String(pdj[0].plage).replace(/:00/g, 'h').replace(/:/g, 'h').replace('-', ' – '))}</b>` : '';
   $('#hoursNote').textContent = cfg.debutCoachs ? `Rendez-vous avec un coach à partir de ${hh(cfg.debutCoachs)}.` : '';
   const sp = cfg.prestations.find(p => Array.isArray(p.seances) && p.seances.length);
@@ -555,6 +558,7 @@ function showFound(r, fd) {
 }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-bilan]')) pick('bilan');
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.pick) { pick(t.dataset.pick); $('#reserver').scrollIntoView(); }
   else if (t.classList.contains('popt')) pick(t.dataset.id);
