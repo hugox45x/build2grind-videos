@@ -20,32 +20,44 @@
       { id: 'tony', nom: 'Tony' },
       { id: 'catarina', nom: 'Catarina' }
     ],
-    pasMinutes: 30,
+    pasMinutes: 45,
     debutCoachs: '11:30', // les rendez-vous avec un coach commencent à partir de cette heure
     delaiMinHeures: 2,
     joursMax: 60,
-    // Horaires par jour (0 = dimanche). Plusieurs plages possibles : "08:30-12:00,14:00-18:00"
+    // Horaires des RENDEZ-VOUS par jour (0 = dimanche). Plusieurs plages possibles : "07:00-12:00,14:00-17:00"
     horaires: {
       '0': '',
-      '1': '08:30-18:00',
-      '2': '08:30-18:00',
-      '3': '08:30-18:00',
-      '4': '08:30-18:00',
-      '5': '08:30-18:00',
-      '6': '09:00-12:00'
+      '1': '07:00-17:00',
+      '2': '07:00-18:00',
+      '3': '07:00-17:00',
+      '4': '07:00-17:00',
+      '5': '07:00-17:00',
+      '6': '07:00-15:00'
+    },
+    // Horaires d'OUVERTURE du club (passage sans rendez-vous), affichés seulement — n'influencent pas les rendez-vous
+    ouverture: {
+      '0': '',
+      '1': '08:30-16:30',
+      '2': '08:30-16:30',
+      '3': '08:30-16:30',
+      '4': '08:30-16:30',
+      '5': '08:30-16:30',
+      '6': '08:30-16:30'
     },
     fermetures: [], // dates "AAAA-MM-JJ" où le centre est fermé
     prestations: [
       { id: 'bilan', nom: 'Bilan bien-être', duree: 45, prix: '',
         desc: "On fait le point ensemble : habitudes alimentaires, hydratation, sommeil, activité et objectifs. Vous repartez avec des conseils concrets et un plan d'action clair." },
-      { id: 'perte-poids', nom: 'Programme perte de poids', duree: 30, prix: '',
+      { id: 'perte-poids', nom: 'Programme perte de poids', duree: 45, prix: '',
         desc: "Un accompagnement progressif pour perdre du poids sans frustration : rééquilibrage, repas simples, astuces du quotidien et pesée de suivi." },
-      { id: 'sport', nom: 'Nutrition sportive & prise de masse', duree: 30, prix: '',
+      { id: 'sport', nom: 'Nutrition sportive & prise de masse', duree: 45, prix: '',
         desc: "Pour les sportifs et ceux qui veulent se muscler : apports en protéines, timing des repas, récupération et énergie à l'entraînement." },
-      { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 30, prix: '',
+      { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 45, prix: '',
         desc: "Votre point régulier : mesures, ajustements du programme, motivation et réponses à vos questions pour garder le cap." },
-      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: 'Tarif sur place', groupe: true, capacite: 5, plage: '06:30-11:00',
-        desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré et repartez avec des idées faciles à refaire chez vous." }
+      { id: 'pressotherapie', nom: 'Pressothérapie', duree: 45, prix: '45 €',
+        desc: "Installez-vous confortablement : des bottes se gonflent et se dégonflent en douceur le long des jambes. Un moment de détente pour retrouver une sensation de jambes légères." },
+      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: 'Tarif sur place', groupe: true, capacite: 1, plage: '07:00-11:00',
+        desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré, avec un premier bilan bien-être offert, et repartez avec des idées faciles à refaire chez vous." }
     ]
   };
 
@@ -65,7 +77,7 @@
   }
 
   // Couleur de chaque prestation dans l'agenda de la semaine
-  const COULEURS = { 'bilan': '#3a86ff', 'perte-poids': '#e4572e', 'sport': '#8338ec', 'suivi': '#2a9d8f', 'decouverte': '#ffb43c' };
+  const COULEURS = { 'bilan': '#3a86ff', 'perte-poids': '#e4572e', 'sport': '#8338ec', 'suivi': '#2a9d8f', 'decouverte': '#ffb43c', 'pressotherapie': '#ff5d8f' };
   const PALETTE = ['#3a86ff', '#e4572e', '#8338ec', '#2a9d8f', '#ffb43c', '#ff5d8f', '#00a6c8', '#8d6e63'];
 
   // Complète une config ancienne avec les nouveautés (coachs, Instagram…)
@@ -85,6 +97,22 @@
       c.prestations = c.prestations.map(p => p.id === 'decouverte' && !p.prix ? Object.assign({}, p, { prix: 'Tarif sur place' }) : p);
       c.maj.push('prix-petit-dej');
     }
+    // Nouvelle organisation (appliquée une seule fois, tout reste modifiable dans Réglages) :
+    // RDV 7h-17h (mardi 18h, samedi 15h), club ouvert 8h30-16h30, tout en 45 min, petit-déj 7h-11h pour 1 personne, pressothérapie 45 €
+    if (!c.maj.includes('organisation-2026-12-10')) {
+      c.horaires = Object.assign({}, DEFAULT_CONFIG.horaires);
+      c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
+      c.pasMinutes = 45;
+      c.prestations = c.prestations.map(p => Object.assign({}, p, { duree: 45 },
+        p.id === 'decouverte' ? { capacite: 1, plage: '07:00-11:00', desc: DEFAULT_CONFIG.prestations.find(x => x.id === 'decouverte').desc } : {}));
+      if (!c.prestations.some(p => p.id === 'pressotherapie')) {
+        const pr = Object.assign({}, DEFAULT_CONFIG.prestations.find(x => x.id === 'pressotherapie'), { couleur: COULEURS.pressotherapie });
+        const i = c.prestations.findIndex(p => p.id === 'decouverte');
+        c.prestations.splice(i < 0 ? c.prestations.length : i, 0, pr);
+      }
+      c.maj.push('organisation-2026-12-10', 'petit-dej-45');
+    }
+    if (!c.ouverture) c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
     // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)
     if (!c.maj.includes('petit-dej-45')) {
       c.prestations = c.prestations.map(p => p.id === 'decouverte' ? Object.assign({}, p, { duree: 45 }) : p);

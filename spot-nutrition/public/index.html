@@ -110,8 +110,15 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 /* gérer mon rdv + infos */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .hours{width:100%;border-collapse:collapse;margin-top:10px}
+.hours th{text-align:right;font-size:13px;font-weight:600;color:var(--soft);padding:6px 0;border-bottom:1px solid var(--line)}
+.hours th:first-child{text-align:left}
 .hours td{padding:10px 0;border-bottom:1px solid var(--line)}
-.hours td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.hours td+td{text-align:right;white-space:nowrap;font-weight:600;padding-left:10px}
+.pdj{display:flex;gap:12px;align-items:center;margin:12px 0 6px;padding:12px 14px;border-radius:14px;background:light-dark(#fff3dc,#2a2414);border:1px solid #ffb43c}
+.pdj svg{width:34px;height:34px;flex:none}
+.pdj b{display:block;font:700 16px Archivo,sans-serif}
+.pdj:empty{display:none}
+@media(max-width:420px){.hours{font-size:14px}}
 .hours tr.today td{color:var(--green2);font-weight:700}
 .contact{display:grid;gap:12px;margin-top:18px}
 .contact div{display:flex;gap:12px;align-items:flex-start}
@@ -167,7 +174,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         <a class="btn main" href="#reserver">Réserver mon rendez-vous</a>
         <a class="btn ghost" href="#prestations">Voir les prestations</a>
       </div>
-      <div class="facts"><span><b>68 rue du Maréchal Foch</b>, Hussigny-Godbrange</span><span>Tél. <b class="tel">06 75 57 17 50</b></span></div>
+      <div class="facts"><span><b>68 rue du Maréchal Foch</b>, Hussigny-Godbrange</span><span>Tél. <b class="tel">06 75 57 17 50</b></span><span id="heroPdj"></span></div>
     </div>
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 520 500">
@@ -234,7 +241,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         <div class="plist" id="plist" role="group" aria-label="Prestations"></div>
         <p class="step" style="margin-top:24px"><i>2</i>Avec qui ?</p>
         <div class="coachs" id="coachs" role="group" aria-label="Choix du coach"></div>
-        <p class="solo hidden" id="noCoach">Pas besoin de choisir de coach : le petit-déjeuner se fait en petit groupe, jusqu'à <b id="capa">5</b> personnes par créneau.</p>
+        <p class="solo hidden" id="noCoach"></p>
       </div>
       <div class="panel" id="bookPanel">
         <div id="stepDate">
@@ -306,9 +313,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       <a class="igbig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>Suivez-nous sur Instagram<br><small style="font-weight:500">@spotnutritionhussigny</small></span></a>
     </div>
     <div class="panel">
-      <h3>Horaires d'ouverture</h3>
-      <table class="hours"><tbody id="hours"></tbody></table>
+      <h3>Horaires</h3>
+      <div class="pdj" id="pdjBox"></div>
+      <table class="hours"><thead><tr><th>Jour</th><th>Club ouvert</th><th>Rendez-vous</th></tr></thead><tbody id="hours"></tbody></table>
       <p class="note" id="hoursNote" style="font-weight:500;color:var(--ink)"></p>
+      <p class="note">Le club vous accueille sans rendez-vous aux heures d'ouverture, notamment pour fixer un rendez-vous sur place.</p>
       <p class="note">Horaires susceptibles de varier les jours fériés.</p>
     </div>
   </div>
@@ -341,6 +350,10 @@ const ICONS = [
   '<path d="M6 8h12l-1.5 12h-9Z" fill="#ffb43c"/><path d="M6 8h12" stroke="#174d36" stroke-width="2"/><circle cx="12" cy="5" r="2.5" fill="#e8492b"/>'
 ];
 
+const ICO_ID = {
+  decouverte: ICONS[4],
+  pressotherapie: '<path d="M7 3h5v11l5 2.5a2 2 0 0 1 1 1.8V20H7Z" fill="#ff5d8f"/><path d="M7 7h5M7 10.5h5" stroke="#fff" stroke-width="1.6"/><path d="M3 9c1-1 1-2 0-3M3 15c1-1 1-2 0-3" stroke="#2f8a62" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+};
 let cfg = null, choix = { prestationId: null, coach: null, date: null, heure: null }, dayOffset = 0, days = [];
 
 function renderConfig() {
@@ -354,21 +367,25 @@ function renderConfig() {
   const prix = p => p.prix ? esc(p.prix) : 'Offert';
   $('#pgrid').innerHTML = cfg.prestations.map((p, i) => `
     <article class="pcard">
-      <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[i % ICONS.length]}</svg></div>
+      <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_ID[p.id] || ICONS[i % ICONS.length]}</svg></div>
       <h3>${esc(p.nom)}</h3><p>${esc(p.desc)}</p>
-      <div class="meta">${p.groupe ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span><span class="chip">${esc(p.capacite || 1)} pers. max par créneau</span>` : `<span class="chip">${esc(p.duree)} min</span>`}<span class="chip">${prix(p)}</span></div>
+      <div class="meta"><span class="chip">${esc(p.duree)} min</span>${p.groupe ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>${Number(p.capacite) > 1 ? `<span class="chip">${esc(p.capacite)} pers. max par créneau</span>` : ''}` : ''}<span class="chip">${prix(p)}</span></div>
       <button class="btn dark" type="button" data-pick="${esc(p.id)}">Réserver</button>
     </article>`).join('');
   $('#coachs').innerHTML = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('');
   $('#plist').innerHTML = cfg.prestations.map(p => `<button type="button" class="popt" data-id="${esc(p.id)}" aria-pressed="false"><span>${esc(p.nom)}</span><small>${esc(p.duree)} min</small></button>`).join('');
   const todayDow = new Date().getDay();
+  const fmtP = txt => String(txt || '').split(',').map(s => s.trim()).filter(Boolean).map(p => p.replace(/:/g,'h').replace('-', ' – ')).join(', ');
+  const ouv = cfg.ouverture || {};
   $('#hours').innerHTML = [1,2,3,4,5,6,0].map(d => {
-    const h = (cfg.horaires[d] || '').split(',').map(s => s.trim()).filter(Boolean).map(p => p.replace(/:/g,'h').replace('-', ' – ')).join(', ');
-    return `<tr class="${d === todayDow ? 'today' : ''}"><td>${C.JOURS[d][0].toUpperCase() + C.JOURS[d].slice(1)}</td><td>${h ? esc(h) : 'Fermé'}</td></tr>`;
+    const o = fmtP(ouv[d]), h = fmtP(cfg.horaires[d]);
+    return `<tr class="${d === todayDow ? 'today' : ''}"><td>${C.JOURS[d][0].toUpperCase() + C.JOURS[d].slice(1)}</td><td>${o ? esc(o) : 'Fermé'}</td><td>${h ? esc(h) : '—'}</td></tr>`;
   }).join('');
   const hh = x => String(x).replace(/:/g, 'h').replace('-', ' à ');
-  $('#hoursNote').textContent = cfg.prestations.filter(p => p.groupe && p.plage).map(p => `${p.nom} : de ${hh(p.plage)}.`)
-    .concat(cfg.debutCoachs ? [`Rendez-vous avec un coach : à partir de ${hh(cfg.debutCoachs)}.`] : []).join(' ');
+  const pdj = cfg.prestations.filter(p => p.groupe && p.plage);
+  $('#pdjBox').innerHTML = pdj.map(p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z" fill="#ffb43c"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="#e4572e" stroke-width="2"/><path d="M8 3c-1 1.5 1 2.5 0 4M11.5 3c-1 1.5 1 2.5 0 4" stroke="#23804f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span><b>${esc(p.nom)}</b>de ${esc(hh(p.plage))}, sur rendez-vous · ${esc(p.duree)} min</span>`).join('');
+  $('#heroPdj').innerHTML = pdj.length ? `Petit-déj <b>${esc(String(pdj[0].plage).replace(/:00/g, 'h').replace(/:/g, 'h').replace('-', ' – '))}</b>` : '';
+  $('#hoursNote').textContent = cfg.debutCoachs ? `Rendez-vous avec un coach à partir de ${hh(cfg.debutCoachs)}.` : '';
   days = [];
   const t = new Date();
   for (let i = 0; i < (cfg.joursMax || 60); i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i); days.push(C.localISO(d)); }
@@ -379,7 +396,7 @@ function pick(id) {
   document.querySelectorAll('.popt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   const g = !!(presta() || {}).groupe;
   $('#coachs').classList.toggle('hidden', g); $('#noCoach').classList.toggle('hidden', !g);
-  if (g) $('#capa').textContent = presta().capacite || 1;
+  if (g) { const n = Number(presta().capacite) || 1; $('#noCoach').textContent = 'Pas besoin de choisir de coach : nous vous accueillons ' + (n > 1 ? `en petit groupe, jusqu'à ${n} personnes par créneau.` : 'personnellement, une personne par créneau.'); }
   refresh();
 }
 function pickCoach(id) {
@@ -424,7 +441,7 @@ async function selectDay(d) {
     const list = (await S.creneaux(d, choix.prestationId, groupe() ? '' : choix.coach)).map(x => typeof x === 'string' ? { h: x, places: null } : x);
     $('#slots').classList.toggle('grp', groupe());
     if (choix.date !== d) return;
-    $('#slots').innerHTML = list.length ? list.map(x => `<button type="button" class="slot" data-h="${esc(x.h)}" aria-pressed="false">${esc(fmtH(x.h))}${x.places != null ? `<small>${x.places} place${x.places > 1 ? 's' : ''}</small>` : ''}</button>`).join('')
+    $('#slots').innerHTML = list.length ? list.map(x => `<button type="button" class="slot" data-h="${esc(x.h)}" aria-pressed="false">${esc(fmtH(x.h))}${x.places != null && (Number((presta() || {}).capacite) || 1) > 1 ? `<small>${x.places} place${x.places > 1 ? 's' : ''}</small>` : ''}</button>`).join('')
       : '<div class="empty" style="grid-column:1/-1">Plus de créneau libre ce jour-là. Essayez un autre jour.</div>';
   } catch (e) { $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Impossible de charger les horaires. Réessayez dans un instant.</div>'; }
 }

@@ -184,8 +184,12 @@ form.add{display:grid;gap:12px}
   <section id="reglages" class="hidden set">
     <div class="card"><h2>Le centre</h2><p class="note">Ces informations s'affichent sur la page publique.</p>
       <div class="set" style="gap:12px;margin-top:14px" id="centreF"></div></div>
-    <div class="card"><h2>Horaires de prise de rendez-vous</h2>
-      <p class="note">Format « 08:30-12:00 » ; plusieurs plages séparées par une virgule : « 08:30-12:00, 14:00-18:00 ». Vide = fermé.</p>
+    <div class="card"><h2>Horaires du club (ouverture sans rendez-vous)</h2>
+      <p class="note">Affichés sur le site uniquement : ils ne limitent pas les rendez-vous. Format « 08:30-16:30 ». Vide = fermé.</p>
+      <div class="hgrid" id="ouvF" style="margin-top:14px"></div>
+    </div>
+    <div class="card"><h2>Horaires des rendez-vous</h2>
+      <p class="note">Premier et dernier moment où un rendez-vous peut avoir lieu (le rendez-vous doit être terminé avant l'heure de fin). Format « 07:00-17:00 » ; plusieurs plages séparées par une virgule. Vide = pas de rendez-vous.</p>
       <div class="hgrid" id="hoursF" style="margin-top:14px"></div>
       <div class="r2" style="margin-top:16px">
         <label>Intervalle entre créneaux (min)<input type="number" id="pas" min="5" max="120" step="5"></label>
@@ -258,7 +262,7 @@ function render() {
       <div>
         <div class="who">${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())} ${r.civilite ? `<em>· ${esc(r.civilite)}</em>` : ''}
           ${an ? `<span class="badge">Annulé${r.annulePar === 'client' ? ' par le client' : ''}</span>` : ''}${r.source === 'gerant' ? '<span class="badge g">Ajouté par vous</span>' : ''}</div>
-        <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${r.groupe ? `<span class="badge g" style="margin:0 6px 0 0">Groupe ${groupeCompte(r)}</span>` : ''}<span class="dot" style="--c:${esc(couleur(r.prestationId))}"></span>${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
+        <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${r.groupe && groupeCompte(r) ? `<span class="badge g" style="margin:0 6px 0 0">Groupe ${groupeCompte(r)}</span>` : ''}<span class="dot" style="--c:${esc(couleur(r.prestationId))}"></span>${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
         <div class="c">${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}</div>
         ${r.message ? `<div class="msg">« ${esc(r.message)} »</div>` : ''}
       </div>
@@ -295,7 +299,7 @@ function syncDuree() {
 function groupeCompte(r) {
   const p = cfg.prestations.find(x => x.id === r.prestationId);
   const n = rdvs.filter(x => x.statut !== 'annule' && x.groupe && x.prestationId === r.prestationId && x.date === r.date && x.heure === r.heure).length;
-  return p && p.capacite ? `${n}/${esc(p.capacite)}` : '';
+  return p && Number(p.capacite) > 1 ? `${n}/${esc(p.capacite)}` : '';
 }
 
 async function add(e) {
@@ -380,7 +384,7 @@ function renderWeek() {
     const dt = C.parseDate(d), n = evs.filter(e => e.date === d).reduce((s, e) => s + e.items.length, 0);
     return `<div class="wh ${d === today ? 'today' : ''}">${JC[dt.getDay()]}<b>${dt.getDate()}</b><small>${n ? n + ' RDV' : '&nbsp;'}</small></div>`;
   }).join('');
-  html += `<div class="times" style="height:${H}px">` + [...Array((b - a) / 60 + 1)].map((_, i) => i ? `<span style="top:${i * HH}px">${String(a / 60 + i).padStart(2, '0')}h</span>` : '').join('') + '</div>';
+  html += `<div class="times" style="height:${H}px">` + [...Array((b - a) / 60 + 1)].map((_, i) => `<span style="top:${Math.max(9, i * HH)}px">${String(a / 60 + i).padStart(2, '0')}h</span>`).join('') + '</div>';
   for (const d of dates) {
     const de = evs.filter(e => e.date === d); couloirs(de);
     const ferme = !C.plages(cfg, d).length;
@@ -388,8 +392,9 @@ function renderWeek() {
     for (const e of de) {
       const r = e.items[0], p = cfg.prestations.find(x => x.id === e.p) || {};
       const top = (e.t - a) / 60 * HH, h = Math.max(22, e.d / 60 * HH - 2), w = 100 / e.n;
-      const titre = e.groupe ? `${p.nom || r.prestationNom} · ${e.items.length}/${p.capacite || '?'}` : `${r.prenom} ${(r.nom || '').toUpperCase()}`;
-      const sous = e.groupe ? e.items.map(x => x.prenom).join(', ') : `${r.coachNom ? r.coachNom + ' · ' : ''}${r.prestationNom}`;
+      const multi = e.groupe && Number(p.capacite) > 1;
+      const titre = multi ? `${p.nom || r.prestationNom} · ${e.items.length}/${p.capacite}` : `${r.prenom} ${(r.nom || '').toUpperCase()}`;
+      const sous = multi ? e.items.map(x => x.prenom).join(', ') : `${r.coachNom ? r.coachNom + ' · ' : ''}${r.prestationNom}`;
       html += `<button type="button" class="ev" data-ev="${esc(e.key)}" style="--c:${esc(couleur(e.p))};top:${top}px;height:${h}px;left:calc(${e.lane * w}% + 3px);width:calc(${w}% - 6px)" title="${esc(C.toHHMM(e.t).replace(':', 'h') + ' ' + titre + ' — ' + sous)}"><b>${esc(C.toHHMM(e.t).replace(':', 'h'))} ${esc(titre)}</b>${h > 34 ? `<span>${esc(sous)}</span>` : ''}</button>`;
     }
     if (d === today) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (m >= a && m <= b) html += `<div class="now" style="top:${(m - a) / 60 * HH}px"></div>`; }
@@ -415,7 +420,7 @@ function refreshModal() {
   const fin = C.toHHMM(e.t + e.d).replace(':', 'h');
   m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="Détail du rendez-vous">
     <h2><span class="dot" style="--c:${esc(couleur(e.p))};width:14px;height:14px"></span>${esc(p.nom || e.items[0].prestationNom)}</h2>
-    <p class="note" style="margin:0">${esc(longDate(e.date))} · ${esc(C.toHHMM(e.t).replace(':', 'h'))} → ${esc(fin)}${e.groupe ? ` · ${e.items.length}/${esc(p.capacite || '?')} personnes` : ''}${e.items[0].coachNom ? ' · avec ' + esc(e.items[0].coachNom) : ''}</p>
+    <p class="note" style="margin:0">${esc(longDate(e.date))} · ${esc(C.toHHMM(e.t).replace(':', 'h'))} → ${esc(fin)}${e.groupe && Number(p.capacite) > 1 ? ` · ${e.items.length}/${esc(p.capacite)} personnes` : ''}${e.items[0].coachNom ? ' · avec ' + esc(e.items[0].coachNom) : ''}</p>
     ${e.items.map(r => `<div class="row"><div><b>${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())}</b>${r.civilite ? ` <span class="note">· ${esc(r.civilite)}</span>` : ''}<br>
       ${r.telephone ? `<a href="tel:${esc(String(r.telephone).replace(/[^\d+]/g, ''))}">${esc(r.telephone)}</a>` : ''}${r.email ? ` · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}
       <br><span class="note">${esc(r.ref)}</span>${r.message ? `<br><i class="note">« ${esc(r.message)} »</i>` : ''}</div>
@@ -440,6 +445,7 @@ const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Cod
 function renderCfg() {
   $('#centreF').innerHTML = CENTRE.map(([k, l]) => k === 'intro' ? `<label>${l}<textarea data-c="${k}">${esc(cfg.centre[k])}</textarea></label>` : `<label>${l}<input data-c="${k}" value="${esc(cfg.centre[k])}"></label>`).join('')
     + `<div class="r2">${cfg.coachs.map((c, i) => `<label>Coach ${i + 1}<input data-coach="${esc(c.id)}" value="${esc(c.nom)}"></label>`).join('')}</div>`;
+  $('#ouvF').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-o="${d}" value="${esc((cfg.ouverture || {})[d] || '')}" placeholder="Fermé">`).join('');
   $('#hoursF').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-h="${d}" value="${esc(cfg.horaires[d] || '')}" placeholder="Fermé">`).join('');
   $('#debutC').value = cfg.debutCoachs || '';
   $('#pas').value = cfg.pasMinutes; $('#delai').value = cfg.delaiMinHeures; $('#ferm').value = (cfg.fermetures || []).join(', ');
@@ -450,8 +456,8 @@ function renderPres(list) {
     <div class="r3"><label>Nom<input data-k="nom" value="${esc(p.nom)}"></label><label>Durée (min)<input data-k="duree" type="number" min="5" step="5" value="${esc(p.duree)}"></label><label>Tarif affiché<input data-k="prix" value="${esc(p.prix)}" placeholder="Offert"></label></div>
     <label>Description<textarea data-k="desc">${esc(p.desc)}</textarea></label>
     <label style="display:flex;align-items:center;gap:10px">Couleur dans l'agenda <input data-k="couleur" type="color" value="${esc(p.couleur || '#2e9a62')}" style="width:64px;padding:4px;min-height:40px"></label>
-    <label class="chk"><input type="checkbox" data-k="groupe" ${p.groupe ? 'checked' : ''}> Réservation en groupe, sans choix du coach</label>
-    <div class="r2"><label>Places par créneau (groupe)<input data-k="capacite" type="number" min="1" max="50" value="${esc(p.capacite || 5)}"></label><label>Horaires du groupe<input data-k="plage" value="${esc(p.plage || '06:30-11:00')}" placeholder="06:30-11:00"></label></div>
+    <label class="chk"><input type="checkbox" data-k="groupe" ${p.groupe ? 'checked' : ''}> Créneaux à part, sans choix du coach (ex. petit-déjeuner)</label>
+    <div class="r2"><label>Personnes par créneau<input data-k="capacite" type="number" min="1" max="50" value="${esc(p.capacite || 5)}"></label><label>Horaires de cette prestation<input data-k="plage" value="${esc(p.plage || '06:30-11:00')}" placeholder="06:30-11:00"></label></div>
     <div><button type="button" class="btn danger" data-del="${i}">Retirer cette prestation</button></div></div>`).join('');
 }
 function readPres() {
@@ -476,6 +482,12 @@ async function saveCfg() {
     horaires[el.dataset.h] = v;
   }
   const coachs = [...document.querySelectorAll('[data-coach]')].map(el => ({ id: el.dataset.coach, nom: el.value.trim() || el.dataset.coach }));
+  const ouverture = {};
+  for (const el of document.querySelectorAll('[data-o]')) {
+    const v = el.value.trim();
+    if (v && !v.split(',').every(p => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p))) { $('#cfgErr').textContent = `Ouverture du ${C.JOURS[el.dataset.o]} invalide (ex. 08:30-16:30).`; return; }
+    ouverture[el.dataset.o] = v;
+  }
   const prestations = readPres();
   if (!prestations.length || prestations.some(p => !p.nom)) { $('#cfgErr').textContent = 'Chaque prestation doit avoir un nom.'; return; }
   const badP = prestations.find(p => p.groupe && !/^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p.plage));
@@ -483,7 +495,7 @@ async function saveCfg() {
   const ids = new Set(); prestations.forEach(p => { while (ids.has(p.id)) p.id += '-2'; ids.add(p.id); });
   const fermetures = $('#ferm').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
   try {
-    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, coachs, horaires, prestations, fermetures, debutCoachs: $('#debutC').value || '', pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
+    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, coachs, horaires, ouverture, prestations, fermetures, debutCoachs: $('#debutC').value || '', pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
     fillPrestaSelect(); renderCfg(); toast('Réglages enregistrés');
   } catch (e) { $('#cfgErr').textContent = e.message || 'Enregistrement impossible'; }
 }
