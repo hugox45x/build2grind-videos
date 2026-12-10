@@ -7,7 +7,7 @@ Deux interfaces :
 | Les clients | `/` | Découvrir le centre et les prestations, choisir son coach (Tony ou Catarina), réserver un créneau (femme/homme, prénom, nom, téléphone, e-mail facultatif, objectif), retrouver ou annuler son rendez-vous avec son numéro `SN-XXXXXX` + son téléphone. Lien Instagram du club |
 | Le gérant | `/gerant` (ou `/#gerant`) | Agenda (à venir, aujourd'hui, annulés, passés, par coach), recherche, ajout de rendez-vous, annulation / rétablissement / suppression, export CSV, réglages (coordonnées, Instagram, noms des coachs, horaires, jours de fermeture, prestations, tarifs) |
 
-Chaque coach a son propre agenda : Tony et Catarina peuvent avoir un rendez-vous à la même heure, mais un même coach ne peut pas avoir deux rendez-vous qui se chevauchent (le gérant peut forcer).
+Le petit-déjeuner découverte se réserve en groupe, sans coach : créneaux de 30 min de 6h30 à 11h, 5 personnes maximum par créneau (réglable). Chaque coach a son propre agenda : Tony et Catarina peuvent avoir un rendez-vous à la même heure, mais un même coach ne peut pas avoir deux rendez-vous qui se chevauchent (le gérant peut forcer).
 
 ## Lancer
 

@@ -40,26 +40,9 @@ const today = () => core.localISO(new Date());
 const publicRdv = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom });
 
 function creerRdv(input, parAdmin) {
-  const cfg = db.config;
-  const p = cfg.prestations.find(x => x.id === input.prestationId);
-  if (!p) return { code: 400, err: { prestationId: 'Choisissez une prestation.' } };
-  const coach = (cfg.coachs || []).find(c => c.id === input.coach);
-  if (!coach) return { code: 400, err: { coach: 'Choisissez avec qui vous souhaitez prendre rendez-vous.' } };
-  const date = String(input.date || ''), heure = String(input.heure || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(heure)) return { code: 400, err: { heure: 'Choisissez une date et un horaire.' } };
-  const v = core.validerClient(input);
-  if (parAdmin) { delete v.errors.email; delete v.errors.civilite; delete v.errors.telephone; }
-  if (Object.keys(v.errors).length) return { code: 400, err: v.errors };
-  const duree = parAdmin && Number(input.duree) > 0 ? Number(input.duree) : p.duree;
-  if (parAdmin) {
-    if (!input.forcer && core.chevauche(db.rdvs, date, core.toMin(heure), duree, null, coach.id)) return { code: 409, err: { heure: 'Ce créneau chevauche un autre rendez-vous.' } };
-  } else if (!core.creneaux(cfg, db.rdvs, date, p.id, coach.id).includes(heure)) {
-    return { code: 409, err: { heure: "Ce créneau vient d'être pris ou n'est plus disponible. Choisissez-en un autre." } };
-  }
-  const r = Object.assign({
-    id: crypto.randomUUID(), ref: core.nouvelleRef(), prestationId: p.id, prestationNom: p.nom, coach: coach.id, coachNom: coach.nom,
-    date, heure, duree, statut: 'confirme', source: parAdmin ? 'gerant' : 'en ligne', creeLe: new Date().toISOString()
-  }, v.fields);
+  const out = core.preparer(db.config, db.rdvs, input, parAdmin);
+  if (!out.rdv) return out;
+  const r = Object.assign({ id: crypto.randomUUID(), ref: core.nouvelleRef() }, out.rdv);
   db.rdvs.push(r); save();
   return { code: 201, rdv: r };
 }
@@ -73,7 +56,7 @@ async function api(req, res, url) {
   if (m === 'GET' && p === '/api/creneaux') {
     const date = url.searchParams.get('date') || '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today()) return send(res, 200, []);
-    return send(res, 200, core.creneaux(db.config, db.rdvs, date, url.searchParams.get('prestation'), url.searchParams.get('coach')));
+    return send(res, 200, core.creneauxDetail(db.config, db.rdvs, date, url.searchParams.get('prestation'), url.searchParams.get('coach')));
   }
   if (m === 'POST' && p === '/api/rdv') {
     const out = creerRdv(await body(req), false);
@@ -109,7 +92,7 @@ async function api(req, res, url) {
       if (!r) return send(res, 404, { error: 'Rendez-vous introuvable.' });
       if (mc[2] === 'annuler') { r.statut = 'annule'; r.annulePar = 'gerant'; r.annuleLe = new Date().toISOString(); }
       if (mc[2] === 'retablir') {
-        if (core.chevauche(db.rdvs, r.date, core.toMin(r.heure), r.duree, r.id, r.coach)) return send(res, 409, { error: 'Le créneau a été repris entre-temps.' });
+        if (!core.retablissable(db.config, db.rdvs, r)) return send(res, 409, { error: 'Le créneau a été repris entre-temps.' });
         r.statut = 'confirme'; delete r.annulePar; delete r.annuleLe;
       }
       if (mc[2] === 'supprimer') db.rdvs = db.rdvs.filter(x => x.id !== r.id);

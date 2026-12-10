@@ -43,7 +43,7 @@
         desc: "Pour les sportifs et ceux qui veulent se muscler : apports en protéines, timing des repas, récupération et énergie à l'entraînement." },
       { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 30, prix: '',
         desc: "Votre point régulier : mesures, ajustements du programme, motivation et réponses à vos questions pour garder le cap." },
-      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 30, prix: '',
+      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 30, prix: '', groupe: true, capacite: 5, plage: '06:30-11:00',
         desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré et repartez avec des idées faciles à refaire chez vous." }
     ]
   };
@@ -70,33 +70,100 @@
     delete c.centre.relais;
     if (!c.centre.instagram) c.centre.instagram = DEFAULT_CONFIG.centre.instagram;
     if (!Array.isArray(c.coachs) || !c.coachs.length) c.coachs = DEFAULT_CONFIG.coachs.map(x => Object.assign({}, x));
+    // Petit-déjeuner découverte : créneaux de groupe 6h30-11h, 5 places, sans coach (une seule fois, réglable ensuite)
+    c.prestations = (c.prestations || []).map(p => p.id === 'decouverte' && p.groupe === undefined
+      ? Object.assign({}, p, { groupe: true, capacite: 5, plage: '06:30-11:00' }) : p);
     return c;
   }
 
   const actifs = (rdvs, dateStr) => rdvs.filter(r => r.date === dateStr && r.statut !== 'annule');
 
-  // Un rendez-vous ne bloque que l'agenda de son coach (un ancien RDV sans coach bloque tout le monde)
+  // Un rendez-vous ne bloque que l'agenda de son coach (un ancien RDV sans coach bloque tout le monde).
+  // Les réservations de groupe (petit-déjeuner) ne bloquent aucun coach.
   function chevauche(rdvs, dateStr, debut, duree, ignoreId, coach) {
-    return actifs(rdvs, dateStr).some(r => r.id !== ignoreId && (!coach || !r.coach || r.coach === coach) &&
+    return actifs(rdvs, dateStr).some(r => r.id !== ignoreId && !r.groupe && (!coach || !r.coach || r.coach === coach) &&
       debut < toMin(r.heure) + r.duree && toMin(r.heure) < debut + duree);
   }
 
-  function creneaux(config, rdvs, dateStr, prestationId, coach, now) {
+  const capacite = p => Math.max(1, Number(p.capacite) || 1);
+  const inscrits = (rdvs, dateStr, p, heure, ignoreId) =>
+    actifs(rdvs, dateStr).filter(r => r.id !== ignoreId && r.prestationId === p.id && r.heure === heure).length;
+
+  // Plage propre à une prestation de groupe, seulement les jours où le centre est ouvert
+  function plagesGroupe(config, p, dateStr) {
+    if (!plages(config, dateStr).length) return [];
+    return String(p.plage || '').split(',').map(x => x.trim()).filter(Boolean).map(x => x.split('-').map(y => toMin(y.trim()))).filter(([a, b]) => b > a);
+  }
+
+  // Créneaux libres avec, pour les groupes, le nombre de places restantes : [{ h, places }]
+  function creneauxDetail(config, rdvs, dateStr, prestationId, coach, now) {
     const p = config.prestations.find(x => x.id === prestationId);
-    if (!p || !(config.coachs || []).some(c => c.id === coach)) return [];
+    if (!p) return [];
     now = now || new Date();
     const limite = now.getTime() + (config.delaiMinHeures || 0) * 3600e3;
     const jour = parseDate(dateStr);
     const out = [];
+    if (p.groupe) {
+      for (const [a, b] of plagesGroupe(config, p, dateStr)) {
+        for (let t = a; t + p.duree <= b; t += 30) {
+          const d = new Date(jour); d.setHours(0, t, 0, 0);
+          if (d.getTime() < limite) continue;
+          const places = capacite(p) - inscrits(rdvs, dateStr, p, toHHMM(t));
+          if (places > 0) out.push({ h: toHHMM(t), places });
+        }
+      }
+      return out;
+    }
+    if (!(config.coachs || []).some(c => c.id === coach)) return [];
     for (const [a, b] of plages(config, dateStr)) {
       for (let t = a; t + p.duree <= b; t += config.pasMinutes || 30) {
         const d = new Date(jour); d.setHours(0, t, 0, 0);
         if (d.getTime() < limite) continue;
-        if (!chevauche(rdvs, dateStr, t, p.duree, null, coach)) out.push(toHHMM(t));
+        if (!chevauche(rdvs, dateStr, t, p.duree, null, coach)) out.push({ h: toHHMM(t), places: null });
       }
     }
     return out;
   }
+
+  // Jours où une prestation est proposée
+  const jourOuvert = (config, p, dateStr) => p && p.groupe ? plagesGroupe(config, p, dateStr).length > 0 : plages(config, dateStr).length > 0;
+
+  // Vérifie et prépare un rendez-vous (sans id ni référence) — utilisé par le serveur et la démo
+  function preparer(config, rdvs, input, parAdmin) {
+    const p = config.prestations.find(x => x.id === input.prestationId);
+    if (!p) return { code: 400, err: { prestationId: 'Choisissez une prestation.' } };
+    const coach = p.groupe ? null : (config.coachs || []).find(c => c.id === input.coach);
+    if (!p.groupe && !coach) return { code: 400, err: { coach: 'Choisissez avec qui vous souhaitez prendre rendez-vous.' } };
+    const date = String(input.date || ''), heure = String(input.heure || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(heure)) return { code: 400, err: { heure: 'Choisissez une date et un horaire.' } };
+    const v = validerClient(input);
+    if (parAdmin) { delete v.errors.email; delete v.errors.civilite; delete v.errors.telephone; }
+    if (Object.keys(v.errors).length) return { code: 400, err: v.errors };
+    const duree = parAdmin && Number(input.duree) > 0 ? Number(input.duree) : p.duree;
+    if (parAdmin) {
+      if (!input.forcer) {
+        if (p.groupe && inscrits(rdvs, date, p, heure) >= capacite(p)) return { code: 409, err: { heure: `Ce créneau est complet (${capacite(p)} personnes).` } };
+        if (!p.groupe && chevauche(rdvs, date, toMin(heure), duree, null, coach.id)) return { code: 409, err: { heure: 'Ce créneau chevauche un autre rendez-vous.' } };
+      }
+    } else if (!creneauxDetail(config, rdvs, date, p.id, coach && coach.id).some(x => x.h === heure)) {
+      return { code: 409, err: { heure: "Ce créneau vient d'être pris ou n'est plus disponible. Choisissez-en un autre." } };
+    }
+    return { code: 201, rdv: Object.assign({
+      prestationId: p.id, prestationNom: p.nom, coach: coach ? coach.id : '', coachNom: coach ? coach.nom : '', groupe: !!p.groupe,
+      date, heure, duree, statut: 'confirme', source: parAdmin ? 'gerant' : 'en ligne', creeLe: new Date().toISOString()
+    }, v.fields) };
+  }
+
+  // Un rendez-vous annulé peut-il être rétabli ?
+  function retablissable(config, rdvs, r) {
+    if (r.groupe) { const p = config.prestations.find(x => x.id === r.prestationId) || r; return inscrits(rdvs, r.date, { id: r.prestationId }, r.heure, r.id) < capacite(p); }
+    return !chevauche(rdvs, r.date, toMin(r.heure), r.duree, r.id, r.coach);
+  }
+
+  function creneaux(config, rdvs, dateStr, prestationId, coach, now) {
+    return creneauxDetail(config, rdvs, dateStr, prestationId, coach, now).map(x => x.h);
+  }
+
 
   const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max || 200);
 
@@ -125,5 +192,5 @@
     return s;
   }
 
-  return { JOURS, DEFAULT_CONFIG, normaliser, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
+  return { JOURS, DEFAULT_CONFIG, normaliser, creneauxDetail, jourOuvert, preparer, retablissable, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
 });

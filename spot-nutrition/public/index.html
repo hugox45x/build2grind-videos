@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spot Nutrition Hussigny</title>
-<meta name="claude:search" content="Site vitrine et prise de rendez-vous en ligne d'un centre de nutrition à Hussigny-Godbrange. Le visiteur découvre les prestations, choisit son coach, un jour et un horaire libre, remplit un formulaire (civilité, nom, prénom, téléphone, e-mail facultatif) et peut retrouver ou annuler son rendez-vous. Look frais vert clair et mangue avec une illustration de shake et de fruits.">
+<meta name="claude:search" content="Site vitrine et prise de rendez-vous en ligne d'un centre de nutrition à Hussigny-Godbrange. Le visiteur découvre les prestations, choisit son coach (ou un petit-déjeuner en groupe), un jour et un horaire libre, remplit un formulaire (civilité, nom, prénom, téléphone, e-mail facultatif) et peut retrouver ou annuler son rendez-vous. Look frais vert clair et mangue avec une illustration de shake et de fruits.">
 <meta name="description" content="Spot Nutrition Hussigny : bilan bien-être, perte de poids, nutrition sportive. Prenez rendez-vous en ligne au 68 rue du Maréchal Foch, Hussigny-Godbrange.">
 <link rel="icon" type="image/png" href="logo-petit.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,6 +123,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .coachs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .coach{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:700 17px Inter,sans-serif;cursor:pointer;min-height:60px;text-align:left}
 .coach .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--mango);color:#1b2a12;font:800 17px Archivo,sans-serif;flex:none}
+.slot small{display:block;font-size:12px;font-weight:500;color:var(--soft)}
+.slot[aria-pressed=true] small{color:#1b2a12}
+.slots.grp .slot{min-height:56px}
+.solo{padding:14px 16px;border-radius:14px;background:var(--tint);font-weight:500}
 .coach[aria-pressed=true]{border-color:var(--green2);background:var(--tint);box-shadow:inset 0 0 0 1px var(--green2)}
 footer{background:var(--hero);color:#f1fbf4;padding:36px max(5vw,16px);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
@@ -230,6 +234,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         <div class="plist" id="plist" role="group" aria-label="Prestations"></div>
         <p class="step" style="margin-top:24px"><i>2</i>Avec qui ?</p>
         <div class="coachs" id="coachs" role="group" aria-label="Choix du coach"></div>
+        <p class="solo hidden" id="noCoach">Pas besoin de choisir de coach : le petit-déjeuner se fait en petit groupe, jusqu'à <b id="capa">5</b> personnes par créneau.</p>
       </div>
       <div class="panel" id="bookPanel">
         <div id="stepDate">
@@ -350,7 +355,7 @@ function renderConfig() {
     <article class="pcard">
       <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[i % ICONS.length]}</svg></div>
       <h3>${esc(p.nom)}</h3><p>${esc(p.desc)}</p>
-      <div class="meta"><span class="chip">${esc(p.duree)} min</span><span class="chip">${prix(p)}</span></div>
+      <div class="meta">${p.groupe ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span><span class="chip">${esc(p.capacite || 1)} pers. max par créneau</span>` : `<span class="chip">${esc(p.duree)} min</span>`}<span class="chip">${prix(p)}</span></div>
       <button class="btn dark" type="button" data-pick="${esc(p.id)}">Réserver</button>
     </article>`).join('');
   $('#coachs').innerHTML = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('');
@@ -368,6 +373,9 @@ function renderConfig() {
 function pick(id) {
   choix = { prestationId: id, coach: choix.coach, date: null, heure: null };
   document.querySelectorAll('.popt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  const g = !!(presta() || {}).groupe;
+  $('#coachs').classList.toggle('hidden', g); $('#noCoach').classList.toggle('hidden', !g);
+  if (g) $('#capa').textContent = presta().capacite || 1;
   refresh();
 }
 function pickCoach(id) {
@@ -378,11 +386,14 @@ function pickCoach(id) {
 function refresh() {
   $('#form').classList.add('hidden'); $('#done').classList.add('hidden'); $('#stepDate').classList.remove('hidden');
   renderDays();
-  if (choix.prestationId && choix.coach) firstFree();
+  if (pret()) firstFree();
 }
+const presta = () => cfg.prestations.find(x => x.id === choix.prestationId);
+const groupe = () => !!(presta() || {}).groupe;
+const pret = () => !!choix.prestationId && (groupe() || !!choix.coach);
 async function firstFree() {
   const id = choix.prestationId, co = choix.coach;
-  for (const d of days.filter(d => C.plages(cfg, d).length).slice(0, 14)) {
+  for (const d of days.filter(d => C.jourOuvert(cfg, presta(), d)).slice(0, 14)) {
     let l = []; try { l = await S.creneaux(d, id, co); } catch (_) {}
     if (choix.prestationId !== id || choix.coach !== co || choix.date) return;
     if (l.length) return selectDay(d);
@@ -392,23 +403,24 @@ async function firstFree() {
 
 function renderDays() {
   $('#days').innerHTML = days.map(d => {
-    const dt = C.parseDate(d), open = C.plages(cfg, d).length > 0;
-    return `<button type="button" class="day" data-d="${d}" aria-pressed="${d === choix.date}" ${open && choix.prestationId && choix.coach ? '' : 'disabled'}>${JC[dt.getDay()]}<b>${dt.getDate()}</b>${MOIS[dt.getMonth()]}</button>`;
+    const dt = C.parseDate(d), open = C.jourOuvert(cfg, presta(), d);
+    return `<button type="button" class="day" data-d="${d}" aria-pressed="${d === choix.date}" ${open && pret() ? '' : 'disabled'}>${JC[dt.getDay()]}<b>${dt.getDate()}</b>${MOIS[dt.getMonth()]}</button>`;
   }).join('');
-  if (!choix.prestationId || !choix.coach) { $('#slotTitle').textContent = !choix.prestationId ? 'Choisissez d’abord une prestation.' : 'Choisissez avec qui vous souhaitez prendre rendez-vous.'; $('#slots').innerHTML = ''; }
+  if (!pret()) { $('#slotTitle').textContent = !choix.prestationId ? 'Choisissez d’abord une prestation.' : 'Choisissez avec qui vous souhaitez prendre rendez-vous.'; $('#slots').innerHTML = ''; }
 }
 
 async function selectDay(d) {
   choix.date = d; choix.heure = null;
   document.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
   const btn = document.querySelector(`.day[data-d="${d}"]`); if (btn) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('#slotTitle').textContent = 'Horaires libres avec ' + coachNom() + ' le ' + longDate(d);
+  $('#slotTitle').textContent = groupe() ? 'Places libres le ' + longDate(d) : 'Horaires libres avec ' + coachNom() + ' le ' + longDate(d);
   $('#slots').innerHTML = '<div class="empty">Chargement…</div>';
   $('#form').classList.add('hidden');
   try {
-    const list = await S.creneaux(d, choix.prestationId, choix.coach);
+    const list = (await S.creneaux(d, choix.prestationId, groupe() ? '' : choix.coach)).map(x => typeof x === 'string' ? { h: x, places: null } : x);
+    $('#slots').classList.toggle('grp', groupe());
     if (choix.date !== d) return;
-    $('#slots').innerHTML = list.length ? list.map(h => `<button type="button" class="slot" data-h="${esc(h)}" aria-pressed="false">${esc(fmtH(h))}</button>`).join('')
+    $('#slots').innerHTML = list.length ? list.map(x => `<button type="button" class="slot" data-h="${esc(x.h)}" aria-pressed="false">${esc(fmtH(x.h))}${x.places != null ? `<small>${x.places} place${x.places > 1 ? 's' : ''}</small>` : ''}</button>`).join('')
       : '<div class="empty" style="grid-column:1/-1">Plus de créneau libre ce jour-là. Essayez un autre jour.</div>';
   } catch (e) { $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Impossible de charger les horaires. Réessayez dans un instant.</div>'; }
 }
@@ -418,7 +430,7 @@ function selectSlot(h) {
   choix.heure = h;
   document.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === h));
   const p = cfg.prestations.find(x => x.id === choix.prestationId);
-  $('#recap').textContent = `${p.nom} avec ${coachNom()} · ${longDate(choix.date)} à ${fmtH(h)} (${p.duree} min)`;
+  $('#recap').textContent = `${p.nom}${p.groupe ? '' : ' avec ' + coachNom()} · ${longDate(choix.date)} à ${fmtH(h)} (${p.duree} min)`;
   $('#form').classList.remove('hidden');
   $('#form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
@@ -431,12 +443,12 @@ async function submit(e) {
   if (Object.keys(v.errors).length) { showErr(v.errors); return; }
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Envoi…';
   try {
-    const r = await S.reserver(Object.assign({}, fd, choix));
+    const r = await S.reserver(Object.assign({}, fd, choix, groupe() ? { coach: '' } : {}));
     e.target.reset();
     $('#stepDate').classList.add('hidden'); $('#form').classList.add('hidden');
     $('#done').classList.remove('hidden');
     $('#done').innerHTML = `<h3>C'est réservé, ${esc(r.prenom)} !</h3>
-      <p>${esc(r.prestation)} avec <b>${esc(r.coach)}</b> le <b>${esc(longDate(r.date))} à ${esc(fmtH(r.heure))}</b>.</p>
+      <p>${esc(r.prestation)}${r.coach ? ` avec <b>${esc(r.coach)}</b>` : ''} le <b>${esc(longDate(r.date))} à ${esc(fmtH(r.heure))}</b>.</p>
       <p class="note">Votre numéro de réservation</p><div class="big">${esc(r.ref)}</div>
       <p class="note">Notez-le : avec votre numéro de téléphone, il permet de retrouver ou d'annuler votre rendez-vous ci-dessous.</p>
       <div class="btns" style="justify-content:center;margin-top:14px"><button class="btn ghost" type="button" id="copyRef">Copier le numéro</button><button class="btn dark" type="button" id="again">Nouveau rendez-vous</button></div>`;

@@ -33,18 +33,9 @@ window.SpotStore = (function () {
   // ---- implémentation démo (même règles que le serveur) ----
   const pub = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom });
   function demoCreate(input, admin) {
-    const p = demo.config.prestations.find(x => x.id === input.prestationId);
-    if (!p) fail(400, { errors: { prestationId: 'Choisissez une prestation.' } });
-    const coach = demo.config.coachs.find(c => c.id === input.coach);
-    if (!coach) fail(400, { errors: { coach: 'Choisissez avec qui vous souhaitez prendre rendez-vous.' } });
-    if (!input.date || !input.heure) fail(400, { errors: { heure: 'Choisissez une date et un horaire.' } });
-    const v = C.validerClient(input);
-    if (admin) { delete v.errors.email; delete v.errors.civilite; delete v.errors.telephone; }
-    if (Object.keys(v.errors).length) fail(400, { errors: v.errors });
-    const duree = admin && Number(input.duree) > 0 ? Number(input.duree) : p.duree;
-    if (admin ? (!input.forcer && C.chevauche(demo.rdvs, input.date, C.toMin(input.heure), duree, null, coach.id)) : !C.creneaux(demo.config, demo.rdvs, input.date, p.id, coach.id).includes(input.heure))
-      fail(409, { errors: { heure: admin ? 'Ce créneau chevauche un autre rendez-vous.' : "Ce créneau n'est plus disponible." } });
-    const r = Object.assign({ id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), ref: C.nouvelleRef(), prestationId: p.id, prestationNom: p.nom, coach: coach.id, coachNom: coach.nom, date: input.date, heure: input.heure, duree, statut: 'confirme', source: admin ? 'gerant' : 'en ligne', creeLe: new Date().toISOString() }, v.fields);
+    const out = C.preparer(demo.config, demo.rdvs, input, admin);
+    if (!out.rdv) fail(out.code, { errors: out.err });
+    const r = Object.assign({ id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), ref: C.nouvelleRef() }, out.rdv);
     demo.rdvs.push(r); demoSave(); return r;
   }
   const dig = v => String(v || '').replace(/\D/g, '').slice(-9);
@@ -56,9 +47,9 @@ window.SpotStore = (function () {
     get connecte() { return !!token; },
     async config() { if ((await detect()) === 'api') return C.normaliser(await call('GET', 'api/config')); demo = demoLoad(); return demo.config; },
     async creneaux(date, prestation, coach) {
-      if ((await detect()) === 'api') return call('GET', 'api/creneaux?date=' + encodeURIComponent(date) + '&prestation=' + encodeURIComponent(prestation) + '&coach=' + encodeURIComponent(coach));
+      if ((await detect()) === 'api') return call('GET', 'api/creneaux?date=' + encodeURIComponent(date) + '&prestation=' + encodeURIComponent(prestation) + '&coach=' + encodeURIComponent(coach || ''));
       demo = demoLoad();
-      return date < C.localISO(new Date()) ? [] : C.creneaux(demo.config, demo.rdvs, date, prestation, coach);
+      return date < C.localISO(new Date()) ? [] : C.creneauxDetail(demo.config, demo.rdvs, date, prestation, coach);
     },
     async reserver(input) { if ((await detect()) === 'api') return call('POST', 'api/rdv', input); demo = demoLoad(); return pub(demoCreate(input, false)); },
     async chercher(ref, telephone) {
@@ -85,7 +76,7 @@ window.SpotStore = (function () {
       if ((await detect()) === 'api') return call('POST', 'api/admin/rdv/' + id + '/' + act);
       demo = demoLoad(); const r = demo.rdvs.find(x => x.id === id); if (!r) return;
       if (act === 'annuler') { r.statut = 'annule'; r.annulePar = 'gerant'; }
-      if (act === 'retablir') { if (C.chevauche(demo.rdvs, r.date, C.toMin(r.heure), r.duree, r.id, r.coach)) fail(409, { error: 'Le créneau a été repris entre-temps.' }); r.statut = 'confirme'; }
+      if (act === 'retablir') { if (!C.retablissable(demo.config, demo.rdvs, r)) fail(409, { error: 'Le créneau a été repris entre-temps.' }); r.statut = 'confirme'; }
       if (act === 'supprimer') demo.rdvs = demo.rdvs.filter(x => x.id !== id);
       demoSave();
     },
