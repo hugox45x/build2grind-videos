@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Espace gérant · Spot Nutrition</title>
-<meta name="claude:search" content="Espace de gestion des rendez-vous d'un centre de nutrition : agenda par jour, ajout manuel de rendez-vous, annulation et rétablissement, fiches clients avec téléphone et e-mail, réglages des prestations et des horaires. Interface de type carnet de rendez-vous en vert profond et mangue.">
+<meta name="claude:search" content="Espace de gestion des rendez-vous d'un centre de nutrition : agenda par jour, ajout manuel de rendez-vous, annulation et rétablissement, fiches clients avec téléphone et e-mail, agenda par coach, réglages des prestations et des horaires. Interface de type carnet de rendez-vous en vert clair et mangue.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -14,8 +14,8 @@
    PICTURE: l'agenda lui-même, heures larges suspendues à gauche
    COLOUR and TYPE: vert profond, mangue pour l'action principale, corail pour l'annulation ; Archivo + Inter
    LAYOUT: barre de chiffres du jour, agenda en colonne, panneau d'ajout ; réglages dans un onglet */
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0d1a14);--ink:light-dark(#13261d,#eef3ec);--soft:light-dark(#566a5e,#a9bbb0);
---card:light-dark(#fff,#15261e);--line:light-dark(#dfe5dc,#284035);--green:#174d36;--green2:light-dark(#1f6a49,#2f8a62);--mango:#ffb43c;--coral:light-dark(#d9411f,#ff6d4f);--hero:light-dark(#174d36,#0f2a1f)}
+:root{color-scheme:light dark;--bg:light-dark(#f4faf5,#0f1f17);--ink:light-dark(#173325,#eef6ef);--soft:light-dark(#4b6656,#a9c2b2);
+--card:light-dark(#fff,#172a20);--line:light-dark(#d6eadb,#2a4636);--green:#2e9a62;--green2:light-dark(#23804f,#3cb877);--mango:#ffb43c;--coral:light-dark(#d9411f,#ff6d4f);--hero:light-dark(#2e9a62,#1d5c3d);--tint:light-dark(#e3f4e8,#1f3d2c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -47,11 +47,11 @@ label{display:grid;gap:5px;font-weight:600;font-size:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .stat b{display:block;font:800 clamp(26px,4vw,36px) Archivo,sans-serif}
 .stat span{color:var(--soft);font-size:14px}
-.stat.hl{background:var(--green2);border-color:var(--green2);color:#fff}.stat.hl span{color:#d7ecdf}
+.stat.hl{background:var(--green2);border-color:var(--green2);color:#fff}.stat.hl span{color:#effaf2}
 .layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .tools input{flex:1 1 200px;width:auto}
-.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:light-dark(#e9eee6,#1a2d23);flex-wrap:wrap}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:light-dark(#e3f1e7,#1a2d23);flex-wrap:wrap}
 .seg button{min-height:38px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
@@ -69,7 +69,8 @@ label{display:grid;gap:5px;font-weight:600;font-size:14px}
 .rdv .act{display:flex;flex-direction:column;gap:6px}
 .rdv.annule{opacity:.55}.rdv.annule .who{text-decoration:line-through}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#fde7e1,#3a1d16);color:var(--coral);margin-left:6px;vertical-align:middle}
-.badge.g{background:light-dark(#e7f2ea,#1d3a2c);color:var(--green2)}
+.badge.co{background:light-dark(#fff1d6,#33290f);color:light-dark(#8a5a00,#ffcf7a)}
+.badge.g{background:var(--tint);color:var(--green2)}
 .empty{padding:28px;text-align:center;color:var(--soft)}
 form.add{display:grid;gap:12px}
 .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -87,7 +88,7 @@ form.add{display:grid;gap:12px}
 </style>
 </head>
 <body>
-<div id="demoBar" class="demo hidden">Mode démonstration : données enregistrées dans ce navigateur uniquement (mot de passe : demo).</div>
+<div id="demoBar" class="demo hidden">Mode démonstration : données enregistrées dans ce navigateur uniquement.</div>
 <header><div class="top"><b>Spot Nutrition · Espace gérant</b>
   <nav id="tabs" class="hidden" role="tablist">
     <button class="tab" role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
@@ -116,6 +117,7 @@ form.add{display:grid;gap:12px}
             <button data-f="annules" aria-pressed="false">Annulés</button>
             <button data-f="passes" aria-pressed="false">Passés</button>
           </div>
+          <div class="seg" id="coachF"></div>
           <input type="search" id="q" placeholder="Rechercher un nom, un numéro, SN-…" aria-label="Rechercher">
           <button class="btn ghost" id="csv" type="button">Copier en CSV</button>
         </div>
@@ -125,7 +127,7 @@ form.add{display:grid;gap:12px}
         <h2>Ajouter un rendez-vous</h2>
         <p class="note">Pour un client venu au comptoir ou qui a appelé.</p>
         <form class="add" id="addForm" novalidate>
-          <label>Prestation<select name="prestationId" id="addP"></select></label>
+          <div class="r2"><label>Prestation<select name="prestationId" id="addP"></select></label><label>Avec<select name="coach" id="addC"></select></label></div>
           <div class="r2"><label>Date<input type="date" name="date" required></label><label>Heure<input type="time" name="heure" step="300" required></label></div>
           <div class="r2"><label>Civilité<select name="civilite"><option value="">—</option><option>Femme</option><option>Homme</option></select></label><label>Durée (min)<input type="number" name="duree" min="5" max="240" step="5"></label></div>
           <div class="r2"><label>Prénom<input name="prenom" required></label><label>Nom<input name="nom" required></label></div>
@@ -165,7 +167,7 @@ const C = SpotCore, S = SpotStore, $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtH = h => String(h).replace(':', 'h');
 const longDate = s => C.parseDate(s).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-let cfg = null, rdvs = [], filtre = 'avenir', timer = null;
+let cfg = null, rdvs = [], filtre = 'avenir', coachF = '', timer = null;
 
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2600); }
 function show(view) {
@@ -198,7 +200,7 @@ function render() {
     if (filtre === 'jour') return r.date === today;
     if (filtre === 'annules') return r.statut === 'annule';
     return r.date < today;
-  }).filter(r => !q || [r.nom, r.prenom, r.telephone, r.email, r.ref, r.prestationNom].join(' ').toLowerCase().includes(q));
+  }).filter(r => !coachF || r.coach === coachF).filter(r => !q || [r.nom, r.prenom, r.telephone, r.email, r.ref, r.prestationNom, r.coachNom].join(' ').toLowerCase().includes(q));
   list.sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
   if (filtre === 'passes' || filtre === 'annules') list.reverse();
   if (!list.length) { $('#list').innerHTML = `<div class="empty">${q ? 'Aucun résultat pour cette recherche.' : filtre === 'jour' ? "Aucun rendez-vous aujourd'hui." : 'Aucun rendez-vous ici pour le moment.'}</div>`; return; }
@@ -215,7 +217,7 @@ function render() {
       <div>
         <div class="who">${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())} ${r.civilite ? `<em>· ${esc(r.civilite)}</em>` : ''}
           ${an ? `<span class="badge">Annulé${r.annulePar === 'client' ? ' par le client' : ''}</span>` : ''}${r.source === 'gerant' ? '<span class="badge g">Ajouté par vous</span>' : ''}</div>
-        <div class="p">${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
+        <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
         <div class="c">${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}</div>
         ${r.message ? `<div class="msg">« ${esc(r.message)} »</div>` : ''}
       </div>
@@ -236,6 +238,8 @@ async function action(btn) {
 }
 
 function fillPrestaSelect() {
+  $('#addC').innerHTML = cfg.coachs.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('');
+  $('#coachF').innerHTML = `<button data-cf="" aria-pressed="${!coachF}">Tous</button>` + cfg.coachs.map(c => `<button data-cf="${esc(c.id)}" aria-pressed="${coachF === c.id}">${esc(c.nom)}</button>`).join('');
   $('#addP').innerHTML = cfg.prestations.map(p => `<option value="${esc(p.id)}">${esc(p.nom)} (${esc(p.duree)} min)</option>`).join('');
   syncDuree();
 }
@@ -248,24 +252,24 @@ async function add(e) {
   if (!fd.nom || !fd.prenom) { $('#addErr').textContent = 'Indiquez le nom et le prénom.'; return; }
   try {
     await S.ajouter(fd); toast('Rendez-vous ajouté');
-    const keep = { prestationId: fd.prestationId, date: fd.date };
-    e.target.reset(); e.target.prestationId.value = keep.prestationId; e.target.date.value = keep.date; syncDuree();
+    const keep = { prestationId: fd.prestationId, coach: fd.coach, date: fd.date };
+    e.target.reset(); e.target.prestationId.value = keep.prestationId; e.target.coach.value = keep.coach; e.target.date.value = keep.date; syncDuree();
     await load();
   } catch (err) { $('#addErr').textContent = err.data && err.data.errors ? Object.values(err.data.errors).join(' ') : (err.message || 'Ajout impossible'); }
 }
 
 function csv() {
-  const cols = ['ref', 'date', 'heure', 'duree', 'prestationNom', 'statut', 'civilite', 'prenom', 'nom', 'telephone', 'email', 'message', 'source'];
+  const cols = ['ref', 'date', 'heure', 'duree', 'coachNom', 'prestationNom', 'statut', 'civilite', 'prenom', 'nom', 'telephone', 'email', 'message', 'source'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const txt = [cols.join(';')].concat(rdvs.map(r => cols.map(c => q(r[c])).join(';'))).join('\n');
   navigator.clipboard.writeText(txt).then(() => toast('Liste copiée : collez-la dans un tableur'), () => toast('Copie refusée par le navigateur'));
 }
 
 /* ---- réglages ---- */
-const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['email', 'E-mail (facultatif)'], ['intro', 'Phrase d’accueil']];
+const CENTRE = [['nom', 'Nom du centre'], ['adresse', 'Adresse'], ['ville', 'Code postal et ville'], ['telephone', 'Téléphone'], ['email', 'E-mail (facultatif)'], ['instagram', 'Lien Instagram'], ['intro', 'Phrase d’accueil']];
 function renderCfg() {
   $('#centreF').innerHTML = CENTRE.map(([k, l]) => k === 'intro' ? `<label>${l}<textarea data-c="${k}">${esc(cfg.centre[k])}</textarea></label>` : `<label>${l}<input data-c="${k}" value="${esc(cfg.centre[k])}"></label>`).join('')
-    + `<label class="chk"><input type="checkbox" data-c="relais" ${cfg.centre.relais ? 'checked' : ''}> Afficher la mention « point relais colis »</label>`;
+    + `<div class="r2">${cfg.coachs.map((c, i) => `<label>Coach ${i + 1}<input data-coach="${esc(c.id)}" value="${esc(c.nom)}"></label>`).join('')}</div>`;
   $('#hoursF').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-h="${d}" value="${esc(cfg.horaires[d] || '')}" placeholder="Fermé">`).join('');
   $('#pas').value = cfg.pasMinutes; $('#delai').value = cfg.delaiMinHeures; $('#ferm').value = (cfg.fermetures || []).join(', ');
   renderPres(cfg.prestations);
@@ -294,12 +298,13 @@ async function saveCfg() {
     if (v && !v.split(',').every(p => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p))) { $('#cfgErr').textContent = `Horaire du ${C.JOURS[el.dataset.h]} invalide (ex. 08:30-18:00).`; return; }
     horaires[el.dataset.h] = v;
   }
+  const coachs = [...document.querySelectorAll('[data-coach]')].map(el => ({ id: el.dataset.coach, nom: el.value.trim() || el.dataset.coach }));
   const prestations = readPres();
   if (!prestations.length || prestations.some(p => !p.nom)) { $('#cfgErr').textContent = 'Chaque prestation doit avoir un nom.'; return; }
   const ids = new Set(); prestations.forEach(p => { while (ids.has(p.id)) p.id += '-2'; ids.add(p.id); });
   const fermetures = $('#ferm').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
   try {
-    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, horaires, prestations, fermetures, pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
+    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, coachs, horaires, prestations, fermetures, pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
     fillPrestaSelect(); renderCfg(); toast('Réglages enregistrés');
   } catch (e) { $('#cfgErr').textContent = e.message || 'Enregistrement impossible'; }
 }
@@ -309,6 +314,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.a) action(b);
   else if (b.dataset.tab) { show(b.dataset.tab); if (b.dataset.tab === 'reglages') renderCfg(); }
+  else if (b.dataset.cf !== undefined) { coachF = b.dataset.cf; document.querySelectorAll('#coachF button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }
   else if (b.dataset.f) { filtre = b.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }
   else if (b.dataset.del) { const l = readPres(); if (l.length > 1) { l.splice(+b.dataset.del, 1); renderPres(l); } else toast('Gardez au moins une prestation'); }
 });

@@ -12,11 +12,14 @@
       ville: '54590 Hussigny-Godbrange',
       telephone: '06 75 57 17 50',
       email: '',
-      instagram: '',
+      instagram: 'https://www.instagram.com/spotnutritionhussigny/',
       facebook: '',
-      intro: "Un espace convivial au cœur d'Hussigny pour reprendre en main votre alimentation, votre énergie et votre forme, avec un accompagnement humain et un suivi régulier.",
-      relais: true
+      intro: "Un espace convivial au cœur d'Hussigny pour reprendre en main votre alimentation, votre énergie et votre forme, avec un accompagnement humain et un suivi régulier."
     },
+    coachs: [
+      { id: 'tony', nom: 'Tony' },
+      { id: 'catarina', nom: 'Catarina' }
+    ],
     pasMinutes: 30,
     delaiMinHeures: 2,
     joursMax: 60,
@@ -60,16 +63,27 @@
     }).filter(([a, b]) => b > a);
   }
 
+  // Complète une config ancienne avec les nouveautés (coachs, Instagram…)
+  function normaliser(cfg) {
+    const c = Object.assign({}, DEFAULT_CONFIG, cfg || {});
+    c.centre = Object.assign({}, DEFAULT_CONFIG.centre, c.centre || {});
+    delete c.centre.relais;
+    if (!c.centre.instagram) c.centre.instagram = DEFAULT_CONFIG.centre.instagram;
+    if (!Array.isArray(c.coachs) || !c.coachs.length) c.coachs = DEFAULT_CONFIG.coachs.map(x => Object.assign({}, x));
+    return c;
+  }
+
   const actifs = (rdvs, dateStr) => rdvs.filter(r => r.date === dateStr && r.statut !== 'annule');
 
-  function chevauche(rdvs, dateStr, debut, duree, ignoreId) {
-    return actifs(rdvs, dateStr).some(r => r.id !== ignoreId &&
+  // Un rendez-vous ne bloque que l'agenda de son coach (un ancien RDV sans coach bloque tout le monde)
+  function chevauche(rdvs, dateStr, debut, duree, ignoreId, coach) {
+    return actifs(rdvs, dateStr).some(r => r.id !== ignoreId && (!coach || !r.coach || r.coach === coach) &&
       debut < toMin(r.heure) + r.duree && toMin(r.heure) < debut + duree);
   }
 
-  function creneaux(config, rdvs, dateStr, prestationId, now) {
+  function creneaux(config, rdvs, dateStr, prestationId, coach, now) {
     const p = config.prestations.find(x => x.id === prestationId);
-    if (!p) return [];
+    if (!p || !(config.coachs || []).some(c => c.id === coach)) return [];
     now = now || new Date();
     const limite = now.getTime() + (config.delaiMinHeures || 0) * 3600e3;
     const jour = parseDate(dateStr);
@@ -78,7 +92,7 @@
       for (let t = a; t + p.duree <= b; t += config.pasMinutes || 30) {
         const d = new Date(jour); d.setHours(0, t, 0, 0);
         if (d.getTime() < limite) continue;
-        if (!chevauche(rdvs, dateStr, t, p.duree)) out.push(toHHMM(t));
+        if (!chevauche(rdvs, dateStr, t, p.duree, null, coach)) out.push(toHHMM(t));
       }
     }
     return out;
@@ -100,7 +114,7 @@
     if (!f.nom) e.nom = 'Le nom est obligatoire.';
     if (!f.prenom) e.prenom = 'Le prénom est obligatoire.';
     if (f.telephone.replace(/[^\d]/g, '').length < 9) e.telephone = 'Numéro de téléphone invalide.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = 'Adresse e-mail invalide.';
+    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = 'Adresse e-mail invalide.';
     return { fields: f, errors: e };
   }
 
@@ -111,5 +125,5 @@
     return s;
   }
 
-  return { JOURS, DEFAULT_CONFIG, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
+  return { JOURS, DEFAULT_CONFIG, normaliser, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
 });

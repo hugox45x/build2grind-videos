@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spot Nutrition Hussigny</title>
-<meta name="claude:search" content="Site vitrine et prise de rendez-vous en ligne d'un centre de nutrition à Hussigny-Godbrange. Le visiteur découvre les prestations, choisit un jour et un horaire libre, remplit un formulaire (civilité, nom, prénom, téléphone, e-mail) et peut retrouver ou annuler son rendez-vous. Look frais vert profond et mangue avec une illustration de shake et de fruits.">
+<meta name="claude:search" content="Site vitrine et prise de rendez-vous en ligne d'un centre de nutrition à Hussigny-Godbrange. Le visiteur découvre les prestations, choisit son coach, un jour et un horaire libre, remplit un formulaire (civilité, nom, prénom, téléphone, e-mail facultatif) et peut retrouver ou annuler son rendez-vous. Look frais vert clair et mangue avec une illustration de shake et de fruits.">
 <meta name="description" content="Spot Nutrition Hussigny : bilan bien-être, perte de poids, nutrition sportive. Prenez rendez-vous en ligne au 68 rue du Maréchal Foch, Hussigny-Godbrange.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,12 +12,12 @@
 /* VOICE: chaleureux, direct, motivant — un club de quartier où l'on se sent attendu
    IDEA: le comptoir du Spot — une carte de shake affichée au mur + un carnet de rendez-vous
    PICTURE: un grand verre de shake avec fruits, feuilles et soleil, en aplats ombrés
-   COLOUR and TYPE: vert profond dominant, mangue en soutien, corail en accent ; Archivo 800 + Inter
+   COLOUR and TYPE: vert frais dominant, mangue en soutien, corail en accent ; Archivo 800 + Inter
    LAYOUT: bandeau héros plein cadre, carte des prestations, carnet de réservation en 3 étapes, infos pratiques */
 :root{color-scheme:light dark;
---bg:light-dark(#fbfaf5,#0d1a14);--ink:light-dark(#13261d,#eef3ec);--soft:light-dark(#4d5f55,#a9bbb0);
---card:light-dark(#ffffff,#15261e);--line:light-dark(#dfe5dc,#284035);
---green:#174d36;--green2:light-dark(#1f6a49,#2f8a62);--mango:#ffb43c;--coral:light-dark(#e8492b,#ff6d4f);--hero:light-dark(#174d36,#0f2a1f)}
+--bg:light-dark(#fbfdf9,#0f1f17);--ink:light-dark(#173325,#eef6ef);--soft:light-dark(#4b6656,#a9c2b2);
+--card:light-dark(#ffffff,#172a20);--line:light-dark(#d6eadb,#2a4636);
+--green:#2e9a62;--green2:light-dark(#23804f,#3cb877);--mango:#ffb43c;--coral:light-dark(#e04a2c,#ff6d4f);--hero:light-dark(#2e9a62,#1d5c3d);--mint:light-dark(#eaf7ee,#13281d);--tint:light-dark(#e3f4e8,#1f3d2c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -43,7 +43,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
 .hero h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}
 .hero h1 span{display:block;color:var(--mango)}
-.hero p{font-size:18px;color:#d7e6dc;max-width:48ch;margin:18px 0 26px}
+.hero p{font-size:18px;color:#f1fbf4;max-width:48ch;margin:18px 0 26px}
 .hero .txt{padding-bottom:clamp(28px,5vw,72px)}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;border:0;font:700 16px Inter,sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s}
@@ -53,7 +53,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff}
 .btn.dark{background:var(--green2);color:#fff}
 .btn.danger{background:var(--coral);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;color:#cfe0d5;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;color:#eaf8ee;font-size:15px}
 .facts b{color:#fff}
 .art{align-self:end;position:relative}
 .art svg{display:block;width:100%;height:auto;max-height:520px}
@@ -62,14 +62,14 @@ header{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff}
 /* prestations */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin-top:32px}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px}
-.pcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:light-dark(#e7f2ea,#1d3a2c)}
+.pcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--tint)}
 .pcard .ico svg{width:30px;height:30px}
 .pcard p{margin:0;color:var(--soft);flex:1}
 .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
 .chip{padding:4px 10px;border-radius:99px;background:light-dark(#f3efe2,#22352b);white-space:nowrap;font-weight:500}
 .pcard .btn{align-self:flex-start;min-height:44px;font-size:15px}
 /* réservation */
-.book{background:light-dark(#eef4ee,#11221a)}
+.book{background:var(--mint)}
 .bookgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,30px)}
 .step{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:700 18px Archivo,sans-serif}
@@ -77,7 +77,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff}
 .plist{display:grid;gap:8px}
 .popt{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:600 16px Inter,sans-serif;cursor:pointer;min-height:52px}
 .popt small{font-weight:500;color:var(--soft);white-space:nowrap}
-.popt[aria-pressed=true]{border-color:var(--green2);background:light-dark(#e7f2ea,#1d3a2c);box-shadow:inset 0 0 0 1px var(--green2)}
+.popt[aria-pressed=true]{border-color:var(--green2);background:var(--tint);box-shadow:inset 0 0 0 1px var(--green2)}
 .days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin}
 .day{flex:none;scroll-snap-align:start;width:68px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer;text-align:center;font:500 13px Inter,sans-serif}
 .day b{display:block;font:800 22px Archivo,sans-serif;margin:2px 0}
@@ -98,7 +98,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .seg{display:flex;gap:8px}
 .seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600}
 .seg input{width:auto;min-height:0;accent-color:var(--green2)}
-.seg label:has(input:checked){border-color:var(--green2);background:light-dark(#e7f2ea,#1d3a2c)}
+.seg label:has(input:checked){border-color:var(--green2);background:var(--tint)}
 .err{color:var(--coral);font-size:14px;font-weight:500;min-height:0}
 .req{color:var(--coral)}
 .recap{padding:14px 16px;border-radius:14px;background:light-dark(#fff6e3,#2a2414);border:1px dashed var(--mango);font-weight:500}
@@ -114,8 +114,15 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .contact{display:grid;gap:12px;margin-top:18px}
 .contact div{display:flex;gap:12px;align-items:flex-start}
 .contact svg{width:22px;height:22px;flex:none;margin-top:2px;color:var(--green2)}
-.relay{margin-top:18px;padding:14px 16px;border-radius:14px;background:light-dark(#fff3dc,#2a2414)}
-footer{background:var(--hero);color:#cfe0d5;padding:36px max(5vw,16px);font-size:15px}
+.ig{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;color:#fff;text-decoration:none;flex:none}
+.ig:hover{background:#ffffff26}.ig svg{width:26px;height:26px}
+.igbig{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px 10px 12px;border-radius:14px;background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4);color:#fff;font-weight:700;text-decoration:none;min-height:48px;line-height:1.25}
+.igbig svg{width:28px;height:28px;flex:none}
+.coachs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.coach{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:700 17px Inter,sans-serif;cursor:pointer;min-height:60px;text-align:left}
+.coach .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--mango);color:#1b2a12;font:800 17px Archivo,sans-serif;flex:none}
+.coach[aria-pressed=true]{border-color:var(--green2);background:var(--tint);box-shadow:inset 0 0 0 1px var(--green2)}
+footer{background:var(--hero);color:#f1fbf4;padding:36px max(5vw,16px);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 .demo{background:var(--mango);color:#1b2a12;text-align:center;font-size:14px;padding:8px 16px;font-weight:600}
 .hidden{display:none!important}
@@ -131,7 +138,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <header>
   <div class="nav">
     <a class="logo" href="#accueil" aria-label="Spot Nutrition, accueil">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffb43c"/><path d="M12 24c0-7 5-12 15-13-1 9-6 15-13 15" fill="#174d36"/><path d="M12 28c3-5 7-9 12-12" stroke="#ffb43c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffb43c"/><path d="M12 24c0-7 5-12 15-13-1 9-6 15-13 15" fill="#23804f"/><path d="M12 28c3-5 7-9 12-12" stroke="#ffb43c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
       <span>Spot Nutrition</span>
     </a>
     <nav aria-label="Navigation principale">
@@ -140,6 +147,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       <a href="#infos">Infos pratiques</a>
       <a class="cta" href="#reserver">Prendre RDV</a>
     </nav>
+    <a class="ig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener" aria-label="Spot Nutrition sur Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
   </div>
 </header>
 
@@ -168,7 +176,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         <use href="#leaf" transform="translate(120 360) rotate(-12) scale(.85)"/>
         <use href="#leaf" transform="translate(410 350) rotate(200) scale(.9)"/>
         <!-- ombre au sol -->
-        <ellipse cx="270" cy="490" rx="190" ry="16" fill="#0b2419" opacity=".55"/>
+        <ellipse cx="270" cy="490" rx="190" ry="16" fill="#145c38" opacity=".45"/>
         <!-- paille -->
         <rect x="300" y="40" width="16" height="190" rx="8" fill="#ff5a3d" transform="rotate(14 308 135)"/>
         <rect x="300" y="40" width="5" height="190" rx="2.5" fill="#fff" opacity=".45" transform="rotate(14 308 135)"/>
@@ -212,15 +220,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <section class="band book" id="reserver">
   <div class="wrap">
     <h2>Prendre rendez-vous</h2>
-    <p class="lead">Trois étapes, une minute. Vous recevez un numéro de réservation pour retrouver ou annuler votre rendez-vous.</p>
+    <p class="lead">Quatre étapes, une minute. Vous recevez un numéro de réservation pour retrouver ou annuler votre rendez-vous.</p>
     <div class="bookgrid">
       <div class="panel">
         <p class="step"><i>1</i>Votre prestation</p>
         <div class="plist" id="plist" role="group" aria-label="Prestations"></div>
+        <p class="step" style="margin-top:24px"><i>2</i>Avec qui ?</p>
+        <div class="coachs" id="coachs" role="group" aria-label="Choix du coach"></div>
       </div>
       <div class="panel" id="bookPanel">
         <div id="stepDate">
-          <p class="step"><i>2</i>Jour et horaire</p>
+          <p class="step"><i>3</i>Jour et horaire</p>
           <div class="dayrow">
             <button class="arrow" type="button" id="prevD" aria-label="Jours précédents">‹</button>
             <div class="days" id="days" role="group" aria-label="Jours"></div>
@@ -230,7 +240,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
           <div class="slots" id="slots" role="group" aria-label="Horaires"></div>
         </div>
         <form id="form" class="hidden" novalidate style="margin-top:24px">
-          <p class="step" style="margin:0"><i>3</i>Vos coordonnées</p>
+          <p class="step" style="margin:0"><i>4</i>Vos coordonnées</p>
           <div class="recap" id="recap"></div>
           <div>
             <div class="seg" role="radiogroup" aria-label="Vous êtes">
@@ -240,12 +250,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
             <div class="err" data-for="civilite"></div>
           </div>
           <div class="row2">
-            <label>Prénom <span class="req" aria-hidden="true">*</span><input name="prenom" autocomplete="given-name" required><span class="err" data-for="prenom"></span></label>
-            <label>Nom <span class="req" aria-hidden="true">*</span><input name="nom" autocomplete="family-name" required><span class="err" data-for="nom"></span></label>
+            <label><span>Prénom <span class="req" aria-hidden="true">*</span></span><input name="prenom" autocomplete="given-name" required><span class="err" data-for="prenom"></span></label>
+            <label><span>Nom <span class="req" aria-hidden="true">*</span></span><input name="nom" autocomplete="family-name" required><span class="err" data-for="nom"></span></label>
           </div>
           <div class="row2">
-            <label>Téléphone <span class="req" aria-hidden="true">*</span><input name="telephone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="06 12 34 56 78"><span class="err" data-for="telephone"></span></label>
-            <label>E-mail <span class="req" aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required placeholder="prenom.nom@mail.fr"><span class="err" data-for="email"></span></label>
+            <label><span>Téléphone <span class="req" aria-hidden="true">*</span></span><input name="telephone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="06 12 34 56 78"><span class="err" data-for="telephone"></span></label>
+            <label>E-mail (facultatif)<input name="email" type="email" autocomplete="email" placeholder="prenom.nom@mail.fr"><span class="err" data-for="email"></span></label>
           </div>
           <label>Votre objectif ou une précision (facultatif)<textarea name="message" placeholder="Ex. : perdre quelques kilos avant l'été, plus d'énergie, reprise du sport…"></textarea></label>
           <span class="err" data-for="heure"></span>
@@ -262,12 +272,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <div class="wrap two">
     <div>
       <h2>Retrouver ou annuler mon rendez-vous</h2>
-      <p class="lead">Un imprévu ? Saisissez votre numéro de réservation (il commence par SN-) et l'e-mail utilisé lors de la prise de rendez-vous.</p>
+      <p class="lead">Un imprévu ? Saisissez votre numéro de réservation (il commence par SN-) et le numéro de téléphone donné lors de la prise de rendez-vous.</p>
     </div>
     <div class="panel">
       <form id="findForm" novalidate>
         <label>Numéro de réservation<input name="ref" placeholder="SN-XXXXXX" autocapitalize="characters" required></label>
-        <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+        <label>Téléphone<input name="telephone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="06 12 34 56 78"></label>
         <div class="btns"><button class="btn dark" type="submit">Rechercher</button></div>
         <div class="err" id="findErr"></div>
       </form>
@@ -285,7 +295,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span><a id="telLink" href="tel:+33675571750"><b class="tel">06 75 57 17 50</b></a><br><span class="note">Appel ou SMS</span></span></div>
         <div id="mailRow" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span id="mail"></span></div>
       </div>
-      <div class="relay" id="relay"><b>Point relais colis.</b> Le Spot est aussi point relais Mondial Relay et GLS : déposez ou retirez vos colis aux heures d'ouverture.</div>
+      <a class="igbig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>Suivez-nous sur Instagram<br><small style="font-weight:500">@spotnutritionhussigny</small></span></a>
     </div>
     <div class="panel">
       <h3>Horaires d'ouverture</h3>
@@ -298,10 +308,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> Spot Nutrition Hussigny · 68 rue du Maréchal Foch, 54590 Hussigny-Godbrange</span>
-    <a href="admin.html">Espace gérant</a>
+    <span style="display:flex;gap:8px;align-items:center"><a class="ig igLink" href="https://www.instagram.com/spotnutritionhussigny/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a><a href="admin.html">Espace gérant</a></span>
   </div>
 </footer>
 
+<script>if (location.hash === '#gerant') location.replace('admin.html');</script>
 <script src="core.js"></script>
 <script src="store.js"></script>
 <script>
@@ -321,7 +332,7 @@ const ICONS = [
   '<path d="M6 8h12l-1.5 12h-9Z" fill="#ffb43c"/><path d="M6 8h12" stroke="#174d36" stroke-width="2"/><circle cx="12" cy="5" r="2.5" fill="#e8492b"/>'
 ];
 
-let cfg = null, choix = { prestationId: null, date: null, heure: null }, dayOffset = 0, days = [];
+let cfg = null, choix = { prestationId: null, coach: null, date: null, heure: null }, dayOffset = 0, days = [];
 
 function renderConfig() {
   const c = cfg.centre;
@@ -330,7 +341,7 @@ function renderConfig() {
   $('#telLink').href = 'tel:+33' + c.telephone.replace(/\D/g, '').replace(/^0/, '');
   $('#adr').textContent = c.adresse; $('#ville').textContent = c.ville;
   if (c.email) { $('#mailRow').classList.remove('hidden'); $('#mail').innerHTML = '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>'; }
-  $('#relay').classList.toggle('hidden', !c.relais);
+  if (/^https:\/\//.test(c.instagram || '')) document.querySelectorAll('.igLink').forEach(a => a.href = c.instagram);
   const prix = p => p.prix ? esc(p.prix) : 'Tarif sur place';
   $('#pgrid').innerHTML = cfg.prestations.map((p, i) => `
     <article class="pcard">
@@ -339,6 +350,7 @@ function renderConfig() {
       <div class="meta"><span class="chip">${esc(p.duree)} min</span><span class="chip">${prix(p)}</span></div>
       <button class="btn dark" type="button" data-pick="${esc(p.id)}">Réserver</button>
     </article>`).join('');
+  $('#coachs').innerHTML = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('');
   $('#plist').innerHTML = cfg.prestations.map(p => `<button type="button" class="popt" data-id="${esc(p.id)}" aria-pressed="false"><span>${esc(p.nom)}</span><small>${esc(p.duree)} min</small></button>`).join('');
   const todayDow = new Date().getDay();
   $('#hours').innerHTML = [1,2,3,4,5,6,0].map(d => {
@@ -351,17 +363,25 @@ function renderConfig() {
 }
 
 function pick(id) {
-  choix = { prestationId: id, date: null, heure: null };
+  choix = { prestationId: id, coach: choix.coach, date: null, heure: null };
   document.querySelectorAll('.popt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  refresh();
+}
+function pickCoach(id) {
+  choix = { prestationId: choix.prestationId, coach: id, date: null, heure: null };
+  document.querySelectorAll('.coach').forEach(b => b.setAttribute('aria-pressed', b.dataset.coach === id));
+  refresh();
+}
+function refresh() {
   $('#form').classList.add('hidden'); $('#done').classList.add('hidden'); $('#stepDate').classList.remove('hidden');
   renderDays();
-  firstFree();
+  if (choix.prestationId && choix.coach) firstFree();
 }
 async function firstFree() {
-  const id = choix.prestationId;
+  const id = choix.prestationId, co = choix.coach;
   for (const d of days.filter(d => C.plages(cfg, d).length).slice(0, 14)) {
-    let l = []; try { l = await S.creneaux(d, id); } catch (_) {}
-    if (choix.prestationId !== id || choix.date) return;
+    let l = []; try { l = await S.creneaux(d, id, co); } catch (_) {}
+    if (choix.prestationId !== id || choix.coach !== co || choix.date) return;
     if (l.length) return selectDay(d);
   }
   if (!choix.date) $('#slotTitle').textContent = 'Choisissez un jour.';
@@ -370,31 +390,32 @@ async function firstFree() {
 function renderDays() {
   $('#days').innerHTML = days.map(d => {
     const dt = C.parseDate(d), open = C.plages(cfg, d).length > 0;
-    return `<button type="button" class="day" data-d="${d}" aria-pressed="${d === choix.date}" ${open && choix.prestationId ? '' : 'disabled'}>${JC[dt.getDay()]}<b>${dt.getDate()}</b>${MOIS[dt.getMonth()]}</button>`;
+    return `<button type="button" class="day" data-d="${d}" aria-pressed="${d === choix.date}" ${open && choix.prestationId && choix.coach ? '' : 'disabled'}>${JC[dt.getDay()]}<b>${dt.getDate()}</b>${MOIS[dt.getMonth()]}</button>`;
   }).join('');
-  if (!choix.prestationId) { $('#slotTitle').textContent = 'Choisissez d’abord une prestation.'; $('#slots').innerHTML = ''; }
+  if (!choix.prestationId || !choix.coach) { $('#slotTitle').textContent = !choix.prestationId ? 'Choisissez d’abord une prestation.' : 'Choisissez avec qui vous souhaitez prendre rendez-vous.'; $('#slots').innerHTML = ''; }
 }
 
 async function selectDay(d) {
   choix.date = d; choix.heure = null;
   document.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
   const btn = document.querySelector(`.day[data-d="${d}"]`); if (btn) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('#slotTitle').textContent = 'Horaires libres le ' + longDate(d);
+  $('#slotTitle').textContent = 'Horaires libres avec ' + coachNom() + ' le ' + longDate(d);
   $('#slots').innerHTML = '<div class="empty">Chargement…</div>';
   $('#form').classList.add('hidden');
   try {
-    const list = await S.creneaux(d, choix.prestationId);
+    const list = await S.creneaux(d, choix.prestationId, choix.coach);
     if (choix.date !== d) return;
     $('#slots').innerHTML = list.length ? list.map(h => `<button type="button" class="slot" data-h="${esc(h)}" aria-pressed="false">${esc(fmtH(h))}</button>`).join('')
       : '<div class="empty" style="grid-column:1/-1">Plus de créneau libre ce jour-là. Essayez un autre jour.</div>';
   } catch (e) { $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Impossible de charger les horaires. Réessayez dans un instant.</div>'; }
 }
 
+const coachNom = () => (cfg.coachs.find(c => c.id === choix.coach) || {}).nom || '';
 function selectSlot(h) {
   choix.heure = h;
   document.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === h));
   const p = cfg.prestations.find(x => x.id === choix.prestationId);
-  $('#recap').textContent = `${p.nom} · ${longDate(choix.date)} à ${fmtH(h)} (${p.duree} min)`;
+  $('#recap').textContent = `${p.nom} avec ${coachNom()} · ${longDate(choix.date)} à ${fmtH(h)} (${p.duree} min)`;
   $('#form').classList.remove('hidden');
   $('#form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
@@ -412,14 +433,14 @@ async function submit(e) {
     $('#stepDate').classList.add('hidden'); $('#form').classList.add('hidden');
     $('#done').classList.remove('hidden');
     $('#done').innerHTML = `<h3>C'est réservé, ${esc(r.prenom)} !</h3>
-      <p>${esc(r.prestation)} le <b>${esc(longDate(r.date))} à ${esc(fmtH(r.heure))}</b>.</p>
+      <p>${esc(r.prestation)} avec <b>${esc(r.coach)}</b> le <b>${esc(longDate(r.date))} à ${esc(fmtH(r.heure))}</b>.</p>
       <p class="note">Votre numéro de réservation</p><div class="big">${esc(r.ref)}</div>
-      <p class="note">Notez-le : avec votre e-mail, il permet de retrouver ou d'annuler votre rendez-vous ci-dessous.</p>
+      <p class="note">Notez-le : avec votre numéro de téléphone, il permet de retrouver ou d'annuler votre rendez-vous ci-dessous.</p>
       <div class="btns" style="justify-content:center;margin-top:14px"><button class="btn ghost" type="button" id="copyRef">Copier le numéro</button><button class="btn dark" type="button" id="again">Nouveau rendez-vous</button></div>`;
     $('#copyRef').onclick = async ev => { try { await navigator.clipboard.writeText(r.ref); ev.target.textContent = 'Copié ✓'; } catch (_) { ev.target.textContent = r.ref; } };
     $('#again').onclick = () => pick(choix.prestationId);
   } catch (err) {
-    if (err.data && err.data.errors) { showErr(err.data.errors); if (err.status === 409) selectDay(choix.date); }
+    if (err.data && err.data.errors) { if (err.data.errors.coach) err.data.errors.heure = err.data.errors.coach; showErr(err.data.errors); if (err.status === 409) selectDay(choix.date); }
     else showErr({ heure: 'Envoi impossible. Vérifiez votre connexion et réessayez.' });
   } finally { btn.disabled = false; btn.textContent = 'Confirmer mon rendez-vous'; }
 }
@@ -432,19 +453,19 @@ async function find(e) {
   e.preventDefault();
   const fd = Object.fromEntries(new FormData(e.target));
   $('#findErr').textContent = ''; $('#found').classList.add('hidden');
-  try { showFound(await S.chercher(fd.ref, fd.email), fd); }
+  try { showFound(await S.chercher(fd.ref, fd.telephone), fd); }
   catch (err) { $('#findErr').textContent = err.message || 'Recherche impossible.'; }
 }
 function showFound(r, fd) {
   const annule = r.statut === 'annule', passe = r.date < C.localISO(new Date());
   $('#found').classList.remove('hidden');
-  $('#found').innerHTML = `<div class="recap"><b>${esc(r.prestation)}</b><br>${esc(longDate(r.date))} à ${esc(fmtH(r.heure))} · ${esc(r.duree)} min<br>Statut : <b>${annule ? 'annulé' : 'confirmé'}</b></div>
+  $('#found').innerHTML = `<div class="recap"><b>${esc(r.prestation)}</b>${r.coach ? ' avec ' + esc(r.coach) : ''}<br>${esc(longDate(r.date))} à ${esc(fmtH(r.heure))} · ${esc(r.duree)} min<br>Statut : <b>${annule ? 'annulé' : 'confirmé'}</b></div>
     ${!annule && !passe ? '<div class="btns" style="margin-top:12px"><button class="btn danger" type="button" id="cancelBtn">Annuler ce rendez-vous</button></div>' : ''}`;
   const b = $('#cancelBtn');
   if (b) b.onclick = async () => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmer l’annulation'; return; }
     b.disabled = true;
-    try { showFound(await S.annulerClient(fd.ref, fd.email), fd); if (choix.date) selectDay(choix.date); }
+    try { showFound(await S.annulerClient(fd.ref, fd.telephone), fd); if (choix.date) selectDay(choix.date); }
     catch (err) { $('#findErr').textContent = err.message; b.disabled = false; }
   };
 }
@@ -453,6 +474,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.pick) { pick(t.dataset.pick); $('#reserver').scrollIntoView(); }
   else if (t.classList.contains('popt')) pick(t.dataset.id);
+  else if (t.dataset.coach) pickCoach(t.dataset.coach);
   else if (t.classList.contains('day')) selectDay(t.dataset.d);
   else if (t.classList.contains('slot')) selectSlot(t.dataset.h);
 });

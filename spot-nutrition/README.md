@@ -4,10 +4,10 @@ Deux interfaces :
 
 | Pour qui | Adresse | Ce qu'on y fait |
 |---|---|---|
-| Les clients | `/` | Découvrir le centre et les prestations, réserver un créneau (civilité femme/homme, prénom, nom, téléphone, e-mail, objectif), retrouver ou annuler son rendez-vous avec son numéro `SN-XXXXXX` + e-mail |
-| Le gérant | `/gerant` | Agenda (à venir, aujourd'hui, annulés, passés), recherche, ajout de rendez-vous, annulation / rétablissement / suppression, export CSV, réglages (coordonnées, horaires, jours de fermeture, prestations, tarifs) |
+| Les clients | `/` | Découvrir le centre et les prestations, choisir son coach (Tony ou Catarina), réserver un créneau (femme/homme, prénom, nom, téléphone, e-mail facultatif, objectif), retrouver ou annuler son rendez-vous avec son numéro `SN-XXXXXX` + son téléphone. Lien Instagram du club |
+| Le gérant | `/gerant` (ou `/#gerant`) | Agenda (à venir, aujourd'hui, annulés, passés, par coach), recherche, ajout de rendez-vous, annulation / rétablissement / suppression, export CSV, réglages (coordonnées, Instagram, noms des coachs, horaires, jours de fermeture, prestations, tarifs) |
 
-Les créneaux se calculent selon les horaires et la durée de chaque prestation : deux rendez-vous ne peuvent pas se chevaucher (le gérant peut forcer).
+Chaque coach a son propre agenda : Tony et Catarina peuvent avoir un rendez-vous à la même heure, mais un même coach ne peut pas avoir deux rendez-vous qui se chevauchent (le gérant peut forcer).
 
 ## Lancer
 
@@ -19,7 +19,7 @@ ADMIN_PASSWORD="choisissez-un-mot-de-passe" node server.js
 # site : http://localhost:3000   gérant : http://localhost:3000/gerant
 ```
 
-Variables : `PORT` (3000 par défaut), `ADMIN_PASSWORD` (**à définir**, sinon `spot2026`), `DATA_DIR` (dossier où est enregistré `db.json`).
+Variables : `PORT` (3000 par défaut), `ADMIN_PASSWORD` (**à définir**, sinon `SpotHussigny2026`), `DATA_DIR` (dossier où est enregistré `db.json`).
 
 ## Mettre en ligne
 
@@ -28,11 +28,12 @@ N'importe quel hébergeur Node.js avec un disque persistant convient (Render, Ra
 2. Définir `ADMIN_PASSWORD`, et `DATA_DIR` vers le disque persistant.
 3. Sauvegarder régulièrement `db.json` (il contient les données clients).
 
-Sans serveur (fichiers ouverts tels quels), les pages passent en **mode démonstration** : tout reste dans le navigateur, mot de passe gérant `demo`.
+Sans serveur (fichiers ouverts tels quels), les pages passent en **mode démonstration** : tout reste dans le navigateur, mot de passe gérant `SpotHussigny2026`.
 
 ## À vérifier avant ouverture
 
 - Horaires : seuls mercredi et jeudi 8h30–18h00 apparaissent dans les annuaires publics ; les autres jours sont des valeurs par défaut à corriger dans *Réglages*.
 - Prestations, descriptions et tarifs : proposés comme point de départ, à ajuster dans *Réglages*.
+- Logo : remplacer le logo dessiné par la photo de profil Instagram (à fournir).
 - Pas d'envoi automatique d'e-mail/SMS de confirmation pour l'instant.
 - Ajouter une page mentions légales / RGPD (données clients collectées).
