@@ -266,7 +266,7 @@ function render() {
       <div>
         <div class="who">${esc(r.prenom)} ${esc((r.nom || '').toUpperCase())} ${r.civilite ? `<em>· ${esc(r.civilite)}</em>` : ''}
           ${an ? `<span class="badge">Annulé${r.annulePar === 'client' ? ' par le client' : ''}</span>` : ''}${r.source === 'gerant' ? '<span class="badge g">Ajouté par vous</span>' : ''}</div>
-        <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${r.groupe && groupeCompte(r) ? `<span class="badge g" style="margin:0 6px 0 0">Groupe ${groupeCompte(r)}</span>` : ''}<span class="dot" style="--c:${esc(couleur(r.prestationId))}"></span>${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
+        <div class="p">${r.coachNom ? `<span class="badge co" style="margin:0 6px 0 0">${esc(r.coachNom)}</span>` : ''}${r.groupe && groupeCompte(r) ? `<span class="badge g" style="margin:0 6px 0 0">${r.seance ? 'Découverte' : 'Groupe'} ${groupeCompte(r)}</span>` : ''}<span class="dot" style="--c:${esc(couleur(r.prestationId))}"></span>${esc(r.prestationNom)} · ${esc(r.duree)} min · <span class="note">${esc(r.ref)}</span></div>
         <div class="c">${tel ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''}</div>
         ${r.message ? `<div class="msg">« ${esc(r.message)} »</div>` : ''}
       </div>

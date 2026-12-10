@@ -8,7 +8,7 @@
   // Horaires propres à Catarina (0 = dimanche)
   const CATARINA = { '0': '', '1': '07:00-12:00', '2': '07:00-19:00', '3': '15:00-17:00', '4': '07:00-17:00', '5': '07:00-09:00,12:00-17:00', '6': '07:00-15:00' };
 
-  const SPORT_DESC = "Venez essayer une séance encadrée d'une heure en tout petit groupe (2 personnes maximum) : step, cardio, musculation ou renforcement, quel que soit votre niveau. Un shaker vous est offert à la fin de la séance.";
+  const SPORT_DESC = "Rejoignez une vraie séance collective d'une heure, encadrée par nos coachs : step, cardio, musculation ou renforcement, quel que soit votre niveau. Pour bien accueillir chaque nouveau, nous prenons au maximum 2 personnes en découverte par séance. Un shaker vous est offert à la fin de la séance.";
 
   const DEFAULT_CONFIG = {
     centre: {
@@ -190,6 +190,11 @@
       c.horaires = Object.assign({}, c.horaires, { '5': '07:00-09:00,12:00-17:00' });
       c.coachs = c.coachs.map(x => x.horaires && typeof x.horaires === 'object' ? Object.assign({}, x, { horaires: Object.assign({}, x.horaires, { '5': '07:00-09:00,12:00-17:00' }) }) : x);
       c.maj.push('vendredi-9h-12h');
+    }
+    // Séances : ce ne sont pas des petits groupes, seulement 2 places découverte par séance (texte mis à jour une fois)
+    if (!c.maj.includes('sport-desc-2')) {
+      c.prestations = c.prestations.map(p => p.id === 'sport-decouverte' ? Object.assign({}, p, { desc: SPORT_DESC }) : p);
+      c.maj.push('sport-desc-2');
     }
     if (!c.ouverture) c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
     // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)
