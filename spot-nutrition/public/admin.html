@@ -111,8 +111,10 @@ form.add{display:grid;gap:12px}
 .modal .card{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:12px}
 .modal .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;max-width:calc(100vw - 32px)}
+.addToggle{display:none}
 .demo{background:var(--mango);color:#1b2a12;text-align:center;font-size:14px;padding:8px 16px;font-weight:600}
-@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sticky{position:static}#addCard{order:-1}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.sticky{position:static}#addCard{order:-1}.layout .addToggle{display:flex;order:-2}#addCard:not(.open){display:none}}
+@media(max-width:600px){.top{padding-top:8px;padding-bottom:6px;gap:6px}.top b{font-size:17px}.top nav{flex-wrap:nowrap;overflow-x:auto;margin:0 -4px;width:calc(100% + 8px);scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}.tab{flex:none;padding:0 12px}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rdv{grid-template-columns:62px minmax(0,1fr)}.rdv .act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.r2,.pedit .r3{grid-template-columns:minmax(0,1fr)}.hgrid{grid-template-columns:90px minmax(0,1fr)}}
 </style>
 </head>
@@ -139,6 +141,7 @@ form.add{display:grid;gap:12px}
   <section id="agenda" class="hidden">
     <div class="stats" id="stats"></div>
     <div class="layout">
+      <button class="btn main addToggle" type="button" aria-expanded="false" aria-controls="addCard">+ Ajouter un rendez-vous</button>
       <div class="card">
         <div class="tools">
           <div class="seg" id="filters">
@@ -316,7 +319,7 @@ async function add(e) {
     await S.ajouter(fd); toast('Rendez-vous ajouté');
     const keep = { prestationId: fd.prestationId, coach: fd.coach, date: fd.date };
     e.target.reset(); e.target.prestationId.value = keep.prestationId; e.target.coach.value = keep.coach; e.target.date.value = keep.date; syncDuree();
-    await load();
+    await load(); if (matchMedia('(max-width:900px)').matches) ouvrirAjout(false);
   } catch (err) { $('#addErr').textContent = err.data && err.data.errors ? Object.values(err.data.errors).join(' ') : (err.message || 'Ajout impossible'); }
 }
 
@@ -442,7 +445,7 @@ function clicLibre(col, ev) {
   const m = Math.floor((a + y / HH * 60) / 30) * 30;
   show('agenda');
   const f = $('#addForm'); f.date.value = col.dataset.day; f.heure.value = C.toHHMM(m);
-  $('#addCard').scrollIntoView({ block: 'start' }); f.prenom.focus();
+  ouvrirAjout(true); $('#addCard').scrollIntoView({ block: 'start' }); f.prenom.focus();
   toast('Nouveau rendez-vous le ' + longDate(col.dataset.day) + ' à ' + C.toHHMM(m).replace(':', 'h'));
 }
 
@@ -561,6 +564,8 @@ $('#csv').onclick = csv;
 $('#addP').addEventListener('change', syncDuree);
 document.addEventListener('change', e => { if (e.target.matches('[data-suit]')) e.target.closest('[data-ch]').querySelector('.hgrid').style.display = e.target.checked ? 'none' : ''; });
 $('#addForm').addEventListener('submit', add);
+function ouvrirAjout(o) { $('#addCard').classList.toggle('open', o); const b = $('.addToggle'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? '× Fermer le formulaire' : '+ Ajouter un rendez-vous'; }
+$('.addToggle').onclick = () => { const o = !$('#addCard').classList.contains('open'); ouvrirAjout(o); if (o) $('#addCard').scrollIntoView({ block: 'start' }); };
 $('#logout').onclick = () => { S.logout(); clearInterval(timer); show('login'); };
 $('#login').addEventListener('submit', async e => {
   e.preventDefault(); $('#loginErr').textContent = '';
