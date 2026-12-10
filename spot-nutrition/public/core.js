@@ -20,6 +20,7 @@
       email: '',
       instagram: 'https://www.instagram.com/spotnutritionhussigny/',
       facebook: 'https://www.facebook.com/luxfitcouple',
+      avisGoogle: 'https://g.page/r/CfUmvGj2tmCLEAE/review',
       intro: "Un espace convivial au cœur d'Hussigny pour reprendre en main votre alimentation, votre énergie et votre forme, avec un accompagnement humain et un suivi régulier."
     },
     coachs: [
@@ -130,6 +131,7 @@
     delete c.centre.relais;
     if (!c.centre.instagram) c.centre.instagram = DEFAULT_CONFIG.centre.instagram;
     if (!(c.maj || []).includes('telephone2')) { if (!c.centre.telephone2) c.centre.telephone2 = DEFAULT_CONFIG.centre.telephone2; c.maj = (c.maj || []).concat('telephone2'); }
+    if (!(c.maj || []).includes('avis-google')) { if (!c.centre.avisGoogle) c.centre.avisGoogle = DEFAULT_CONFIG.centre.avisGoogle; c.maj = (c.maj || []).concat('avis-google'); }
     if (!(c.maj || []).includes('facebook')) { if (!c.centre.facebook) c.centre.facebook = DEFAULT_CONFIG.centre.facebook; c.maj = (c.maj || []).concat('facebook'); }
     if (!Array.isArray(c.coachs) || !c.coachs.length) c.coachs = DEFAULT_CONFIG.coachs.map(x => Object.assign({}, x));
     // Petit-déjeuner découverte : créneaux de groupe 6h30-11h, 5 places, sans coach (une seule fois, réglable ensuite)
