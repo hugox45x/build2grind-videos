@@ -56,6 +56,18 @@
         desc: "Votre point régulier : mesures, ajustements du programme, motivation et réponses à vos questions pour garder le cap." },
       { id: 'pressotherapie', nom: 'Pressothérapie', duree: 45, prix: '45 €',
         desc: "Installez-vous confortablement : des bottes se gonflent et se dégonflent en douceur le long des jambes. Un moment de détente pour retrouver une sensation de jambes légères." },
+      { id: 'sport-decouverte', nom: 'Séance de sport découverte', duree: 45, prix: '', groupe: true, capacite: 10,
+        desc: "Venez essayer une séance collective encadrée : step, cardio, musculation ou renforcement. Une séance pour découvrir l'ambiance du Spot, quel que soit votre niveau.",
+        // Séances à heure fixe chaque semaine (jour : 1 = lundi … 0 = dimanche)
+        seances: [
+          { jour: '1', heure: '18:00', nom: 'Step' },
+          { jour: '1', heure: '19:30', nom: 'Cardio + renforcement' },
+          { jour: '3', heure: '18:00', nom: 'Musculation' },
+          { jour: '3', heure: '19:30', nom: 'Cardio HIIT' },
+          { jour: '4', heure: '19:30', nom: 'Step' },
+          { jour: '5', heure: '10:00', nom: 'Renforcement musculaire' },
+          { jour: '5', heure: '19:30', nom: 'Cardio' }
+        ] },
       { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: 'Tarif sur place', groupe: true, capacite: 1, plage: '07:00-11:00',
         desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré, avec un premier bilan bien-être offert, et repartez avec des idées faciles à refaire chez vous." }
     ]
@@ -77,7 +89,7 @@
   }
 
   // Couleur de chaque prestation dans l'agenda de la semaine
-  const COULEURS = { 'bilan': '#3a86ff', 'perte-poids': '#e4572e', 'sport': '#8338ec', 'suivi': '#2a9d8f', 'decouverte': '#ffb43c', 'pressotherapie': '#ff5d8f' };
+  const COULEURS = { 'bilan': '#3a86ff', 'perte-poids': '#e4572e', 'sport': '#8338ec', 'suivi': '#2a9d8f', 'decouverte': '#ffb43c', 'pressotherapie': '#ff5d8f', 'sport-decouverte': '#00a6c8' };
   const PALETTE = ['#3a86ff', '#e4572e', '#8338ec', '#2a9d8f', '#ffb43c', '#ff5d8f', '#00a6c8', '#8d6e63'];
 
   // Complète une config ancienne avec les nouveautés (coachs, Instagram…)
@@ -112,6 +124,16 @@
       }
       c.maj.push('organisation-2026-12-10', 'petit-dej-45');
     }
+    // Séances de sport découverte (planning du club), ajoutées une seule fois
+    if (!c.maj.includes('seances-sport')) {
+      if (!c.prestations.some(p => p.id === 'sport-decouverte')) {
+        const sp = JSON.parse(JSON.stringify(DEFAULT_CONFIG.prestations.find(x => x.id === 'sport-decouverte')));
+        sp.couleur = COULEURS['sport-decouverte'];
+        const i = c.prestations.findIndex(p => p.id === 'decouverte');
+        c.prestations.splice(i < 0 ? c.prestations.length : i, 0, sp);
+      }
+      c.maj.push('seances-sport');
+    }
     if (!c.ouverture) c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
     // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)
     if (!c.maj.includes('petit-dej-45')) {
@@ -135,6 +157,13 @@
   const inscrits = (rdvs, dateStr, p, heure, ignoreId) =>
     actifs(rdvs, dateStr).filter(r => r.id !== ignoreId && r.prestationId === p.id && r.heure === heure).length;
 
+  // Séances à heure fixe prévues ce jour-là (ne dépendent pas des horaires de rendez-vous)
+  function seancesDuJour(config, p, dateStr) {
+    if (!Array.isArray(p.seances) || (config.fermetures || []).includes(dateStr)) return [];
+    const j = String(parseDate(dateStr).getDay());
+    return p.seances.filter(x => String(x.jour) === j && /^\d{2}:\d{2}$/.test(x.heure || '')).sort((x, y) => x.heure.localeCompare(y.heure));
+  }
+
   // Plage propre à une prestation de groupe, seulement les jours où le centre est ouvert
   function plagesGroupe(config, p, dateStr) {
     if (!plages(config, dateStr).length) return [];
@@ -149,6 +178,15 @@
     const limite = now.getTime() + (config.delaiMinHeures || 0) * 3600e3;
     const jour = parseDate(dateStr);
     const out = [];
+    if (Array.isArray(p.seances)) {
+      for (const x of seancesDuJour(config, p, dateStr)) {
+        const d = new Date(jour); d.setHours(0, toMin(x.heure), 0, 0);
+        if (d.getTime() < limite) continue;
+        const places = capacite(p) - inscrits(rdvs, dateStr, p, x.heure);
+        if (places > 0) out.push({ h: x.heure, places, nom: x.nom || '' });
+      }
+      return out;
+    }
     if (p.groupe) {
       for (const [a, b] of plagesGroupe(config, p, dateStr)) {
         for (let t = a; t + p.duree <= b; t += Math.max(5, Number(p.duree) || 30)) { // créneaux qui se suivent, de la durée de la prestation
@@ -174,7 +212,8 @@
   }
 
   // Jours où une prestation est proposée
-  const jourOuvert = (config, p, dateStr) => p && p.groupe ? plagesGroupe(config, p, dateStr).length > 0 : plages(config, dateStr).length > 0;
+  const jourOuvert = (config, p, dateStr) => p && Array.isArray(p.seances) ? seancesDuJour(config, p, dateStr).length > 0
+    : p && p.groupe ? plagesGroupe(config, p, dateStr).length > 0 : plages(config, dateStr).length > 0;
 
   // Vérifie et prépare un rendez-vous (sans id ni référence) — utilisé par le serveur et la démo
   function preparer(config, rdvs, input, parAdmin) {
@@ -195,8 +234,10 @@
     } else if (!creneauxDetail(config, rdvs, date, p.id, coach && coach.id).some(x => x.h === heure)) {
       return { code: 409, err: { heure: "Ce créneau vient d'être pris ou n'est plus disponible. Choisissez-en un autre." } };
     }
+    const seance = Array.isArray(p.seances) ? (seancesDuJour(config, p, date).find(x => x.heure === heure) || {}).nom || '' : '';
+    if (Array.isArray(p.seances) && !seance && !parAdmin) return { code: 409, err: { heure: "Il n'y a pas de séance à cet horaire." } };
     return { code: 201, rdv: Object.assign({
-      prestationId: p.id, prestationNom: p.nom, coach: coach ? coach.id : '', coachNom: coach ? coach.nom : '', groupe: !!p.groupe,
+      prestationId: p.id, prestationNom: p.nom + (seance ? ' – ' + seance : ''), seance, coach: coach ? coach.id : '', coachNom: coach ? coach.nom : '', groupe: !!p.groupe,
       date, heure, duree, statut: 'confirme', source: parAdmin ? 'gerant' : 'en ligne', creeLe: new Date().toISOString()
     }, v.fields) };
   }
@@ -239,5 +280,5 @@
     return s;
   }
 
-  return { JOURS, DEFAULT_CONFIG, normaliser, creneauxDetail, jourOuvert, preparer, retablissable, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
+  return { JOURS, DEFAULT_CONFIG, normaliser, seancesDuJour, creneauxDetail, jourOuvert, preparer, retablissable, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
 });

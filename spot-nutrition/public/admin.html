@@ -335,7 +335,8 @@ function bornes(jours, evs) {
   let a = 24 * 60, b = 0;
   const range = txt => String(txt || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const [u, v] = x.split('-').map(y => C.toMin(y.trim())); if (v > u) { a = Math.min(a, u); b = Math.max(b, v); } });
   Object.values(cfg.horaires).forEach(range);
-  cfg.prestations.filter(p => p.groupe).forEach(p => range(p.plage));
+  cfg.prestations.filter(p => p.groupe && !Array.isArray(p.seances)).forEach(p => range(p.plage));
+  cfg.prestations.filter(p => Array.isArray(p.seances)).forEach(p => p.seances.forEach(x => { if (/^\d{2}:\d{2}$/.test(x.heure || '')) { const t = C.toMin(x.heure); a = Math.min(a, t); b = Math.max(b, t + Number(p.duree || 45)); } }));
   evs.forEach(e => { a = Math.min(a, e.t); b = Math.max(b, e.t + e.d); });
   if (b <= a) { a = 8 * 60; b = 19 * 60; }
   return [Math.floor(a / 60) * 60, Math.ceil(b / 60) * 60];
@@ -393,7 +394,7 @@ function renderWeek() {
       const r = e.items[0], p = cfg.prestations.find(x => x.id === e.p) || {};
       const top = (e.t - a) / 60 * HH, h = Math.max(22, e.d / 60 * HH - 2), w = 100 / e.n;
       const multi = e.groupe && Number(p.capacite) > 1;
-      const titre = multi ? `${p.nom || r.prestationNom} · ${e.items.length}/${p.capacite}` : `${r.prenom} ${(r.nom || '').toUpperCase()}`;
+      const titre = multi ? `${r.seance || p.nom || r.prestationNom} · ${e.items.length}/${p.capacite}` : `${r.prenom} ${(r.nom || '').toUpperCase()}`;
       const sous = multi ? e.items.map(x => x.prenom).join(', ') : `${r.coachNom ? r.coachNom + ' · ' : ''}${r.prestationNom}`;
       html += `<button type="button" class="ev" data-ev="${esc(e.key)}" style="--c:${esc(couleur(e.p))};top:${top}px;height:${h}px;left:calc(${e.lane * w}% + 3px);width:calc(${w}% - 6px)" title="${esc(C.toHHMM(e.t).replace(':', 'h') + ' ' + titre + ' — ' + sous)}"><b>${esc(C.toHHMM(e.t).replace(':', 'h'))} ${esc(titre)}</b>${h > 34 ? `<span>${esc(sous)}</span>` : ''}</button>`;
     }
@@ -457,7 +458,8 @@ function renderPres(list) {
     <label>Description<textarea data-k="desc">${esc(p.desc)}</textarea></label>
     <label style="display:flex;align-items:center;gap:10px">Couleur dans l'agenda <input data-k="couleur" type="color" value="${esc(p.couleur || '#2e9a62')}" style="width:64px;padding:4px;min-height:40px"></label>
     <label class="chk"><input type="checkbox" data-k="groupe" ${p.groupe ? 'checked' : ''}> Créneaux à part, sans choix du coach (ex. petit-déjeuner)</label>
-    <div class="r2"><label>Personnes par créneau<input data-k="capacite" type="number" min="1" max="50" value="${esc(p.capacite || 5)}"></label><label>Horaires de cette prestation<input data-k="plage" value="${esc(p.plage || '06:30-11:00')}" placeholder="06:30-11:00"></label></div>
+    <div class="r2"><label>Personnes par créneau<input data-k="capacite" type="number" min="1" max="50" value="${esc(p.capacite || 5)}"></label>${Array.isArray(p.seances) ? '<span></span>' : `<label>Horaires de cette prestation<input data-k="plage" value="${esc(p.plage || '07:00-11:00')}" placeholder="07:00-11:00"></label>`}</div>
+    ${Array.isArray(p.seances) ? `<label>Planning des séances (une par ligne : jour heure nom)<textarea data-k="seances" rows="7" placeholder="lundi 18:00 Step">${esc(p.seances.map(x => C.JOURS[Number(x.jour)] + ' ' + x.heure + ' ' + x.nom).join('\n'))}</textarea></label>` : ''}
     <div><button type="button" class="btn danger" data-del="${i}">Retirer cette prestation</button></div></div>`).join('');
 }
 function readPres() {
@@ -467,7 +469,16 @@ function readPres() {
     let id = el.dataset.id || nom.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'p' + Date.now();
     const groupe = el.querySelector('[data-k="groupe"]').checked;
     const o = { id, nom, duree: Math.max(5, Number(g('duree')) || 30), prix: g('prix'), desc: g('desc'), couleur: g('couleur'), groupe };
-    if (groupe) { o.capacite = Math.max(1, Number(g('capacite')) || 1); o.plage = g('plage'); }
+    if (groupe) { o.capacite = Math.max(1, Number(g('capacite')) || 1); const pl = el.querySelector('[data-k="plage"]'); if (pl) o.plage = pl.value.trim(); }
+    const ta = el.querySelector('[data-k="seances"]');
+    if (ta) {
+      o.groupe = true; o.capacite = o.capacite || Math.max(1, Number(g('capacite')) || 1);
+      o.seances = ta.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+        const m = l.match(/^(\S+)\s+(\d{1,2})[:h](\d{2})\s+(.+)$/i);
+        const j = m ? C.JOURS.indexOf(m[1].toLowerCase()) : -1;
+        return j < 0 ? { erreur: l } : { jour: String(j), heure: m[2].padStart(2, '0') + ':' + m[3], nom: m[4].trim() };
+      });
+    }
     return o;
   });
 }
@@ -490,7 +501,9 @@ async function saveCfg() {
   }
   const prestations = readPres();
   if (!prestations.length || prestations.some(p => !p.nom)) { $('#cfgErr').textContent = 'Chaque prestation doit avoir un nom.'; return; }
-  const badP = prestations.find(p => p.groupe && !/^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p.plage));
+  const badS = prestations.flatMap(p => (p.seances || []).filter(x => x.erreur));
+  if (badS.length) { $('#cfgErr').textContent = `Ligne de séance non comprise : « ${badS[0].erreur} » (ex. lundi 18:00 Step).`; return; }
+  const badP = prestations.find(p => p.groupe && !p.seances && !/^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p.plage));
   if (badP) { $('#cfgErr').textContent = `Horaires du groupe « ${badP.nom} » invalides (ex. 06:30-11:00).`; return; }
   const ids = new Set(); prestations.forEach(p => { while (ids.has(p.id)) p.id += '-2'; ids.add(p.id); });
   const fermetures = $('#ferm').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
