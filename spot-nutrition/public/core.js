@@ -44,7 +44,7 @@
         desc: "Pour les sportifs et ceux qui veulent se muscler : apports en protéines, timing des repas, récupération et énergie à l'entraînement." },
       { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 30, prix: '',
         desc: "Votre point régulier : mesures, ajustements du programme, motivation et réponses à vos questions pour garder le cap." },
-      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 30, prix: 'Tarif sur place', groupe: true, capacite: 5, plage: '06:30-11:00',
+      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: 'Tarif sur place', groupe: true, capacite: 5, plage: '06:30-11:00',
         desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré et repartez avec des idées faciles à refaire chez vous." }
     ]
   };
@@ -85,6 +85,11 @@
       c.prestations = c.prestations.map(p => p.id === 'decouverte' && !p.prix ? Object.assign({}, p, { prix: 'Tarif sur place' }) : p);
       c.maj.push('prix-petit-dej');
     }
+    // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)
+    if (!c.maj.includes('petit-dej-45')) {
+      c.prestations = c.prestations.map(p => p.id === 'decouverte' ? Object.assign({}, p, { duree: 45 }) : p);
+      c.maj.push('petit-dej-45');
+    }
     c.prestations = c.prestations.map((p, i) => p.couleur ? p : Object.assign({}, p, { couleur: COULEURS[p.id] || PALETTE[i % PALETTE.length] }));
     return c;
   }
@@ -118,7 +123,7 @@
     const out = [];
     if (p.groupe) {
       for (const [a, b] of plagesGroupe(config, p, dateStr)) {
-        for (let t = a; t + p.duree <= b; t += 30) {
+        for (let t = a; t + p.duree <= b; t += Math.max(5, Number(p.duree) || 30)) { // créneaux qui se suivent, de la durée de la prestation
           const d = new Date(jour); d.setHours(0, t, 0, 0);
           if (d.getTime() < limite) continue;
           const places = capacite(p) - inscrits(rdvs, dateStr, p, toHHMM(t));
