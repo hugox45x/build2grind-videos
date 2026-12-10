@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2e9a62">
 <meta name="robots" content="noindex">
 <title>Espace gérant · Spot Nutrition</title>
 <meta name="claude:search" content="Espace de gestion des rendez-vous d'un centre de nutrition : agenda par jour, ajout manuel de rendez-vous, annulation et rétablissement, fiches clients avec téléphone et e-mail, agenda par coach, vue semaine en couleurs par prestation, réglages des prestations et des horaires. Interface de type carnet de rendez-vous en vert clair et mangue.">
@@ -15,9 +17,9 @@
    PICTURE: l'agenda lui-même, heures larges suspendues à gauche
    COLOUR and TYPE: vert profond, mangue pour l'action principale, corail pour l'annulation ; Archivo + Inter
    LAYOUT: barre de chiffres du jour, agenda en colonne, panneau d'ajout ; réglages dans un onglet */
-:root{color-scheme:light dark;--bg:light-dark(#f4faf5,#0f1f17);--ink:light-dark(#173325,#eef6ef);--soft:light-dark(#4b6656,#a9c2b2);
+:root{color-scheme:light;--bg:light-dark(#f4faf5,#0f1f17);--ink:light-dark(#173325,#eef6ef);--soft:light-dark(#4b6656,#a9c2b2);
 --card:light-dark(#fff,#172a20);--line:light-dark(#d6eadb,#2a4636);--green:#2e9a62;--green2:light-dark(#23804f,#3cb877);--mango:#ffb43c;--coral:light-dark(#d9411f,#ff6d4f);--hero:light-dark(#2e9a62,#1d5c3d);--tint:light-dark(#e3f4e8,#1f3d2c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,sans-serif;line-height:1.1;margin:0;text-wrap:balance}

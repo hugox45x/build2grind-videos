@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2e9a62">
 <title>Spot Nutrition Hussigny</title>
 <meta name="claude:search" content="Site vitrine et prise de rendez-vous en ligne d'un centre de nutrition à Hussigny-Godbrange. Le visiteur découvre les prestations et le planning des séances de sport, choisit son coach (ou un petit-déjeuner en groupe), un jour et un horaire libre, remplit un formulaire (civilité, nom, prénom, téléphone, e-mail facultatif) et peut retrouver ou annuler son rendez-vous. Look frais vert clair et mangue avec une illustration de shake et de fruits.">
 <meta name="description" content="Spot Nutrition Hussigny : bilan bien-être, perte de poids, nutrition sportive. Prenez rendez-vous en ligne au 68 rue du Maréchal Foch, Hussigny-Godbrange.">
@@ -15,11 +17,11 @@
    PICTURE: un grand verre de shake avec fruits, feuilles et soleil, en aplats ombrés
    COLOUR and TYPE: vert frais dominant, mangue en soutien, corail en accent ; Archivo 800 + Inter
    LAYOUT: bandeau héros plein cadre, carte des prestations, carnet de réservation en 3 étapes, infos pratiques */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#fbfdf9,#0f1f17);--ink:light-dark(#173325,#eef6ef);--soft:light-dark(#4b6656,#a9c2b2);
 --card:light-dark(#ffffff,#172a20);--line:light-dark(#d6eadb,#2a4636);
 --green:#2e9a62;--green2:light-dark(#23804f,#3cb877);--mango:#ffb43c;--coral:light-dark(#e04a2c,#ff6d4f);--hero:light-dark(#2e9a62,#1d5c3d);--mint:light-dark(#eaf7ee,#13281d);--tint:light-dark(#e3f4e8,#1f3d2c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
