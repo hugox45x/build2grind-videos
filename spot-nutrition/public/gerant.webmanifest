@@ -1,0 +1,13 @@
+{
+  "name": "Spot Nutrition – Espace gérant",
+  "short_name": "Spot Gérant",
+  "start_url": "/gerant",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2e9a62",
+  "icons": [
+    { "src": "/icone-gerant-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icone-gerant-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
