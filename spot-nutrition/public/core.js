@@ -5,6 +5,11 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
+  // Horaires propres à Catarina (0 = dimanche)
+  const CATARINA = { '0': '', '1': '07:00-12:00', '2': '07:00-19:00', '3': '15:00-17:00', '4': '07:00-17:00', '5': '07:00-17:00', '6': '07:00-15:00' };
+
+  const SPORT_DESC = "Venez essayer une séance encadrée d'une heure en tout petit groupe (2 personnes maximum) : step, cardio, musculation ou renforcement, quel que soit votre niveau. Un shaker vous est offert à la fin de la séance.";
+
   const DEFAULT_CONFIG = {
     centre: {
       nom: 'Spot Nutrition Hussigny',
@@ -17,11 +22,11 @@
       intro: "Un espace convivial au cœur d'Hussigny pour reprendre en main votre alimentation, votre énergie et votre forme, avec un accompagnement humain et un suivi régulier."
     },
     coachs: [
-      { id: 'tony', nom: 'Tony' },
-      { id: 'catarina', nom: 'Catarina' }
+      { id: 'tony', nom: 'Tony' }, // sans horaires propres : suit les horaires des rendez-vous
+      { id: 'catarina', nom: 'Catarina', horaires: CATARINA }
     ],
     pasMinutes: 45,
-    debutCoachs: '11:30', // les rendez-vous avec un coach commencent à partir de cette heure
+    debutCoachs: '', // facultatif : heure avant laquelle aucun rendez-vous avec un coach n'est proposé
     delaiMinHeures: 2,
     joursMax: 60,
     // Horaires des RENDEZ-VOUS par jour (0 = dimanche). Plusieurs plages possibles : "07:00-12:00,14:00-17:00"
@@ -54,10 +59,10 @@
         desc: "Pour les sportifs et ceux qui veulent se muscler : apports en protéines, timing des repas, récupération et énergie à l'entraînement." },
       { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 45, prix: '',
         desc: "Votre point régulier : mesures, ajustements du programme, motivation et réponses à vos questions pour garder le cap." },
-      { id: 'pressotherapie', nom: 'Pressothérapie', duree: 45, prix: '45 €',
+      { id: 'pressotherapie', nom: 'Pressothérapie', duree: 45, prix: '45 €', machine: true, // une seule machine : une personne à la fois
         desc: "Installez-vous confortablement : des bottes se gonflent et se dégonflent en douceur le long des jambes. Un moment de détente pour retrouver une sensation de jambes légères." },
-      { id: 'sport-decouverte', nom: 'Séance de sport découverte', duree: 45, prix: '', groupe: true, capacite: 10,
-        desc: "Venez essayer une séance collective encadrée : step, cardio, musculation ou renforcement. Une séance pour découvrir l'ambiance du Spot, quel que soit votre niveau.",
+      { id: 'sport-decouverte', nom: 'Séance de sport découverte', duree: 60, prix: '7,50 €', groupe: true, capacite: 2,
+        desc: SPORT_DESC,
         // Séances à heure fixe chaque semaine (jour : 1 = lundi … 0 = dimanche)
         seances: [
           { jour: '1', heure: '18:00', nom: 'Step' },
@@ -68,7 +73,7 @@
           { jour: '5', heure: '10:00', nom: 'Renforcement musculaire' },
           { jour: '5', heure: '19:30', nom: 'Cardio' }
         ] },
-      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: 'Tarif sur place', groupe: true, capacite: 1, plage: '07:00-11:00',
+      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: 'Tarif sur place', groupe: false, plage: '07:00-11:00', // avec un coach, de 7h à 11h
         desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré, avec un premier bilan bien-être offert, et repartez avec des idées faciles à refaire chez vous." }
     ]
   };
@@ -86,6 +91,31 @@
       const [a, b] = p.split('-').map(s => s.trim());
       return [toMin(a), toMin(b)];
     }).filter(([a, b]) => b > a);
+  }
+
+  const lirePlages = txt => String(txt || '').split(',').map(s => s.trim()).filter(Boolean).map(p => {
+    const [a, b] = p.split('-').map(s => s.trim());
+    return /^\d{1,2}:\d{2}$/.test(a || '') && /^\d{1,2}:\d{2}$/.test(b || '') ? [toMin(a), toMin(b)] : [0, 0];
+  }).filter(([a, b]) => b > a);
+
+  // Horaires d'un coach ce jour-là : ses horaires propres s'il en a, sinon ceux des rendez-vous
+  function plagesCoach(config, coachId, dateStr) {
+    if ((config.fermetures || []).includes(dateStr)) return [];
+    const co = (config.coachs || []).find(c => c.id === coachId);
+    if (!co) return [];
+    if (!co.horaires || typeof co.horaires !== 'object') return plages(config, dateStr);
+    return lirePlages(co.horaires[String(parseDate(dateStr).getDay())]);
+  }
+
+  // Intersection de deux listes de plages [[début, fin]]
+  const croiser = (A, B) => A.flatMap(([a, b]) => B.map(([c, d]) => [Math.max(a, c), Math.min(b, d)])).filter(([a, b]) => b > a);
+
+  // Plages où une prestation avec coach est possible
+  function plagesPresta(config, p, coachId, dateStr) {
+    let pl = plagesCoach(config, coachId, dateStr);
+    if (p.plage) pl = croiser(pl, lirePlages(p.plage));
+    else if (/^\d{2}:\d{2}$/.test(config.debutCoachs || '')) pl = croiser(pl, [[toMin(config.debutCoachs), 24 * 60]]);
+    return pl;
   }
 
   // Couleur de chaque prestation dans l'agenda de la semaine
@@ -134,6 +164,19 @@
       }
       c.maj.push('seances-sport');
     }
+    // Horaires de Catarina, rendez-vous dès 7h, petit-déj avec coach, pressothérapie une à la fois,
+    // séances de sport d'1h pour 2 personnes à 7,50 € (appliqué une seule fois, modifiable dans Réglages)
+    if (!c.maj.includes('coachs-horaires')) {
+      c.coachs = c.coachs.map(x => x.id === 'catarina' ? Object.assign({}, x, { horaires: Object.assign({}, CATARINA) }) : x);
+      c.debutCoachs = '';
+      c.prestations = c.prestations.map(p => {
+        if (p.id === 'decouverte') { const q = Object.assign({}, p, { groupe: false, plage: p.plage || '07:00-11:00' }); delete q.capacite; return q; }
+        if (p.id === 'pressotherapie') return Object.assign({}, p, { machine: true });
+        if (p.id === 'sport-decouverte') return Object.assign({}, p, { duree: 60, capacite: 2, prix: '7,50 €', desc: SPORT_DESC });
+        return p;
+      });
+      c.maj.push('coachs-horaires');
+    }
     if (!c.ouverture) c.ouverture = Object.assign({}, DEFAULT_CONFIG.ouverture);
     // Petit-déjeuner en créneaux de 45 min (appliqué une seule fois)
     if (!c.maj.includes('petit-dej-45')) {
@@ -150,6 +193,13 @@
   // Les réservations de groupe (petit-déjeuner) ne bloquent aucun coach.
   function chevauche(rdvs, dateStr, debut, duree, ignoreId, coach) {
     return actifs(rdvs, dateStr).some(r => r.id !== ignoreId && !r.groupe && (!coach || !r.coach || r.coach === coach) &&
+      debut < toMin(r.heure) + r.duree && toMin(r.heure) < debut + duree);
+  }
+
+  // Conflit pour une prestation : le coach est déjà pris, ou la machine (ex. pressothérapie) est déjà utilisée
+  function conflit(rdvs, dateStr, debut, duree, ignoreId, coach, p) {
+    if (chevauche(rdvs, dateStr, debut, duree, ignoreId, coach)) return true;
+    return !!(p && p.machine) && actifs(rdvs, dateStr).some(r => r.id !== ignoreId && r.prestationId === p.id &&
       debut < toMin(r.heure) + r.duree && toMin(r.heure) < debut + duree);
   }
 
@@ -199,21 +249,21 @@
       return out;
     }
     if (!(config.coachs || []).some(c => c.id === coach)) return [];
-    const debut = /^\d{2}:\d{2}$/.test(config.debutCoachs || '') ? toMin(config.debutCoachs) : 0;
-    for (const [a0, b] of plages(config, dateStr)) {
-      const a = Math.max(a0, debut);
+    for (const [a, b] of plagesPresta(config, p, coach, dateStr)) {
       for (let t = a; t + p.duree <= b; t += config.pasMinutes || 30) {
         const d = new Date(jour); d.setHours(0, t, 0, 0);
         if (d.getTime() < limite) continue;
-        if (!chevauche(rdvs, dateStr, t, p.duree, null, coach)) out.push({ h: toHHMM(t), places: null });
+        if (!conflit(rdvs, dateStr, t, p.duree, null, coach, p)) out.push({ h: toHHMM(t), places: null });
       }
     }
     return out;
   }
 
   // Jours où une prestation est proposée
-  const jourOuvert = (config, p, dateStr) => p && Array.isArray(p.seances) ? seancesDuJour(config, p, dateStr).length > 0
-    : p && p.groupe ? plagesGroupe(config, p, dateStr).length > 0 : plages(config, dateStr).length > 0;
+  const jourOuvert = (config, p, dateStr, coach) => p && Array.isArray(p.seances) ? seancesDuJour(config, p, dateStr).length > 0
+    : p && p.groupe ? plagesGroupe(config, p, dateStr).length > 0
+    : p ? (coach ? [coach] : (config.coachs || []).map(c => c.id)).some(id => plagesPresta(config, p, id, dateStr).some(([a, b]) => b - a >= p.duree))
+    : plages(config, dateStr).length > 0;
 
   // Vérifie et prépare un rendez-vous (sans id ni référence) — utilisé par le serveur et la démo
   function preparer(config, rdvs, input, parAdmin) {
@@ -231,6 +281,7 @@
       // Même pour le gérant : jamais deux prestations en même temps pour un coach, jamais plus de places que prévu
       if (p.groupe && inscrits(rdvs, date, p, heure) >= capacite(p)) return { code: 409, err: { heure: `Ce créneau est complet (${capacite(p)} personnes).` } };
       if (!p.groupe && chevauche(rdvs, date, toMin(heure), duree, null, coach.id)) return { code: 409, err: { heure: `${coach.nom} a déjà un rendez-vous sur ce créneau.` } };
+      if (!p.groupe && conflit(rdvs, date, toMin(heure), duree, null, coach.id, p)) return { code: 409, err: { heure: `${p.nom} : déjà une personne sur ce créneau (une seule à la fois).` } };
     } else if (!creneauxDetail(config, rdvs, date, p.id, coach && coach.id).some(x => x.h === heure)) {
       return { code: 409, err: { heure: "Ce créneau vient d'être pris ou n'est plus disponible. Choisissez-en un autre." } };
     }
@@ -245,7 +296,7 @@
   // Un rendez-vous annulé peut-il être rétabli ?
   function retablissable(config, rdvs, r) {
     if (r.groupe) { const p = config.prestations.find(x => x.id === r.prestationId) || r; return inscrits(rdvs, r.date, { id: r.prestationId }, r.heure, r.id) < capacite(p); }
-    return !chevauche(rdvs, r.date, toMin(r.heure), r.duree, r.id, r.coach);
+    return !conflit(rdvs, r.date, toMin(r.heure), r.duree, r.id, r.coach, config.prestations.find(x => x.id === r.prestationId));
   }
 
   function creneaux(config, rdvs, dateStr, prestationId, coach, now) {
@@ -280,5 +331,5 @@
     return s;
   }
 
-  return { JOURS, DEFAULT_CONFIG, normaliser, seancesDuJour, creneauxDetail, jourOuvert, preparer, retablissable, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
+  return { JOURS, DEFAULT_CONFIG, normaliser, plagesCoach, lirePlages, seancesDuJour, creneauxDetail, jourOuvert, preparer, retablissable, toMin, toHHMM, localISO, parseDate, plages, creneaux, chevauche, validerClient, nouvelleRef, clean };
 });

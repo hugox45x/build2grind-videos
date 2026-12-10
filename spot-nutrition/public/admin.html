@@ -188,6 +188,10 @@ form.add{display:grid;gap:12px}
       <p class="note">Affichés sur le site uniquement : ils ne limitent pas les rendez-vous. Format « 08:30-16:30 ». Vide = fermé.</p>
       <div class="hgrid" id="ouvF" style="margin-top:14px"></div>
     </div>
+    <div class="card"><h2>Horaires de chaque coach</h2>
+      <p class="note">Un coach qui « suit les horaires des rendez-vous » est disponible sur toute la plage ci-dessous. Sinon, indiquez ses horaires à lui (vide = absent ce jour-là). Les séances de sport ne dépendent pas de ces horaires.</p>
+      <div id="coachH"></div>
+    </div>
     <div class="card"><h2>Horaires des rendez-vous</h2>
       <p class="note">Premier et dernier moment où un rendez-vous peut avoir lieu (le rendez-vous doit être terminé avant l'heure de fin). Format « 07:00-17:00 » ; plusieurs plages séparées par une virgule. Vide = pas de rendez-vous.</p>
       <div class="hgrid" id="hoursF" style="margin-top:14px"></div>
@@ -195,7 +199,7 @@ form.add{display:grid;gap:12px}
         <label>Intervalle entre créneaux (min)<input type="number" id="pas" min="5" max="120" step="5"></label>
         <label>Délai minimum avant un RDV (heures)<input type="number" id="delai" min="0" max="72"></label>
       </div>
-      <label style="margin-top:12px;max-width:340px">Rendez-vous avec un coach à partir de<input type="time" id="debutC" step="900"></label>
+      <label style="margin-top:12px;max-width:340px">Rendez-vous avec un coach à partir de (facultatif)<input type="time" id="debutC" step="900"></label>
       <label style="margin-top:12px">Jours de fermeture exceptionnelle (AAAA-MM-JJ, séparés par des virgules)<input id="ferm" placeholder="2026-12-25, 2027-01-01"></label>
     </div>
     <div class="card"><h2>Prestations</h2><div class="set" style="gap:12px;margin-top:14px" id="presF"></div>
@@ -285,7 +289,7 @@ async function action(btn) {
 function fillPrestaSelect() {
   $('#addC').innerHTML = cfg.coachs.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('');
   $('#coachF').innerHTML = `<button data-cf="" aria-pressed="${!coachF}">Tous</button>` + cfg.coachs.map(c => `<button data-cf="${esc(c.id)}" aria-pressed="${coachF === c.id}">${esc(c.nom)}</button>`).join('')
-    + (cfg.prestations.some(p => p.groupe) ? `<button data-cf="__groupe" aria-pressed="${coachF === '__groupe'}">Petit-déj</button>` : '');
+    + (cfg.prestations.some(p => p.groupe) ? `<button data-cf="__groupe" aria-pressed="${coachF === '__groupe'}">Séances</button>` : '');
   $('#addP').innerHTML = cfg.prestations.map(p => `<option value="${esc(p.id)}">${esc(p.nom)} (${esc(p.duree)} min)</option>`).join('');
   syncDuree();
 }
@@ -335,6 +339,7 @@ function bornes(jours, evs) {
   let a = 24 * 60, b = 0;
   const range = txt => String(txt || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const [u, v] = x.split('-').map(y => C.toMin(y.trim())); if (v > u) { a = Math.min(a, u); b = Math.max(b, v); } });
   Object.values(cfg.horaires).forEach(range);
+  cfg.coachs.forEach(c => c.horaires && Object.values(c.horaires).forEach(range));
   cfg.prestations.filter(p => p.groupe && !Array.isArray(p.seances)).forEach(p => range(p.plage));
   cfg.prestations.filter(p => Array.isArray(p.seances)).forEach(p => p.seances.forEach(x => { if (/^\d{2}:\d{2}$/.test(x.heure || '')) { const t = C.toMin(x.heure); a = Math.min(a, t); b = Math.max(b, t + Number(p.duree || 45)); } }));
   evs.forEach(e => { a = Math.min(a, e.t); b = Math.max(b, e.t + e.d); });
@@ -377,7 +382,7 @@ function renderWeek() {
   const f = C.parseDate(dates[0]), l = C.parseDate(dates[6]);
   $('#wkTitle').textContent = 'Semaine du ' + f.getDate() + (f.getMonth() !== l.getMonth() ? ' ' + f.toLocaleDateString('fr-FR', { month: 'long' }) : '') + ' au ' + l.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   $('#wkCoach').innerHTML = `<button data-wc="" aria-pressed="${!wkCoach}">Tous</button>` + cfg.coachs.map(c => `<button data-wc="${esc(c.id)}" aria-pressed="${wkCoach === c.id}">${esc(c.nom)}</button>`).join('')
-    + (cfg.prestations.some(p => p.groupe) ? `<button data-wc="__groupe" aria-pressed="${wkCoach === '__groupe'}">Petit-déj</button>` : '');
+    + (cfg.prestations.some(p => p.groupe) ? `<button data-wc="__groupe" aria-pressed="${wkCoach === '__groupe'}">Séances</button>` : '');
   $('#legend').innerHTML = cfg.prestations.map(p => `<span style="--c:${esc(p.couleur)}"><i></i>${esc(p.nom)}</span>`).join('');
   const evs = evenements(dates);
   const [a, b] = bornes(dates, evs), H = (b - a) / 60 * HH;
@@ -449,6 +454,10 @@ function renderCfg() {
   $('#ouvF').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-o="${d}" value="${esc((cfg.ouverture || {})[d] || '')}" placeholder="Fermé">`).join('');
   $('#hoursF').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-h="${d}" value="${esc(cfg.horaires[d] || '')}" placeholder="Fermé">`).join('');
   $('#debutC').value = cfg.debutCoachs || '';
+  $('#coachH').innerHTML = cfg.coachs.map(c => { const own = !!(c.horaires && typeof c.horaires === 'object'); return `<div class="pedit cbox" data-ch="${esc(c.id)}" style="margin-top:14px">
+    <b>${esc(c.nom)}</b>
+    <label class="chk"><input type="checkbox" data-suit ${own ? '' : 'checked'}> Suit les horaires des rendez-vous</label>
+    <div class="hgrid" style="margin-top:10px;${own ? '' : 'display:none'}">${[1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-chj="${d}" value="${esc(own ? c.horaires[d] || '' : cfg.horaires[d] || '')}" placeholder="Absent">`).join('')}</div></div>`; }).join('');
   $('#pas').value = cfg.pasMinutes; $('#delai').value = cfg.delaiMinHeures; $('#ferm').value = (cfg.fermetures || []).join(', ');
   renderPres(cfg.prestations);
 }
@@ -457,19 +466,22 @@ function renderPres(list) {
     <div class="r3"><label>Nom<input data-k="nom" value="${esc(p.nom)}"></label><label>Durée (min)<input data-k="duree" type="number" min="5" step="5" value="${esc(p.duree)}"></label><label>Tarif affiché<input data-k="prix" value="${esc(p.prix)}" placeholder="Offert"></label></div>
     <label>Description<textarea data-k="desc">${esc(p.desc)}</textarea></label>
     <label style="display:flex;align-items:center;gap:10px">Couleur dans l'agenda <input data-k="couleur" type="color" value="${esc(p.couleur || '#2e9a62')}" style="width:64px;padding:4px;min-height:40px"></label>
-    <label class="chk"><input type="checkbox" data-k="groupe" ${p.groupe ? 'checked' : ''}> Créneaux à part, sans choix du coach (ex. petit-déjeuner)</label>
-    <div class="r2"><label>Personnes par créneau<input data-k="capacite" type="number" min="1" max="50" value="${esc(p.capacite || 5)}"></label>${Array.isArray(p.seances) ? '<span></span>' : `<label>Horaires de cette prestation<input data-k="plage" value="${esc(p.plage || '07:00-11:00')}" placeholder="07:00-11:00"></label>`}</div>
+    <label class="chk"><input type="checkbox" data-k="groupe" ${p.groupe ? 'checked' : ''}> Créneaux à part, sans choix du coach (ex. séances collectives)</label>
+    <label class="chk"><input type="checkbox" data-k="machine" ${p.machine ? 'checked' : ''}> Une seule personne à la fois, tous coachs confondus (ex. une seule machine)</label>
+    <div class="r2"><label>Personnes par créneau (sans coach)<input data-k="capacite" type="number" min="1" max="50" value="${esc(p.capacite || 1)}"></label>${Array.isArray(p.seances) ? '<span></span>' : `<label>Horaires de cette prestation (facultatif)<input data-k="plage" value="${esc(p.plage || '')}" placeholder="Toute la journée, ex. 07:00-11:00"></label>`}</div>
     ${Array.isArray(p.seances) ? `<label>Planning des séances (une par ligne : jour heure nom)<textarea data-k="seances" rows="7" placeholder="lundi 18:00 Step">${esc(p.seances.map(x => C.JOURS[Number(x.jour)] + ' ' + x.heure + ' ' + x.nom).join('\n'))}</textarea></label>` : ''}
     <div><button type="button" class="btn danger" data-del="${i}">Retirer cette prestation</button></div></div>`).join('');
 }
 function readPres() {
-  return [...document.querySelectorAll('.pedit')].map(el => {
+  return [...document.querySelectorAll('.pedit[data-i]')].map(el => {
     const g = k => el.querySelector(`[data-k="${k}"]`).value.trim();
     const nom = g('nom');
     let id = el.dataset.id || nom.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'p' + Date.now();
     const groupe = el.querySelector('[data-k="groupe"]').checked;
     const o = { id, nom, duree: Math.max(5, Number(g('duree')) || 30), prix: g('prix'), desc: g('desc'), couleur: g('couleur'), groupe };
-    if (groupe) { o.capacite = Math.max(1, Number(g('capacite')) || 1); const pl = el.querySelector('[data-k="plage"]'); if (pl) o.plage = pl.value.trim(); }
+    if (el.querySelector('[data-k="machine"]').checked) o.machine = true;
+    const pl = el.querySelector('[data-k="plage"]'); if (pl && pl.value.trim()) o.plage = pl.value.trim();
+    if (groupe) o.capacite = Math.max(1, Number(g('capacite')) || 1);
     const ta = el.querySelector('[data-k="seances"]');
     if (ta) {
       o.groupe = true; o.capacite = o.capacite || Math.max(1, Number(g('capacite')) || 1);
@@ -492,7 +504,20 @@ async function saveCfg() {
     if (v && !v.split(',').every(p => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p))) { $('#cfgErr').textContent = `Horaire du ${C.JOURS[el.dataset.h]} invalide (ex. 08:30-18:00).`; return; }
     horaires[el.dataset.h] = v;
   }
-  const coachs = [...document.querySelectorAll('[data-coach]')].map(el => ({ id: el.dataset.coach, nom: el.value.trim() || el.dataset.coach }));
+  const coachs = [];
+  for (const el of document.querySelectorAll('[data-coach]')) {
+    const c = { id: el.dataset.coach, nom: el.value.trim() || el.dataset.coach };
+    const box = document.querySelector(`[data-ch="${CSS.escape(c.id)}"]`);
+    if (box && !box.querySelector('[data-suit]').checked) {
+      c.horaires = {};
+      for (const i of box.querySelectorAll('[data-chj]')) {
+        const v = i.value.trim();
+        if (v && !v.split(',').every(p => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p))) { $('#cfgErr').textContent = `Horaire de ${c.nom} le ${C.JOURS[i.dataset.chj]} invalide (ex. 07:00-12:00).`; return; }
+        c.horaires[i.dataset.chj] = v;
+      }
+    }
+    coachs.push(c);
+  }
   const ouverture = {};
   for (const el of document.querySelectorAll('[data-o]')) {
     const v = el.value.trim();
@@ -503,8 +528,8 @@ async function saveCfg() {
   if (!prestations.length || prestations.some(p => !p.nom)) { $('#cfgErr').textContent = 'Chaque prestation doit avoir un nom.'; return; }
   const badS = prestations.flatMap(p => (p.seances || []).filter(x => x.erreur));
   if (badS.length) { $('#cfgErr').textContent = `Ligne de séance non comprise : « ${badS[0].erreur} » (ex. lundi 18:00 Step).`; return; }
-  const badP = prestations.find(p => p.groupe && !p.seances && !/^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(p.plage));
-  if (badP) { $('#cfgErr').textContent = `Horaires du groupe « ${badP.nom} » invalides (ex. 06:30-11:00).`; return; }
+  const badP = prestations.find(p => !p.seances && (p.groupe || p.plage) && !String(p.plage || '').split(',').every(x => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(x)));
+  if (badP) { $('#cfgErr').textContent = `Horaires de « ${badP.nom} » invalides (ex. 07:00-11:00).`; return; }
   const ids = new Set(); prestations.forEach(p => { while (ids.has(p.id)) p.id += '-2'; ids.add(p.id); });
   const fermetures = $('#ferm').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
   try {
@@ -534,6 +559,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerModal(
 $('#q').addEventListener('input', render);
 $('#csv').onclick = csv;
 $('#addP').addEventListener('change', syncDuree);
+document.addEventListener('change', e => { if (e.target.matches('[data-suit]')) e.target.closest('[data-ch]').querySelector('.hgrid').style.display = e.target.checked ? 'none' : ''; });
 $('#addForm').addEventListener('submit', add);
 $('#logout').onclick = () => { S.logout(); clearInterval(timer); show('login'); };
 $('#login').addEventListener('submit', async e => {

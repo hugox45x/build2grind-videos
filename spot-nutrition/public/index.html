@@ -337,7 +337,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
     <div class="panel">
       <h3>Horaires</h3>
       <div class="pdj" id="pdjBox"></div>
-      <table class="hours"><thead><tr><th>Jour</th><th>Club ouvert</th><th>Rendez-vous</th></tr></thead><tbody id="hours"></tbody></table>
+      <div style="overflow-x:auto"><table class="hours"><thead id="hoursHead"><tr><th>Jour</th><th>Club ouvert</th><th>Rendez-vous</th></tr></thead><tbody id="hours"></tbody></table></div>
       <p class="note" id="hoursNote" style="font-weight:500;color:var(--ink)"></p>
       <p class="note">Le club vous accueille sans rendez-vous aux heures d'ouverture, notamment pour fixer un rendez-vous sur place.</p>
       <p class="note">Horaires susceptibles de varier les jours fériés.</p>
@@ -399,14 +399,19 @@ function renderConfig() {
   $('#coachs').innerHTML = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('');
   $('#plist').innerHTML = cfg.prestations.map(p => `<button type="button" class="popt" data-id="${esc(p.id)}" aria-pressed="false"><span>${esc(p.nom)}</span><small>${esc(p.duree)} min</small></button>`).join('');
   const todayDow = new Date().getDay();
-  const fmtP = txt => String(txt || '').split(',').map(s => s.trim()).filter(Boolean).map(p => p.replace(/:/g,'h').replace('-', ' – ')).join(', ');
+  const hc = t => { const [h, m] = t.trim().split(':'); return Number(h) + 'h' + (m === '00' ? '' : m); }; // 07:00 → 7h, 08:30 → 8h30
+  const fmtP = txt => String(txt || '').split(',').map(s => s.trim()).filter(Boolean).map(p => p.split('-').map(hc).join(' – ')).join(', ');
   const ouv = cfg.ouverture || {};
+  // Une colonne par coach qui a ses propres horaires ; les autres suivent la colonne « Rendez-vous »
+  const propres = cfg.coachs.filter(c => c.horaires && typeof c.horaires === 'object');
+  const autres = cfg.coachs.filter(c => !propres.includes(c)).map(c => c.nom);
+  $('#hoursHead').innerHTML = `<tr><th>Jour</th><th>Club ouvert</th><th>${propres.length && autres.length ? 'RDV ' + esc(autres.join(', ')) : 'Rendez-vous'}</th>${propres.map(c => `<th>RDV ${esc(c.nom)}</th>`).join('')}</tr>`;
   $('#hours').innerHTML = [1,2,3,4,5,6,0].map(d => {
     const o = fmtP(ouv[d]), h = fmtP(cfg.horaires[d]);
-    return `<tr class="${d === todayDow ? 'today' : ''}"><td>${C.JOURS[d][0].toUpperCase() + C.JOURS[d].slice(1)}</td><td>${o ? esc(o) : 'Fermé'}</td><td>${h ? esc(h) : '—'}</td></tr>`;
+    return `<tr class="${d === todayDow ? 'today' : ''}"><td>${C.JOURS[d][0].toUpperCase() + C.JOURS[d].slice(1)}</td><td>${o ? esc(o) : 'Fermé'}</td><td>${h ? esc(h) : '—'}</td>${propres.map(c => { const x = fmtP(c.horaires[d]); return `<td>${x ? esc(x) : '—'}</td>`; }).join('')}</tr>`;
   }).join('');
-  const hh = x => String(x).replace(/:/g, 'h').replace('-', ' à ');
-  const pdj = cfg.prestations.filter(p => p.groupe && p.plage);
+  const hh = x => String(x).split('-').map(hc).join(' à ');
+  const pdj = cfg.prestations.filter(p => p.plage && !Array.isArray(p.seances));
   $('#pdjBox').innerHTML = pdj.map(p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z" fill="#ffb43c"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="#e4572e" stroke-width="2"/><path d="M8 3c-1 1.5 1 2.5 0 4M11.5 3c-1 1.5 1 2.5 0 4" stroke="#23804f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span><b>${esc(p.nom)}</b>de ${esc(hh(p.plage))}, sur rendez-vous · ${esc(p.duree)} min</span>`).join('');
   $('#heroPdj').innerHTML = pdj.length ? `Petit-déj <b>${esc(String(pdj[0].plage).replace(/:00/g, 'h').replace(/:/g, 'h').replace('-', ' – '))}</b>` : '';
   $('#hoursNote').textContent = cfg.debutCoachs ? `Rendez-vous avec un coach à partir de ${hh(cfg.debutCoachs)}.` : '';
@@ -446,7 +451,7 @@ const groupe = () => !!(presta() || {}).groupe;
 const pret = () => !!choix.prestationId && (groupe() || !!choix.coach);
 async function firstFree() {
   const id = choix.prestationId, co = choix.coach;
-  for (const d of days.filter(d => C.jourOuvert(cfg, presta(), d)).slice(0, 14)) {
+  for (const d of days.filter(d => C.jourOuvert(cfg, presta(), d, groupe() ? '' : choix.coach)).slice(0, 14)) {
     let l = []; try { l = await S.creneaux(d, id, co); } catch (_) {}
     if (choix.prestationId !== id || choix.coach !== co || choix.date) return;
     if (l.length) return selectDay(d);
@@ -456,7 +461,7 @@ async function firstFree() {
 
 function renderDays() {
   $('#days').innerHTML = days.map(d => {
-    const dt = C.parseDate(d), open = C.jourOuvert(cfg, presta(), d);
+    const dt = C.parseDate(d), open = !!presta() && C.jourOuvert(cfg, presta(), d, groupe() ? '' : choix.coach);
     return `<button type="button" class="day" data-d="${d}" aria-pressed="${d === choix.date}" ${open && pret() ? '' : 'disabled'}>${JC[dt.getDay()]}<b>${dt.getDate()}</b>${MOIS[dt.getMonth()]}</button>`;
   }).join('');
   if (!pret()) { $('#slotTitle').textContent = !choix.prestationId ? 'Choisissez d’abord une prestation.' : 'Choisissez avec qui vous souhaitez prendre rendez-vous.'; $('#slots').innerHTML = ''; }
