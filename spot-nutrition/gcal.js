@@ -92,15 +92,15 @@ async function toutSynchroniser(rdvs, aujourdhui) {
 function etat() { return { actif: actif(), compte: SA ? SA.client_email : '', agenda: CAL, cle: !!SA, erreurConfig, derniereErreur }; }
 
 // ——— Flux d'abonnement .ics ———
-function flux(rdvs, c, depuis) {
+function flux(rdvs, c, depuis, coach) {
   const txt = s => String(s).replace(/[\\;,]/g, x => '\\' + x).replace(/\r?\n/g, '\\n');
   const d = (date, h) => date.replace(/-/g, '') + 'T' + h.replace(':', '') + '00';
   const plier = l => { const out = []; let s = l; while (Buffer.byteLength(s) > 74) { let n = 74; while (Buffer.byteLength(s.slice(0, n)) > 74) n--; out.push(s.slice(0, n)); s = ' ' + s.slice(n); } out.push(s); return out.join('\r\n'); };
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const lignes = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Spot Nutrition//Agenda gerant//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'X-WR-CALNAME:' + txt('RDV ' + c.nom), 'X-WR-TIMEZONE:Europe/Paris', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
+    'X-WR-CALNAME:' + txt('RDV ' + c.nom + (coach ? ' – ' + coach.nom : '')), 'X-WR-TIMEZONE:Europe/Paris', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
   for (const r of rdvs) {
-    if (r.statut === 'annule' || r.date < depuis) continue;
+    if (r.statut === 'annule' || r.date < depuis || (coach && r.coach !== coach.id)) continue;
     lignes.push('BEGIN:VEVENT', `UID:${r.id}@spot-nutrition`, 'DTSTAMP:' + stamp,
       `DTSTART;TZID=Europe/Paris:${d(r.date, r.heure)}`, `DTEND;TZID=Europe/Paris:${d(r.date, fin(r))}`,
       'SUMMARY:' + txt(titre(r)), 'DESCRIPTION:' + txt(details(r)), 'END:VEVENT');

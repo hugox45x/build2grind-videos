@@ -209,10 +209,10 @@ form.add{display:grid;gap:12px}
       <div id="gcalEtat" style="margin-top:10px;display:grid;gap:6px"></div>
       <div style="margin-top:14px"><button class="btn main" type="button" id="gcalSyncBtn" style="white-space:normal;max-width:100%">Tester et envoyer les rendez-vous à venir</button></div>
       <div id="gcalRes" class="note" style="margin-top:10px" aria-live="polite"></div>
-      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Autre solution : abonnement par lien (mise à jour toutes les quelques heures)</summary>
-        <p class="note" style="margin-top:8px">Dans Google Agenda sur ordinateur : « Autres agendas » → « + » → « À partir de l’URL », puis collez ce lien. Gardez-le secret : il donne accès à vos rendez-vous.</p>
-        <div class="r2" style="margin-top:8px;align-items:end"><label>Lien de l’agenda<input type="text" id="gcalFlux" readonly></label><button class="btn" type="button" id="gcalCopy">Copier le lien</button></div>
-        <button class="btn" type="button" id="gcalNew" style="margin-top:8px;white-space:normal;max-width:100%">Changer le lien secret</button>
+      <details style="margin-top:14px" open><summary style="cursor:pointer;font-weight:700">Abonnement par lien : un lien pour vous, un lien par coach</summary>
+        <p class="note" style="margin-top:8px">Dans Google Agenda sur ordinateur : « Autres agendas » → « + » → « À partir de l’URL », puis collez le lien. Google met l’agenda à jour toutes les quelques heures. Chaque coach ne voit que ses rendez-vous avec son lien. Gardez ces liens secrets.</p>
+        <div id="gcalLiens" style="display:grid;gap:10px;margin-top:8px"></div>
+        <button class="btn" type="button" id="gcalNew" style="margin-top:8px;white-space:normal;max-width:100%">Changer les liens secrets</button>
       </details>
     </div>
     <div class="card"><h2>Le centre</h2><p class="note">Ces informations s'affichent sur la page publique.</p>
@@ -559,22 +559,31 @@ async function majAgenda() {
   const box = $('#gcalEtat'); if (!box) return;
   try {
     const e = await S.agendaEtat();
-    if (e.demo) { box.innerHTML = '<span class="note">Mode démonstration : la synchro Google Agenda ne fonctionne que sur le site en ligne.</span>'; $('#gcalFlux').value = ''; return; }
+    if (e.demo) { box.innerHTML = '<span class="note">Mode démonstration : la synchro Google Agenda ne fonctionne que sur le site en ligne.</span>'; afficherLiens({}); return; }
     const l = (ok, t) => `<div>${ok ? '✅' : '❌'} ${t}</div>`;
     box.innerHTML = (e.erreurConfig ? l(false, esc(e.erreurConfig)) : l(e.cle, e.cle ? 'Compte de service Google : <b>' + esc(e.compte) + '</b><br><span class="note">Partagez votre agenda avec cette adresse (droit « Apporter des modifications aux événements »).</span>' : 'Clé Google manquante : ajoutez GOOGLE_SERVICE_ACCOUNT sur Render'))
       + l(!!e.agenda, e.agenda ? 'Agenda : <b>' + esc(e.agenda) + '</b>' : 'Agenda manquant : ajoutez GOOGLE_CALENDAR_ID sur Render')
       + (e.derniereErreur ? l(false, 'Dernière erreur : ' + esc(e.derniereErreur)) : '');
-    $('#gcalFlux').value = e.flux || '';
+    afficherLiens(e);
   } catch (err) { box.textContent = err.message; }
 }
+function afficherLiens(e) {
+  const l = e.flux ? [{ nom: 'Tous les rendez-vous (gérant)', url: e.flux }].concat((e.fluxCoachs || []).map(c => ({ nom: 'Rendez-vous de ' + c.nom, url: c.url }))) : [];
+  $('#gcalLiens').innerHTML = l.map((x, i) => `<div class="r2" style="align-items:end"><label>${esc(x.nom)}<input type="text" readonly value="${esc(x.url)}" id="gl${i}"></label><button class="btn" type="button" data-glcopy="gl${i}">Copier le lien</button></div>`).join('');
+}
+$('#gcalLiens').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-glcopy]'); if (!b) return;
+  const i = document.getElementById(b.dataset.glcopy);
+  try { await navigator.clipboard.writeText(i.value); } catch (_) { i.select(); document.execCommand('copy'); }
+  b.textContent = 'Copié ✓'; setTimeout(() => b.textContent = 'Copier le lien', 1500);
+});
 $('#gcalSyncBtn').onclick = async () => {
   const b = $('#gcalSyncBtn'), r = $('#gcalRes'); b.disabled = true; r.style.color = ''; r.textContent = 'Connexion à Google Agenda…';
   try { const x = await S.agendaSync(); r.textContent = (x.ok ? '✅ ' : '❌ ') + x.message; r.style.color = x.ok ? 'var(--green2)' : 'var(--coral)'; if (x.ok) load(); }
   catch (err) { r.textContent = '❌ ' + err.message; r.style.color = 'var(--coral)'; }
   b.disabled = false; majAgenda();
 };
-$('#gcalCopy').onclick = async () => { const i = $('#gcalFlux'); if (!i.value) return; try { await navigator.clipboard.writeText(i.value); } catch (_) { i.select(); document.execCommand('copy'); } $('#gcalCopy').textContent = 'Copié ✓'; setTimeout(() => $('#gcalCopy').textContent = 'Copier le lien', 1500); };
-$('#gcalNew').onclick = async () => { if (!confirm('Générer un nouveau lien ? L’ancien lien cessera de fonctionner.')) return; try { $('#gcalFlux').value = (await S.agendaNouveauLien()).flux; } catch (err) { alert(err.message); } };
+$('#gcalNew').onclick = async () => { if (!confirm('Générer de nouveaux liens ? Tous les anciens liens (gérant et coachs) cesseront de fonctionner.')) return; try { afficherLiens(await S.agendaNouveauLien()); } catch (err) { alert(err.message); } };
 function majPhotos() {
   const l = (cfg && cfg.photos) || [];
   $('#phList').innerHTML = l.length ? l.map((src, i) => `<figure class="ph" style="margin:0"><img src="${esc(src)}" alt="Photo ${i + 1}"><div><span style="display:flex;gap:6px"><button type="button" data-phm="${esc(src)}" aria-label="Avancer la photo ${i + 1}" ${i ? '' : 'disabled'}>←</button><button type="button" data-phd="${esc(src)}" aria-label="Reculer la photo ${i + 1}" ${i < l.length - 1 ? '' : 'disabled'}>→</button></span><button type="button" class="x" data-phx="${esc(src)}" aria-label="Supprimer la photo ${i + 1}">✕</button></div></figure>`).join('')

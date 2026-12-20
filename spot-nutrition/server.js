@@ -50,6 +50,10 @@ const brut = (req, max) => new Promise((ok, ko) => {
 });
 const publicConfig = () => Object.assign({}, db.config, { photos: db.photos.map(f => 'photos/' + f) });
 const today = () => core.localISO(new Date());
+const liensAgenda = req => {
+  const base = baseUrl(req) + '/agenda/' + db.agendaToken;
+  return { flux: base + '.ics', fluxCoachs: (db.config.coachs || []).map(c => ({ nom: c.nom, url: base + '/' + c.id + '.ics' })) };
+};
 const publicRdv = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom, email: r.email || '' });
 // Envoi en arrière-plan : la réservation ne dépend jamais de l'e-mail ; le résultat est noté sur le rendez-vous
 const noterMail = (r, champ, envoi) => envoi.then(st => { const x = db.rdvs.find(y => y.id === r.id); if (x) { x[champ] = st; save(); } }).catch(() => {});
@@ -118,9 +122,9 @@ async function api(req, res, url) {
     }
     if (m === 'GET' && p === '/api/admin/mail') return send(res, 200, mailer.etat());
     if (m === 'POST' && p === '/api/admin/mail/test') { const b = await body(req); return send(res, 200, await mailer.test(String(b.to || '').trim(), db.config.centre)); }
-    if (m === 'GET' && p === '/api/admin/agenda') return send(res, 200, Object.assign(gcal.etat(), { flux: baseUrl(req) + '/agenda/' + db.agendaToken + '.ics' }));
+    if (m === 'GET' && p === '/api/admin/agenda') return send(res, 200, Object.assign(gcal.etat(), liensAgenda(req)));
     if (m === 'POST' && p === '/api/admin/agenda/sync') { const out = await gcal.toutSynchroniser(db.rdvs, today()); save(); return send(res, 200, out); }
-    if (m === 'POST' && p === '/api/admin/agenda/nouveau-lien') { db.agendaToken = crypto.randomBytes(20).toString('hex'); save(); return send(res, 200, { flux: baseUrl(req) + '/agenda/' + db.agendaToken + '.ics' }); }
+    if (m === 'POST' && p === '/api/admin/agenda/nouveau-lien') { db.agendaToken = crypto.randomBytes(20).toString('hex'); save(); return send(res, 200, liensAgenda(req)); }
     if (m === 'POST' && p === '/api/admin/photos') {
       const ext = IMG[(req.headers['content-type'] || '').split(';')[0]];
       if (!ext) return send(res, 400, { error: 'Format non accepté : choisissez une photo JPG, PNG ou WebP.' });
@@ -161,13 +165,16 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ph[2]], 'Cache-Control': 'public, max-age=31536000, immutable' });
       return fs.createReadStream(f).pipe(res);
     }
-    const fa = url.pathname.match(/^\/agenda\/([0-9a-f]{40})\.ics$/);
+    // Abonnement Google Agenda : /agenda/<jeton>.ics (tout) ou /agenda/<jeton>/<coach>.ics (un seul coach)
+    const fa = url.pathname.match(/^\/agenda\/([0-9a-f]{40})(?:\/([a-z0-9-]{1,40}))?\.ics$/);
     if (fa) {
       const a = Buffer.from(fa[1]), e = Buffer.from(db.agendaToken);
       if (a.length !== e.length || !crypto.timingSafeEqual(a, e)) { res.writeHead(404); return res.end('Introuvable'); }
       const depuis = core.localISO(new Date(Date.now() - 60 * 864e5));
       res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(gcal.flux(db.rdvs, db.config.centre, depuis));
+      const coach = fa[2] ? (db.config.coachs || []).find(c => c.id === fa[2]) : null;
+      if (fa[2] && !coach) { res.writeHead(404); return res.end('Introuvable'); }
+      return res.end(gcal.flux(db.rdvs, db.config.centre, depuis, coach));
     }
     let f = url.pathname === '/' ? '/index.html' : url.pathname === '/gerant' ? '/admin.html' : url.pathname;
     f = path.normalize(path.join(PUBLIC, decodeURIComponent(f)));
