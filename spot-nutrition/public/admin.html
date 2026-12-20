@@ -235,6 +235,10 @@ form.add{display:grid;gap:12px}
       <label style="margin-top:12px;max-width:340px">Rendez-vous avec un coach à partir de (facultatif)<input type="time" id="debutC" step="900"></label>
       <label style="margin-top:12px">Jours de fermeture exceptionnelle (AAAA-MM-JJ, séparés par des virgules)<input id="ferm" placeholder="2026-12-25, 2027-01-01"></label>
     </div>
+    <div class="card"><h2>Avis clients</h2>
+      <p class="note">Affichés sur le site dans la section « Ils nous font confiance ». Un avis par ligne, au format <b>Prénom | note sur 5 | texte</b>. Copiez de vrais avis (Google, Facebook) avec l'accord du client. Vide = section masquée.</p>
+      <textarea id="avisF" rows="6" style="margin-top:10px" placeholder="Sophie M. | 5 | Super accueil, j'ai perdu 6 kg en 3 mois grâce aux conseils de Catarina !"></textarea>
+    </div>
     <div class="card"><h2>Prestations</h2><div class="set" style="gap:12px;margin-top:14px" id="presF"></div>
       <button class="btn ghost" type="button" id="addPres" style="margin-top:12px">+ Ajouter une prestation</button></div>
     <div><button class="btn main" type="button" id="saveCfg">Enregistrer les réglages</button> <span class="err" id="cfgErr"></span></div>
@@ -493,6 +497,7 @@ function renderCfg() {
     <b>${esc(c.nom)}</b>
     <label class="chk"><input type="checkbox" data-suit ${own ? '' : 'checked'}> Suit les horaires des rendez-vous</label>
     <div class="hgrid" style="margin-top:10px;${own ? '' : 'display:none'}">${[1, 2, 3, 4, 5, 6, 0].map(d => `<span style="font-weight:600;text-transform:capitalize">${C.JOURS[d]}</span><input data-chj="${d}" value="${esc(own ? c.horaires[d] || '' : cfg.horaires[d] || '')}" placeholder="Absent">`).join('')}</div></div>`; }).join('');
+  $('#avisF').value = (cfg.avis || []).map(a => `${a.nom} | ${a.note} | ${a.texte}`).join('\n');
   $('#pas').value = cfg.pasMinutes; $('#delai').value = cfg.delaiMinHeures; $('#ferm').value = (cfg.fermetures || []).join(', ');
   renderPres(cfg.prestations);
 }
@@ -633,9 +638,16 @@ async function saveCfg() {
   const badP = prestations.find(p => !p.seances && (p.groupe || p.plage) && !String(p.plage || '').split(',').every(x => /^\s*\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\s*$/.test(x)));
   if (badP) { $('#cfgErr').textContent = `Horaires de « ${badP.nom} » invalides (ex. 07:00-11:00).`; return; }
   const ids = new Set(); prestations.forEach(p => { while (ids.has(p.id)) p.id += '-2'; ids.add(p.id); });
+  const avis = [];
+  for (const l of $('#avisF').value.split('\n').map(x => x.trim()).filter(Boolean)) {
+    const [nom, note, ...t] = l.split('|').map(x => x.trim());
+    const n = Math.round(Number(note));
+    if (!nom || !(n >= 1 && n <= 5) || !t.join('|').trim()) { $('#cfgErr').textContent = `Avis non compris : « ${l.slice(0, 50)} » (format : Prénom | 5 | texte).`; return; }
+    avis.push({ nom: nom.slice(0, 40), note: n, texte: t.join('|').trim().slice(0, 600) });
+  }
   const fermetures = $('#ferm').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
   try {
-    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, coachs, horaires, ouverture, prestations, fermetures, debutCoachs: $('#debutC').value || '', pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
+    cfg = await S.enregistrerConfig(Object.assign({}, cfg, { centre, coachs, horaires, ouverture, prestations, fermetures, avis, debutCoachs: $('#debutC').value || '', pasMinutes: Math.max(5, Number($('#pas').value) || 30), delaiMinHeures: Math.max(0, Number($('#delai').value) || 0) }));
     fillPrestaSelect(); renderCfg(); toast('Réglages enregistrés');
   } catch (e) { $('#cfgErr').textContent = e.message || 'Enregistrement impossible'; }
 }

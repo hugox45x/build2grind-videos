@@ -308,6 +308,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   body{padding-bottom:84px}
 }
 @media (prefers-reduced-motion:reduce){.nextSlot .dot{animation:none}}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:22px}
+.avc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:0;display:flex;flex-direction:column;gap:10px}
+.avc .et{color:#f5a623;letter-spacing:2px;font-size:18px}
+.avc blockquote{margin:0;font-size:16px;line-height:1.5}
+.avc figcaption{font-weight:700;color:var(--soft);font-size:14px}
+.btn.ghost2{border:1.5px solid var(--green2);color:var(--green2);background:transparent;display:inline-flex}
+@media (max-width:600px){.avgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px calc(-1 * max(5vw,16px)) 0;padding:0 max(5vw,16px) 8px;scrollbar-width:none}.avc{flex:0 0 84%;scroll-snap-align:start}}
+.slot small.urg{color:var(--coral);font-weight:700}
+.urgN{color:var(--coral)}
+.chip.urgC{background:#fde5df;color:var(--coral);font-weight:700}
 </style>
 </head>
 <body>
@@ -412,6 +422,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
     <p class="lead">Step, cardio, musculation, renforcement : rejoignez une séance collective encadrée. Votre première séance découverte se réserve en ligne.</p>
     <div class="plan" id="plan"></div>
     <div class="plan-cta"><button class="btn main" type="button" id="planBtn">Réserver une séance découverte</button><span class="note" id="planNote"></span></div>
+  </div>
+</section>
+
+<section class="band" id="avis" hidden>
+  <div class="wrap">
+    <h2>Ils nous font confiance</h2>
+    <p class="lead" id="avisLead"></p>
+    <div class="avgrid" id="avgrid"></div>
+    <p style="margin-top:18px"><a class="btn ghost2 hidden" id="avisLien" target="_blank" rel="noopener">Voir tous nos avis Google</a></p>
   </div>
 </section>
 
@@ -551,7 +570,7 @@ function renderConfig() {
     <article class="pcard">
       <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_ID[p.id] || ICONS[i % ICONS.length]}</svg></div>
       <h3>${esc(p.nom)}</h3><p>${esc(p.desc)}</p>
-      <div class="meta">${p.masquerDuree ? '' : `<span class="chip">${esc(p.duree)} min</span>`}${Array.isArray(p.seances) ? `<span class="chip">${esc(joursSeances(p))}</span>` : ''}${p.groupe && !Array.isArray(p.seances) ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>` : ''}${p.groupe && Number(p.capacite) > 1 ? `<span class="chip">${esc(p.capacite)} ${Array.isArray(p.seances) ? 'places découverte' : 'pers. max'}</span>` : ''}<span class="chip prix">${prix(p)}</span></div>${p.prixAvant ? `<p class="cdline">⏱ Promo valable encore <b class="cd">--:--:--</b></p>` : ''}
+      <div class="meta">${p.masquerDuree ? '' : `<span class="chip">${esc(p.duree)} min</span>`}${Array.isArray(p.seances) ? `<span class="chip">${esc(joursSeances(p))}</span>` : ''}${p.groupe && !Array.isArray(p.seances) ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>` : ''}${p.groupe && Number(p.capacite) > 1 ? (Array.isArray(p.seances) ? `<span class="chip urgC">Seulement ${esc(p.capacite)} places</span>` : `<span class="chip">${esc(p.capacite)} pers. max</span>`) : ''}<span class="chip prix">${prix(p)}</span></div>${p.prixAvant ? `<p class="cdline">⏱ Promo valable encore <b class="cd">--:--:--</b></p>` : ''}
       <button class="btn dark" type="button" data-pick="${esc(p.id)}">Réserver</button>
     </article>`).join('');
   $('#coachs').innerHTML = boutonsCoachs();
@@ -582,7 +601,7 @@ function renderConfig() {
   if (sp) {
     const parJour = [1, 2, 3, 4, 5, 6, 0].map(j => [j, sp.seances.filter(x => String(x.jour) === String(j)).sort((a, b) => a.heure.localeCompare(b.heure))]).filter(([, l]) => l.length);
     $('#plan').innerHTML = parJour.map(([j, l]) => `<article class="pday"><h3>${C.JOURS[j][0].toUpperCase() + C.JOURS[j].slice(1)}</h3><ul>${l.map(x => `<li><time>${esc(fmtH(x.heure))}</time><span>${esc(x.nom)}</span></li>`).join('')}</ul></article>`).join('');
-    $('#planNote').textContent = `Séances de ${sp.duree} min · ${Number(sp.capacite) > 1 ? sp.capacite + ' places découverte par séance · ' : ''}${sp.prix ? sp.prix + (sp.prixAvant ? ' au lieu de ' + sp.prixAvant : '') : 'Séance découverte offerte'}`;
+    $('#planNote').innerHTML = `<b class="urgN">⚠ Seulement ${esc(Number(sp.capacite) || 1)} place${Number(sp.capacite) > 1 ? 's' : ''} découverte par séance</b><br>`; $('#planNote').append(`Séances de ${sp.duree} min · ${sp.prix ? sp.prix + (sp.prixAvant ? ' au lieu de ' + sp.prixAvant : '') : 'Séance découverte offerte'}`);
     $('#planBtn').onclick = () => { pick(sp.id); $('#reserver').scrollIntoView(); };
   }
   days = [];
@@ -689,6 +708,18 @@ async function prochainCreneau(bil) {
   }
 }
 
+// Avis clients (saisis dans l'espace gérant)
+function renderAvis() {
+  const l = (cfg.avis || []).filter(a => a && a.texte);
+  $('#avis').hidden = !l.length;
+  if (!l.length) return;
+  const moy = l.reduce((s, a) => s + Number(a.note || 5), 0) / l.length;
+  $('#avisLead').textContent = `${moy.toFixed(1).replace('.', ',')}/5 · ce que disent nos clients`;
+  $('#avgrid').innerHTML = l.map(a => { const n = Math.max(1, Math.min(5, Math.round(Number(a.note) || 5))); return `<figure class="avc"><div class="et" role="img" aria-label="${n} sur 5">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</div><blockquote>« ${esc(a.texte)} »</blockquote><figcaption>${esc(a.nom)}</figcaption></figure>`; }).join('');
+  const g = cfg.centre.avisGoogle || '';
+  if (/^https:\/\//.test(g)) { $('#avisLien').href = g; $('#avisLien').classList.remove('hidden'); $('#avisLien').textContent = 'Laisser un avis Google'; }
+}
+
 function pick(id) {
   choix = { prestationId: id, coach: choix.coach, date: null, heure: null, coachSlot: null };
   document.querySelectorAll('.popt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
@@ -763,7 +794,7 @@ async function selectDay(d) {
     $('#slots').classList.toggle('grp', groupe());
     $('#slots').classList.toggle('sea', list.some(x => x.nom));
     if (choix.date !== d) return;
-    $('#slots').innerHTML = list.length ? list.map(x => `<button type="button" class="slot" data-h="${esc(x.h)}" data-co="${esc(x.co || '')}" data-nom="${esc(x.nom || '')}" aria-pressed="false">${esc(fmtH(x.h))}${x.nom ? `<em>${esc(x.nom)}</em>` : ''}${x.places != null && (Number((presta() || {}).capacite) || 1) > 1 ? (x.places === 1 ? '<small class="der">Dernière place !</small>' : `<small>${x.places < (Number((presta() || {}).capacite) || 1) ? 'Plus que ' : ''}${x.places} places${Array.isArray((presta() || {}).seances) ? ' découverte' : ''}</small>`) : ''}</button>`).join('')
+    $('#slots').innerHTML = list.length ? list.map(x => `<button type="button" class="slot" data-h="${esc(x.h)}" data-co="${esc(x.co || '')}" data-nom="${esc(x.nom || '')}" aria-pressed="false">${esc(fmtH(x.h))}${x.nom ? `<em>${esc(x.nom)}</em>` : ''}${x.places != null && (Number((presta() || {}).capacite) || 1) > 1 ? (x.places === 1 ? '<small class="der">Dernière place !</small>' : `<small class="urg">Plus que ${x.places} places !</small>`) : ''}</button>`).join('')
       : '<div class="empty" style="grid-column:1/-1">Plus de créneau libre ce jour-là. Essayez un autre jour.</div>';
   } catch (e) { $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Impossible de charger les horaires. Réessayez dans un instant.</div>'; }
 }
@@ -850,7 +881,7 @@ route();
 (async () => {
   cfg = await S.config();
   if (S.mode === 'demo') $('#demoBar').classList.remove('hidden');
-  renderConfig(); renderDays(); renderSlider(); demarrerCompteurs(); conversion();
+  renderConfig(); renderDays(); renderSlider(); demarrerCompteurs(); conversion(); renderAvis();
 })();
 }
 </script>
