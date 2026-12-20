@@ -276,6 +276,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 .cdline .cd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800}
 #promoForm{margin-top:14px;background:var(--mint);border-radius:12px;padding:10px 14px}
 @media (max-width:600px){.promoBar{font-size:13px;gap:8px;padding:6px 10px}.promoBar .pb3{display:none}}
+.askCoach{display:block;color:var(--ink);font-size:16px;margin-top:6px}
+.slots .coachs2{grid-column:1/-1}
+.coachs2 .coach{border-color:var(--green2);animation:coachPulse 1.6s ease-in-out 2}
+@keyframes coachPulse{50%{box-shadow:0 0 0 5px #2e9a6233}}
+@media (prefers-reduced-motion:reduce){.coachs2 .coach{animation:none}}
 </style>
 </head>
 <body>
@@ -640,7 +645,12 @@ function renderDays() {
     const dt = C.parseDate(d), open = !!presta() && C.jourOuvert(cfg, presta(), d, groupe() ? '' : choix.coach);
     return `<button type="button" class="day" data-d="${d}" aria-pressed="${d === choix.date}" ${open && pret() ? '' : 'disabled'}>${JC[dt.getDay()]}<b>${dt.getDate()}</b>${MOIS[dt.getMonth()]}</button>`;
   }).join('');
-  if (!pret()) { $('#slotTitle').textContent = !choix.prestationId ? 'Choisissez d’abord une prestation.' : 'Choisissez avec qui vous souhaitez prendre rendez-vous.'; $('#slots').innerHTML = ''; }
+  if (!pret()) {
+    // Prestation choisie mais pas de coach : on propose le choix du coach directement ici, à côté des jours
+    const coach = !!choix.prestationId;
+    $('#slotTitle').innerHTML = !coach ? 'Choisissez d’abord une prestation.' : '<b class="askCoach">👉 Avec qui souhaitez-vous venir ? Choisissez pour voir les horaires libres :</b>';
+    $('#slots').innerHTML = coach ? `<div class="coachs coachs2">${cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('')}</div>` : '';
+  }
 }
 
 async function selectDay(d) {
