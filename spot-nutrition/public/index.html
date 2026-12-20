@@ -66,7 +66,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff}
 .wave{display:block;width:100%;height:40px;background:var(--hero)}
 .wave svg{display:block;width:100%;height:100%}
 /* prestations */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin-top:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:32px}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:10px}
 .pcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--tint)}
 .pcard .ico svg{width:30px;height:30px}
@@ -253,6 +253,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}#steam{display:none}}
 @keyframes rise{from{transform:translateY(8px);opacity:0}50%{opacity:.8}to{transform:translateY(-22px);opacity:0}}
 #steam path{animation:rise 3.6s ease-in-out infinite}#steam path:nth-child(2){animation-delay:1.2s}#steam path:nth-child(3){animation-delay:2.4s}
+.chip.prix s.avant{color:var(--soft);font-weight:500;margin-right:2px}.chip.prix b.promo{color:var(--coral)}
 </style>
 </head>
 <body>
@@ -486,17 +487,17 @@ function renderConfig() {
   if (/^https:\/\//.test(c.instagram || '')) document.querySelectorAll('.igLink').forEach(a => a.href = c.instagram);
   document.querySelectorAll('.gLink').forEach(a => { if (/^https:\/\//.test(c.avisGoogle || '')) a.href = c.avisGoogle; else a.remove(); });
   document.querySelectorAll('.fbLink').forEach(a => { if (/^https:\/\//.test(c.facebook || '')) a.href = c.facebook; else a.remove(); });
-  const prix = p => p.prix ? esc(p.prix) : 'Offert';
+  const prix = p => (p.prixAvant ? `<s class="avant">${esc(p.prixAvant)}</s> ` : '') + `<b class="${p.prixAvant ? 'promo' : ''}">${p.prix ? esc(p.prix) : 'Offert'}</b>`;
   $('#pgrid').innerHTML = cfg.prestations.map((p, i) => `
     <article class="pcard">
       <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_ID[p.id] || ICONS[i % ICONS.length]}</svg></div>
       <h3>${esc(p.nom)}</h3><p>${esc(p.desc)}</p>
-      <div class="meta"><span class="chip">${esc(p.duree)} min</span>${Array.isArray(p.seances) ? `<span class="chip">${esc(joursSeances(p))}</span>` : ''}${p.groupe && !Array.isArray(p.seances) ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>` : ''}${p.groupe && Number(p.capacite) > 1 ? `<span class="chip">${esc(p.capacite)} ${Array.isArray(p.seances) ? 'places découverte' : 'pers. max'}</span>` : ''}<span class="chip">${prix(p)}</span></div>
+      <div class="meta">${p.masquerDuree ? '' : `<span class="chip">${esc(p.duree)} min</span>`}${Array.isArray(p.seances) ? `<span class="chip">${esc(joursSeances(p))}</span>` : ''}${p.groupe && !Array.isArray(p.seances) ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>` : ''}${p.groupe && Number(p.capacite) > 1 ? `<span class="chip">${esc(p.capacite)} ${Array.isArray(p.seances) ? 'places découverte' : 'pers. max'}</span>` : ''}<span class="chip prix">${prix(p)}</span></div>
       <button class="btn dark" type="button" data-pick="${esc(p.id)}">Réserver</button>
     </article>`).join('');
   $('#coachs').innerHTML = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('');
   $('#nbP').textContent = `Faites glisser pour voir les ${cfg.prestations.length} prestations`;
-  $('#plist').innerHTML = cfg.prestations.map(p => `<button type="button" class="popt" data-id="${esc(p.id)}" aria-pressed="false"><span>${esc(p.nom)}</span><small>${esc(p.duree)} min</small></button>`).join('');
+  $('#plist').innerHTML = cfg.prestations.map(p => `<button type="button" class="popt" data-id="${esc(p.id)}" aria-pressed="false"><span>${esc(p.nom)}</span><small>${p.masquerDuree ? '' : esc(p.duree) + ' min'}</small></button>`).join('');
   const todayDow = new Date().getDay();
   const hc = t => { const [h, m] = t.trim().split(':'); return Number(h) + 'h' + (m === '00' ? '' : m); }; // 07:00 → 7h, 08:30 → 8h30
   const br = t => esc(t).replace(/\n/g, '<br>');
@@ -514,7 +515,7 @@ function renderConfig() {
   const pdj = cfg.prestations.filter(p => p.plage && !Array.isArray(p.seances));
   // Encadré au-dessus des horaires : bilan offert, cliquable pour réserver
   const bil = cfg.prestations.find(p => p.id === 'bilan');
-  $('#pdjBox').innerHTML = bil ? `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="#ffb43c"/><rect x="9" y="2.5" width="6" height="3.5" rx="1.2" fill="#23804f"/><path d="m8.5 13 2.3 2.3 4.7-4.8" fill="none" stroke="#1b2a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Bilan nutritionnel ${bil.prix ? '· ' + esc(bil.prix) : 'offert'}</b>${esc(bil.duree)} min avec ${esc(cfg.coachs.map(c => c.nom).join(' ou '))}, sur rendez-vous · <a href="#reserver" data-bilan>Réserver</a></span>` : '';
+  $('#pdjBox').innerHTML = bil ? `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="#ffb43c"/><rect x="9" y="2.5" width="6" height="3.5" rx="1.2" fill="#23804f"/><path d="m8.5 13 2.3 2.3 4.7-4.8" fill="none" stroke="#1b2a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Bilan nutritionnel ${bil.prix ? '· ' + esc(bil.prix) : 'offert'}${!bil.prix && bil.prixAvant ? ` <span style="font-weight:500">(valeur ${esc(bil.prixAvant)})</span>` : ''}</b>${esc(bil.duree)} min avec ${esc(cfg.coachs.map(c => c.nom).join(' ou '))}, sur rendez-vous · <a href="#reserver" data-bilan>Réserver</a></span>` : '';
   $('#heroPdj').innerHTML = pdj.length ? `Petit-déj <b>${esc(String(pdj[0].plage).replace(/:00/g, 'h').replace(/:/g, 'h').replace('-', ' – '))}</b>` : '';
   $('#hoursNote').textContent = cfg.debutCoachs ? `Rendez-vous avec un coach à partir de ${hh(cfg.debutCoachs)}.` : '';
   const sp = cfg.prestations.find(p => Array.isArray(p.seances) && p.seances.length);
@@ -522,7 +523,7 @@ function renderConfig() {
   if (sp) {
     const parJour = [1, 2, 3, 4, 5, 6, 0].map(j => [j, sp.seances.filter(x => String(x.jour) === String(j)).sort((a, b) => a.heure.localeCompare(b.heure))]).filter(([, l]) => l.length);
     $('#plan').innerHTML = parJour.map(([j, l]) => `<article class="pday"><h3>${C.JOURS[j][0].toUpperCase() + C.JOURS[j].slice(1)}</h3><ul>${l.map(x => `<li><time>${esc(fmtH(x.heure))}</time><span>${esc(x.nom)}</span></li>`).join('')}</ul></article>`).join('');
-    $('#planNote').textContent = `Séances de ${sp.duree} min · ${Number(sp.capacite) > 1 ? sp.capacite + ' places découverte par séance · ' : ''}${sp.prix || 'Séance découverte offerte'}`;
+    $('#planNote').textContent = `Séances de ${sp.duree} min · ${Number(sp.capacite) > 1 ? sp.capacite + ' places découverte par séance · ' : ''}${sp.prix ? sp.prix + (sp.prixAvant ? ' au lieu de ' + sp.prixAvant : '') : 'Séance découverte offerte'}`;
     $('#planBtn').onclick = () => { pick(sp.id); $('#reserver').scrollIntoView(); };
   }
   days = [];

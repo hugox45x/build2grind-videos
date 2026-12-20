@@ -493,6 +493,7 @@ function renderCfg() {
 function renderPres(list) {
   $('#presF').innerHTML = list.map((p, i) => `<div class="pedit" data-i="${i}" data-id="${esc(p.id)}">
     <div class="r3"><label>Nom<input data-k="nom" value="${esc(p.nom)}"></label><label>Durée (min)<input data-k="duree" type="number" min="5" step="5" value="${esc(p.duree)}"></label><label>Tarif affiché<input data-k="prix" value="${esc(p.prix)}" placeholder="Offert"></label></div>
+    <div class="r2"><label>Prix barré, avant promotion (facultatif)<input data-k="prixAvant" value="${esc(p.prixAvant || '')}" placeholder="ex. 60 €"></label><label class="chk" style="align-self:end"><input type="checkbox" data-k="masquerDuree" ${p.masquerDuree ? 'checked' : ''}> Ne pas afficher la durée sur le site</label></div>
     <label>Description<textarea data-k="desc">${esc(p.desc)}</textarea></label>
     <label style="display:flex;align-items:center;gap:10px">Couleur dans l'agenda <input data-k="couleur" type="color" value="${esc(p.couleur || '#2e9a62')}" style="width:64px;padding:4px;min-height:40px"></label>
     <label class="chk"><input type="checkbox" data-k="groupe" ${p.groupe ? 'checked' : ''}> Créneaux à part, sans choix du coach (ex. séances collectives)</label>
@@ -508,6 +509,8 @@ function readPres() {
     let id = el.dataset.id || nom.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'p' + Date.now();
     const groupe = el.querySelector('[data-k="groupe"]').checked;
     const o = { id, nom, duree: Math.max(5, Number(g('duree')) || 30), prix: g('prix'), desc: g('desc'), couleur: g('couleur'), groupe };
+    if (g('prixAvant')) o.prixAvant = g('prixAvant');
+    if (el.querySelector('[data-k="masquerDuree"]').checked) o.masquerDuree = true;
     if (el.querySelector('[data-k="machine"]').checked) o.machine = true;
     const pl = el.querySelector('[data-k="plage"]'); if (pl && pl.value.trim()) o.plage = pl.value.trim();
     if (groupe) o.capacite = Math.max(1, Number(g('capacite')) || 1);

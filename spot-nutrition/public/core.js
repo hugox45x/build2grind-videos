@@ -54,17 +54,14 @@
     },
     fermetures: [], // dates "AAAA-MM-JJ" où le centre est fermé
     prestations: [
-      { id: 'bilan', nom: 'Bilan bien-être', duree: 45, prix: '',
+      // prix vide = « Offert » ; prixAvant = ancien prix affiché barré (promotion)
+      { id: 'bilan', nom: 'Bilan bien-être', duree: 45, prix: '', prixAvant: '50 €',
         desc: "On fait le point ensemble : habitudes alimentaires, hydratation, sommeil, activité et objectifs. Vous repartez avec des conseils concrets et un plan d'action clair." },
-      { id: 'perte-poids', nom: 'Programme perte de poids', duree: 45, prix: '',
-        desc: "Un accompagnement progressif pour perdre du poids sans frustration : rééquilibrage, repas simples, astuces du quotidien et pesée de suivi." },
-      { id: 'sport', nom: 'Nutrition sportive & prise de masse', duree: 45, prix: '',
-        desc: "Pour les sportifs et ceux qui veulent se muscler : apports en protéines, timing des repas, récupération et énergie à l'entraînement." },
-      { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 45, prix: '',
+      { id: 'suivi', nom: 'Rendez-vous de suivi', duree: 45, prix: '', prixAvant: '50 €',
         desc: "Votre point régulier : mesures, ajustements du programme, motivation et réponses à vos questions pour garder le cap." },
-      { id: 'pressotherapie', nom: 'Pressothérapie', duree: 45, prix: '45 €', machine: true, // une seule machine : une personne à la fois
+      { id: 'pressotherapie', nom: 'Pressothérapie', duree: 45, prix: '45 €', prixAvant: '60 €', machine: true, // une seule machine : une personne à la fois
         desc: "Installez-vous confortablement : des bottes se gonflent et se dégonflent en douceur le long des jambes. Un moment de détente pour retrouver une sensation de jambes légères." },
-      { id: 'sport-decouverte', nom: 'Séance de sport découverte', duree: 60, prix: '7,50 €', groupe: true, capacite: 2,
+      { id: 'sport-decouverte', nom: 'Séance de sport découverte', duree: 60, prix: '7,50 €', prixAvant: '15 €', groupe: true, capacite: 2,
         desc: SPORT_DESC,
         // Séances à heure fixe chaque semaine (jour : 1 = lundi … 0 = dimanche)
         seances: [
@@ -76,7 +73,7 @@
           { jour: '5', heure: '10:00', nom: 'Renforcement musculaire' },
           { jour: '5', heure: '19:30', nom: 'Cardio' }
         ] },
-      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: 'Tarif sur place', groupe: false, plage: '07:00-11:00', // avec un coach, de 7h à 11h
+      { id: 'decouverte', nom: 'Petit-déjeuner découverte', duree: 45, prix: '7,50 €', prixAvant: '15 €', masquerDuree: true, groupe: false, plage: '07:00-11:00', // avec un coach, de 7h à 11h
         desc: "Venez découvrir le Spot autour d'un petit-déjeuner équilibré, avec un premier bilan bien-être offert, et repartez avec des idées faciles à refaire chez vous." }
     ]
   };
@@ -209,6 +206,13 @@
     if (!c.maj.includes('petit-dej-45')) {
       c.prestations = c.prestations.map(p => p.id === 'decouverte' ? Object.assign({}, p, { duree: 45 }) : p);
       c.maj.push('petit-dej-45');
+    }
+    // Tarifs de décembre 2026 : prix barrés (promotions) et retrait de deux prestations (une seule fois, modifiable ensuite)
+    if (!c.maj.includes('tarifs-2026-12-20')) {
+      const T = { bilan: { prix: '', prixAvant: '50 €' }, suivi: { prix: '', prixAvant: '50 €' }, pressotherapie: { prix: '45 €', prixAvant: '60 €' },
+        'sport-decouverte': { prix: '7,50 €', prixAvant: '15 €' }, decouverte: { prix: '7,50 €', prixAvant: '15 €', masquerDuree: true } };
+      c.prestations = c.prestations.filter(p => p.id !== 'perte-poids' && p.id !== 'sport').map(p => T[p.id] ? Object.assign({}, p, T[p.id]) : p);
+      c.maj.push('tarifs-2026-12-20');
     }
     c.prestations = c.prestations.map((p, i) => p.couleur ? p : Object.assign({}, p, { couleur: COULEURS[p.id] || PALETTE[i % PALETTE.length] }));
     return c;
