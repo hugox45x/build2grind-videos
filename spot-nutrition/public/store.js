@@ -75,6 +75,14 @@ window.SpotStore = (function () {
     async agendaEtat() { if ((await detect()) === 'api') return call('GET', 'api/admin/agenda'); return { demo: true }; },
     async agendaSync() { if ((await detect()) === 'api') return call('POST', 'api/admin/agenda/sync'); return { ok: false, message: 'Mode démonstration : la synchro ne fonctionne que sur le site en ligne.' }; },
     async agendaNouveauLien() { return call('POST', 'api/admin/agenda/nouveau-lien'); },
+    // Photos du diaporama (site en ligne seulement)
+    async photoAjouter(blob) {
+      if ((await detect()) !== 'api') fail(400, { error: 'Mode démonstration : les photos s’ajoutent sur le site en ligne.' });
+      const r = await fetch('api/admin/photos', { method: 'POST', headers: { 'Content-Type': blob.type, Authorization: 'Bearer ' + token }, body: blob });
+      const j = await r.json().catch(() => ({})); if (!r.ok) fail(r.status, j); return j;
+    },
+    async photoSupprimer(src) { return call('DELETE', 'api/admin/' + src); },
+    async photoBouger(src, sens) { return call('POST', 'api/admin/' + src + '/' + sens); },
     async enregistrerConfig(cfg) {
       if ((await detect()) === 'api') return call('PUT', 'api/admin/config', cfg);
       demo = demoLoad(); demo.config = C.normaliser(cfg); demoSave(); return demo.config;

@@ -253,6 +253,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 @keyframes rise{from{transform:translateY(8px);opacity:0}50%{opacity:.8}to{transform:translateY(-22px);opacity:0}}
 #steam path{animation:rise 3.6s ease-in-out infinite}#steam path:nth-child(2){animation-delay:1.2s}#steam path:nth-child(3){animation-delay:2.4s}
 .chip.prix s.avant{color:var(--soft);font-weight:500;margin-right:2px}.chip.prix b.promo{color:var(--coral)}
+/* Diaporama de photos (remplace l'illustration quand le gérant a ajouté des photos) */
+.art.sl{align-self:center}
+.slider{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-height:560px;width:100%;background:#1d5c3d;box-shadow:0 18px 40px #0b3a2240}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.slider img.on{opacity:1}
+.slider .nav2{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#ffffffd9;color:#173325;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #0003}
+.slider .nav2.p{left:12px}.slider .nav2.n{right:12px}
+.slider .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:2px}
+.slider .dots button{width:28px;height:28px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.slider .dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff8c;box-shadow:0 0 0 1px #0002}
+.slider .dots button[aria-current=true]::before{background:#fff;width:22px;border-radius:5px}
+@media (prefers-reduced-motion:reduce){.slider img{transition:none}}
+@media (max-width:900px){.art.sl{max-width:560px}}
+@media (max-width:600px){.art.sl{max-width:none}.slider{aspect-ratio:4/3;border-radius:22px}}
 </style>
 </head>
 <body>
@@ -290,7 +304,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
       </div>
       <div class="facts"><span><b>68 rue du Maréchal Foch</b>, Hussigny-Godbrange</span><span>Tél. <b class="tel">06 75 57 17 50</b><span class="tel2w"> · <b class="tel2">06 42 72 83 41</b></span></span><span id="heroPdj"></span></div>
     </div>
-    <div class="art" aria-hidden="true">
+    <div class="art" id="heroArt" aria-hidden="true">
       <svg viewBox="0 0 520 500">
         <defs>
           <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#ff9f45"/><stop offset=".55" stop-color="#ffc25a"/><stop offset="1" stop-color="#ff9f45"/></linearGradient>
@@ -529,6 +543,35 @@ function renderConfig() {
   for (let i = 0; i < (cfg.joursMax || 60); i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i); days.push(C.localISO(d)); }
 }
 
+
+// Diaporama du haut de page : photos ajoutées dans l'espace gérant
+let slTimer = null;
+function renderSlider() {
+  const l = (cfg.photos || []).filter(x => /^photos\/[0-9a-f]{20}\.(jpg|png|webp)$/.test(x));
+  const art = $('#heroArt'); if (!l.length) return;
+  if (!art.dataset.svg) art.dataset.svg = '1';
+  art.classList.add('sl'); art.removeAttribute('aria-hidden');
+  const fl = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  art.innerHTML = `<div class="slider" role="region" aria-roledescription="carrousel" aria-label="Photos du Spot">${l.map((src, i) => `<img src="${esc(src)}" alt="Photo du Spot Nutrition ${i + 1} sur ${l.length}" ${i ? 'loading="lazy"' : ''} class="${i ? '' : 'on'}">`).join('')}${l.length > 1 ? `<button type="button" class="nav2 p" aria-label="Photo précédente">${fl}</button><button type="button" class="nav2 n" aria-label="Photo suivante" style="transform:translateY(-50%) scaleX(-1)">${fl}</button><div class="dots">${l.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}" aria-current="${!i}"></button>`).join('')}</div>` : ''}</div>`;
+  if (l.length < 2) return;
+  const box = art.querySelector('.slider'), imgs = [...box.querySelectorAll('img')], dots = [...box.querySelectorAll('.dots button')];
+  let cur = 0;
+  const aller = n => { cur = (n + imgs.length) % imgs.length; imgs.forEach((im, i) => im.classList.toggle('on', i === cur)); dots.forEach((d, i) => d.setAttribute('aria-current', String(i === cur))); };
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+  const stop = () => { clearInterval(slTimer); slTimer = null; };
+  const go = () => { stop(); if (!calme.matches) slTimer = setInterval(() => aller(cur + 1), 5000); };
+  box.querySelector('.p').onclick = () => { aller(cur - 1); go(); };
+  box.querySelector('.n').onclick = () => { aller(cur + 1); go(); };
+  dots.forEach((d, i) => d.onclick = () => { aller(i); go(); });
+  box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', go);
+  box.addEventListener('focusin', stop); box.addEventListener('focusout', go);
+  let x0 = null;
+  box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+  box.addEventListener('touchend', e => { if (x0 !== null) { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) aller(cur + (dx < 0 ? 1 : -1)); } x0 = null; go(); });
+  calme.addEventListener('change', go);
+  go();
+}
+
 function pick(id) {
   choix = { prestationId: id, coach: choix.coach, date: null, heure: null };
   document.querySelectorAll('.popt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
@@ -666,7 +709,7 @@ route();
 (async () => {
   cfg = await S.config();
   if (S.mode === 'demo') $('#demoBar').classList.remove('hidden');
-  renderConfig(); renderDays();
+  renderConfig(); renderDays(); renderSlider();
 })();
 }
 </script>

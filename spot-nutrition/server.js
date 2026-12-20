@@ -13,9 +13,10 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'SpotHussigny2026';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC = path.join(__dirname, 'public');
+const PHOTOS = path.join(DATA_DIR, 'photos');
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
-let db = { config: core.DEFAULT_CONFIG, rdvs: [] };
+fs.mkdirSync(PHOTOS, { recursive: true });
+let db = { config: core.DEFAULT_CONFIG, rdvs: [], photos: [] };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (_) {}
 const save = () => {
   const tmp = DB_FILE + '.tmp';
@@ -23,6 +24,7 @@ const save = () => {
   fs.renameSync(tmp, DB_FILE);
 };
 db.config = core.normaliser(db.config);
+if (!Array.isArray(db.photos)) db.photos = [];
 if (!db.agendaToken) { db.agendaToken = crypto.randomBytes(20).toString('hex'); save(); }
 if (!process.env.ADMIN_PASSWORD) console.warn('⚠ Mot de passe gérant par défaut (SpotHussigny2026) : définissez ADMIN_PASSWORD.');
 
@@ -39,6 +41,14 @@ const body = req => new Promise((ok, ko) => {
   let s = ''; req.on('data', c => { s += c; if (s.length > 1e5) req.destroy(); });
   req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch (e) { ko(e); } });
 });
+// Photos du diaporama (image brute envoyée par l'espace gérant, déjà réduite dans le navigateur)
+const IMG = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const brut = (req, max) => new Promise((ok, ko) => {
+  const parts = []; let n = 0;
+  req.on('data', c => { n += c.length; if (n > max) { ko(new Error('trop gros')); req.destroy(); } else parts.push(c); });
+  req.on('end', () => ok(Buffer.concat(parts))); req.on('error', ko);
+});
+const publicConfig = () => Object.assign({}, db.config, { photos: db.photos.map(f => 'photos/' + f) });
 const today = () => core.localISO(new Date());
 const publicRdv = r => ({ ref: r.ref, prestation: r.prestationNom, coach: r.coachNom || '', date: r.date, heure: r.heure, duree: r.duree, statut: r.statut, prenom: r.prenom, email: r.email || '' });
 // Envoi en arrière-plan : la réservation ne dépend jamais de l'e-mail ; le résultat est noté sur le rendez-vous
@@ -59,7 +69,7 @@ function creerRdv(input, parAdmin) {
 
 async function api(req, res, url) {
   const m = req.method, p = url.pathname;
-  if (m === 'GET' && p === '/api/config') return send(res, 200, db.config);
+  if (m === 'GET' && p === '/api/config') return send(res, 200, publicConfig());
   if (m === 'GET' && p === '/api/creneaux') {
     const date = url.searchParams.get('date') || '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today()) return send(res, 200, []);
@@ -111,11 +121,28 @@ async function api(req, res, url) {
     if (m === 'GET' && p === '/api/admin/agenda') return send(res, 200, Object.assign(gcal.etat(), { flux: baseUrl(req) + '/agenda/' + db.agendaToken + '.ics' }));
     if (m === 'POST' && p === '/api/admin/agenda/sync') { const out = await gcal.toutSynchroniser(db.rdvs, today()); save(); return send(res, 200, out); }
     if (m === 'POST' && p === '/api/admin/agenda/nouveau-lien') { db.agendaToken = crypto.randomBytes(20).toString('hex'); save(); return send(res, 200, { flux: baseUrl(req) + '/agenda/' + db.agendaToken + '.ics' }); }
+    if (m === 'POST' && p === '/api/admin/photos') {
+      const ext = IMG[(req.headers['content-type'] || '').split(';')[0]];
+      if (!ext) return send(res, 400, { error: 'Format non accepté : choisissez une photo JPG, PNG ou WebP.' });
+      if (db.photos.length >= 12) return send(res, 400, { error: 'Maximum 12 photos : supprimez-en une avant d’en ajouter.' });
+      let buf; try { buf = await brut(req, 6e6); } catch (_) { return send(res, 413, { error: 'Photo trop lourde (6 Mo maximum).' }); }
+      const f = crypto.randomBytes(10).toString('hex') + '.' + ext;
+      fs.writeFileSync(path.join(PHOTOS, f), buf); db.photos.push(f); save();
+      return send(res, 201, publicConfig().photos);
+    }
+    const mp = p.match(/^\/api\/admin\/photos\/([0-9a-f]{20}\.(?:jpg|png|webp))(?:\/(monter|descendre))?$/);
+    if (mp && (m === 'DELETE' || m === 'POST')) {
+      const i = db.photos.indexOf(mp[1]); if (i < 0) return send(res, 404, { error: 'Photo introuvable.' });
+      if (m === 'DELETE') { db.photos.splice(i, 1); try { fs.unlinkSync(path.join(PHOTOS, mp[1])); } catch (_) {} }
+      else { const j = mp[2] === 'monter' ? i - 1 : i + 1; if (j >= 0 && j < db.photos.length) [db.photos[i], db.photos[j]] = [db.photos[j], db.photos[i]]; }
+      save(); return send(res, 200, publicConfig().photos);
+    }
     if (m === 'PUT' && p === '/api/admin/config') {
       const b = await body(req);
       if (!Array.isArray(b.prestations) || !b.prestations.length || !b.horaires || !b.centre) return send(res, 400, { error: 'Réglages incomplets.' });
+      delete b.photos;
       db.config = core.normaliser(Object.assign({}, db.config, b)); save();
-      return send(res, 200, db.config);
+      return send(res, 200, publicConfig());
     }
   }
   send(res, 404, { error: 'Introuvable' });
@@ -127,6 +154,13 @@ http.createServer(async (req, res) => {
   catch (_) { res.writeHead(400); return res.end('Adresse invalide'); }
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    const ph = url.pathname.match(/^\/photos\/([0-9a-f]{20}\.(jpg|png|webp))$/);
+    if (ph) {
+      const f = path.join(PHOTOS, ph[1]);
+      if (!db.photos.includes(ph[1]) || !fs.existsSync(f)) { res.writeHead(404); return res.end('Introuvable'); }
+      res.writeHead(200, { 'Content-Type': { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ph[2]], 'Cache-Control': 'public, max-age=31536000, immutable' });
+      return fs.createReadStream(f).pipe(res);
+    }
     const fa = url.pathname.match(/^\/agenda\/([0-9a-f]{40})\.ics$/);
     if (fa) {
       const a = Buffer.from(fa[1]), e = Buffer.from(db.agendaToken);
