@@ -23,7 +23,7 @@
 --green:#2e9a62;--green2:light-dark(#23804f,#3cb877);--mango:#ffb43c;--coral:light-dark(#e04a2c,#ff6d4f);--hero:light-dark(#2e9a62,#1d5c3d);--mint:light-dark(#eaf7ee,#13281d);--tint:light-dark(#e3f4e8,#1f3d2c)}
 :root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 h2{font-size:clamp(30px,4.4vw,44px);font-weight:800}
@@ -267,11 +267,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 @media (prefers-reduced-motion:reduce){.slider img{transition:none}}
 @media (max-width:900px){.art.sl{max-width:560px}}
 @media (max-width:600px){.art.sl{max-width:none}.slider{aspect-ratio:4/3;border-radius:22px}}
+/* Compte à rebours des promotions : elles se terminent chaque jour à minuit (heure de Paris) */
+.promoBar{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;background:var(--mango);color:#1b2a12;text-decoration:none;font:600 14px Inter,sans-serif;padding:7px 16px;text-align:center}
+.promoBar .cd{font:800 15px ui-monospace,SFMono-Regular,Menlo,monospace;background:#1b2a12;color:#fff;border-radius:6px;padding:2px 7px;margin-left:4px;letter-spacing:.5px}
+.promoBar .pb3{text-decoration:underline;text-underline-offset:3px}
+.cd{font-variant-numeric:tabular-nums}
+.cdline{margin:0;font-size:14px;font-weight:600;color:var(--coral)}
+.cdline .cd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800}
+#promoForm{margin-top:14px;background:var(--mint);border-radius:12px;padding:10px 14px}
+@media (max-width:600px){.promoBar{font-size:13px;gap:8px;padding:6px 10px}.promoBar .pb3{display:none}}
 </style>
 </head>
 <body>
 <div id="demoBar" class="demo hidden">Mode démonstration : les rendez-vous sont enregistrés seulement dans ce navigateur.</div>
 <header>
+  <a class="promoBar hidden" id="promoBar" href="#prestations"><span class="pb1">🔥 Promos du jour</span><span class="pb2">Fin dans <b class="cd" role="timer" aria-label="Temps restant avant la fin des promotions du jour">--:--:--</b></span><span class="pb3">J'en profite</span></a>
   <div class="nav">
     <a class="logo" href="#accueil" aria-label="Spot Nutrition, accueil">
       <img src="logo-petit.png" alt="" width="44" height="44"><span>Spot Nutrition</span>
@@ -414,6 +424,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
           </div>
           <label>Votre objectif ou une précision (facultatif)<textarea name="message" placeholder="Ex. : perdre quelques kilos avant l'été, plus d'énergie, reprise du sport…"></textarea></label>
           <span class="err" data-for="heure"></span>
+          <p class="cdline hidden" id="promoForm">⏱ Prix promo garanti si vous réservez avant minuit : encore <b class="cd">--:--:--</b></p>
           <div class="btns"><button class="btn dark" type="submit" id="submitBtn">Confirmer mon rendez-vous</button></div>
           <p class="note">Vos informations servent uniquement à organiser votre rendez-vous, à vous envoyer la confirmation par e-mail et à vous recontacter si besoin.</p>
         </form>
@@ -504,7 +515,7 @@ function renderConfig() {
     <article class="pcard">
       <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_ID[p.id] || ICONS[i % ICONS.length]}</svg></div>
       <h3>${esc(p.nom)}</h3><p>${esc(p.desc)}</p>
-      <div class="meta">${p.masquerDuree ? '' : `<span class="chip">${esc(p.duree)} min</span>`}${Array.isArray(p.seances) ? `<span class="chip">${esc(joursSeances(p))}</span>` : ''}${p.groupe && !Array.isArray(p.seances) ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>` : ''}${p.groupe && Number(p.capacite) > 1 ? `<span class="chip">${esc(p.capacite)} ${Array.isArray(p.seances) ? 'places découverte' : 'pers. max'}</span>` : ''}<span class="chip prix">${prix(p)}</span></div>
+      <div class="meta">${p.masquerDuree ? '' : `<span class="chip">${esc(p.duree)} min</span>`}${Array.isArray(p.seances) ? `<span class="chip">${esc(joursSeances(p))}</span>` : ''}${p.groupe && !Array.isArray(p.seances) ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>` : ''}${p.groupe && Number(p.capacite) > 1 ? `<span class="chip">${esc(p.capacite)} ${Array.isArray(p.seances) ? 'places découverte' : 'pers. max'}</span>` : ''}<span class="chip prix">${prix(p)}</span></div>${p.prixAvant ? `<p class="cdline">⏱ Promo valable encore <b class="cd">--:--:--</b></p>` : ''}
       <button class="btn dark" type="button" data-pick="${esc(p.id)}">Réserver</button>
     </article>`).join('');
   $('#coachs').innerHTML = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('');
@@ -572,11 +583,32 @@ function renderSlider() {
   go();
 }
 
+
+// Compte à rebours jusqu'à minuit, heure de Paris : les promos du jour se renouvellent chaque nuit à 00:00
+function resteAvantMinuit() {
+  const t = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const v = k => Number(t.find(x => x.type === k).value);
+  return 86400 - (v('hour') * 3600 + v('minute') * 60 + v('second'));
+}
+let cdTimer = null;
+function majCompteurs() {
+  const r = resteAvantMinuit(), d = n => String(n).padStart(2, '0');
+  const txt = `${d(Math.floor(r / 3600))}:${d(Math.floor(r % 3600 / 60))}:${d(r % 60)}`;
+  document.querySelectorAll('.cd').forEach(e => { if (e.textContent !== txt) e.textContent = txt; });
+}
+function demarrerCompteurs() {
+  const promo = (cfg.prestations || []).some(p => p.prixAvant);
+  $('#promoBar').classList.toggle('hidden', !promo);
+  if (!promo) return;
+  majCompteurs(); clearInterval(cdTimer); cdTimer = setInterval(majCompteurs, 1000);
+}
+
 function pick(id) {
   choix = { prestationId: id, coach: choix.coach, date: null, heure: null };
   document.querySelectorAll('.popt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   const g = !!(presta() || {}).groupe;
   $('#coachs').classList.toggle('hidden', g); $('#noCoach').classList.toggle('hidden', !g);
+  $('#promoForm').classList.toggle('hidden', !(presta() || {}).prixAvant);
   if (g) { const n = Number(presta().capacite) || 1; $('#noCoach').textContent = Array.isArray(presta().seances) ? `Pas besoin de choisir de coach : vous rejoignez la séance collective du jour. ${n > 1 ? n + ' places découverte' : 'Une place découverte'} par séance, pour bien vous accueillir. Choisissez le jour et la séance ci-contre.` : 'Pas besoin de choisir de coach : nous vous accueillons ' + (n > 1 ? `en petit groupe, jusqu'à ${n} personnes par créneau.` : 'personnellement, une personne par créneau.'); }
   refresh();
 }
@@ -709,7 +741,7 @@ route();
 (async () => {
   cfg = await S.config();
   if (S.mode === 'demo') $('#demoBar').classList.remove('hidden');
-  renderConfig(); renderDays(); renderSlider();
+  renderConfig(); renderDays(); renderSlider(); demarrerCompteurs();
 })();
 }
 </script>
