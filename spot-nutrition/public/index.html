@@ -256,17 +256,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 /* Diaporama de photos (remplace l'illustration quand le gérant a ajouté des photos) */
 .art.sl{align-self:center}
 .slider{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-height:560px;width:100%;background:#1d5c3d;box-shadow:0 18px 40px #0b3a2240}
-.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
-.slider img.on{opacity:1}
+.slider .sl-s{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .8s ease;background-size:cover;background-position:center;overflow:hidden}
+.slider .sl-s.on{opacity:1}
+/* photo entière, sans recadrage ; le fond est la même photo floutée */
+.slider .sl-s::before{content:"";position:absolute;inset:-30px;background:inherit;filter:blur(22px) brightness(.85)}
+.slider .sl-s img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
 .slider .nav2{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#ffffffd9;color:#173325;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #0003}
 .slider .nav2.p{left:12px}.slider .nav2.n{right:12px}
 .slider .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:2px}
 .slider .dots button{width:28px;height:28px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
 .slider .dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff8c;box-shadow:0 0 0 1px #0002}
 .slider .dots button[aria-current=true]::before{background:#fff;width:22px;border-radius:5px}
-@media (prefers-reduced-motion:reduce){.slider img{transition:none}}
+@media (prefers-reduced-motion:reduce){.slider .sl-s{transition:none}}
 @media (max-width:900px){.art.sl{max-width:560px}}
-@media (max-width:600px){.art.sl{max-width:none}.slider{aspect-ratio:4/3;border-radius:22px}}
+@media (max-width:600px){.art.sl{max-width:none}.slider{aspect-ratio:1/1;border-radius:22px}}
 /* Compte à rebours des promotions : elles se terminent chaque jour à minuit (heure de Paris) */
 .promoBar{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;background:var(--mango);color:#1b2a12;text-decoration:none;font:600 14px Inter,sans-serif;padding:7px 16px;text-align:center}
 .promoBar .cd{font:800 15px ui-monospace,SFMono-Regular,Menlo,monospace;background:#1b2a12;color:#fff;border-radius:6px;padding:2px 7px;margin-left:4px;letter-spacing:.5px}
@@ -568,9 +571,9 @@ function renderSlider() {
   if (!art.dataset.svg) art.dataset.svg = '1';
   art.classList.add('sl'); art.removeAttribute('aria-hidden');
   const fl = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  art.innerHTML = `<div class="slider" role="region" aria-roledescription="carrousel" aria-label="Photos du Spot">${l.map((src, i) => `<img src="${esc(src)}" alt="Photo du Spot Nutrition ${i + 1} sur ${l.length}" ${i ? 'loading="lazy"' : ''} class="${i ? '' : 'on'}">`).join('')}${l.length > 1 ? `<button type="button" class="nav2 p" aria-label="Photo précédente">${fl}</button><button type="button" class="nav2 n" aria-label="Photo suivante" style="transform:translateY(-50%) scaleX(-1)">${fl}</button><div class="dots">${l.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}" aria-current="${!i}"></button>`).join('')}</div>` : ''}</div>`;
+  art.innerHTML = `<div class="slider" role="region" aria-roledescription="carrousel" aria-label="Photos du Spot">${l.map((src, i) => `<figure class="sl-s${i ? '' : ' on'}" style="background-image:url('${esc(src)}')"><img src="${esc(src)}" alt="Photo du Spot Nutrition ${i + 1} sur ${l.length}" ${i ? 'loading="lazy"' : ''}></figure>`).join('')}${l.length > 1 ? `<button type="button" class="nav2 p" aria-label="Photo précédente">${fl}</button><button type="button" class="nav2 n" aria-label="Photo suivante" style="transform:translateY(-50%) scaleX(-1)">${fl}</button><div class="dots">${l.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}" aria-current="${!i}"></button>`).join('')}</div>` : ''}</div>`;
   if (l.length < 2) return;
-  const box = art.querySelector('.slider'), imgs = [...box.querySelectorAll('img')], dots = [...box.querySelectorAll('.dots button')];
+  const box = art.querySelector('.slider'), imgs = [...box.querySelectorAll('.sl-s')], dots = [...box.querySelectorAll('.dots button')];
   let cur = 0;
   const aller = n => { cur = (n + imgs.length) % imgs.length; imgs.forEach((im, i) => im.classList.toggle('on', i === cur)); dots.forEach((d, i) => d.setAttribute('aria-current', String(i === cur))); };
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
