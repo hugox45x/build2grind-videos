@@ -284,6 +284,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 .coachs2 .coach{border-color:var(--green2);animation:coachPulse 1.6s ease-in-out 2}
 @keyframes coachPulse{50%{box-shadow:0 0 0 5px #2e9a6233}}
 @media (prefers-reduced-motion:reduce){.coachs2 .coach{animation:none}}
+/* Conversion : offre du hero, prochain créneau, barre fixe mobile, WhatsApp, coach au choix */
+.hero .offreH{color:#173325}
+.offreH{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 0;background:#fff;color:#173325;border-radius:999px;padding:8px 16px;font-weight:700;font-size:16px;box-shadow:0 6px 18px #0b3a2230}
+.offreH s{color:#6b8576;font-weight:500}.offreH b{color:var(--coral)}
+.nextSlot{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:18px;width:100%;background:#ffffff1f;border:1.5px solid #ffffff59;color:#fff;border-radius:16px;padding:12px 16px;font:500 15px Inter,sans-serif;text-align:left;cursor:pointer;max-width:520px}
+.nextSlot:hover{background:#ffffff2e}
+.nextSlot .dot{width:10px;height:10px;border-radius:50%;background:#7dffb0;box-shadow:0 0 0 4px #7dffb033;flex:none;animation:vivant 1.8s ease-in-out infinite}
+.nextSlot>span:nth-child(2){flex:1 1 220px;min-width:0}
+.nextSlot b{color:#fff}.nextSlot u{color:var(--mango);font-weight:700;text-underline-offset:3px;white-space:nowrap}
+@keyframes vivant{50%{box-shadow:0 0 0 8px #7dffb000}}
+.stickyCta{display:none}
+.waBtn{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px #0004}
+.waBtn svg{width:32px;height:32px}
+.coach.tous{grid-column:1/-1;justify-content:center;font-size:16px}
+.coach.tous .av{background:var(--green2);color:#fff}
+.slot small.der{color:var(--coral);font-weight:700}
+@media (max-width:900px){
+  .stickyCta:not(.hidden){display:flex;flex-direction:column;align-items:center;position:fixed;left:12px;right:84px;bottom:12px;z-index:30;background:var(--mango);color:#1b2a12;text-decoration:none;border-radius:16px;padding:9px 12px;font:800 16px Inter,sans-serif;box-shadow:0 10px 26px #0005;transition:transform .25s,opacity .25s}
+  .stickyCta small{font:600 12px Inter,sans-serif}.stickyCta .cd{font-family:ui-monospace,Menlo,monospace}
+  .stickyCta.cache{transform:translateY(140%);opacity:0;pointer-events:none}
+  .waBtn{right:12px;bottom:14px;width:56px;height:56px}
+  body{padding-bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){.nextSlot .dot{animation:none}}
 </style>
 </head>
 <body>
@@ -316,10 +340,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
     <div class="txt">
       <h1>Mangez mieux, <span>sentez-vous bien.</span></h1>
       <p id="intro">Un espace convivial au cœur d'Hussigny pour reprendre en main votre alimentation, votre énergie et votre forme, avec un accompagnement humain et un suivi régulier.</p>
+      <p class="offreH hidden" id="offreH"></p>
       <div class="btns">
-        <a class="btn main" href="#reserver">Réserver mon rendez-vous</a>
+        <a class="btn main" href="#reserver" id="heroCta">Réserver mon rendez-vous</a>
         <a class="btn ghost" href="#prestations">Voir les prestations</a>
       </div>
+      <button type="button" class="nextSlot hidden" id="nextSlot"></button>
       <div class="facts"><span><b>68 rue du Maréchal Foch</b>, Hussigny-Godbrange</span><span>Tél. <b class="tel">06 75 57 17 50</b><span class="tel2w"> · <b class="tel2">06 42 72 83 41</b></span></span><span id="heroPdj"></span></div>
     </div>
     <div class="art" id="heroArt" aria-hidden="true">
@@ -468,6 +494,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   </div>
 </section>
 
+<a class="stickyCta hidden" id="stickyCta" href="#reserver"><span id="stickyTxt">Réserver mon bilan offert</span><small>Promo · fin dans <b class="cd">--:--:--</b></small></a>
+<a class="waBtn hidden" id="waBtn" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp" title="Nous écrire sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> Spot Nutrition Hussigny · 68 rue du Maréchal Foch, 54590 Hussigny-Godbrange</span>
@@ -502,7 +530,7 @@ const ICO_ID = {
   decouverte: ICONS[4],
   pressotherapie: '<path d="M7 3h5v11l5 2.5a2 2 0 0 1 1 1.8V20H7Z" fill="#ff5d8f"/><path d="M7 7h5M7 10.5h5" stroke="#fff" stroke-width="1.6"/><path d="M3 9c1-1 1-2 0-3M3 15c1-1 1-2 0-3" stroke="#2f8a62" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
 };
-let cfg = null, choix = { prestationId: null, coach: null, date: null, heure: null }, dayOffset = 0, days = [];
+let cfg = null, choix = { prestationId: null, coach: '*', date: null, heure: null, coachSlot: null }, dayOffset = 0, days = [];
 
 function renderConfig() {
   const c = cfg.centre;
@@ -526,7 +554,7 @@ function renderConfig() {
       <div class="meta">${p.masquerDuree ? '' : `<span class="chip">${esc(p.duree)} min</span>`}${Array.isArray(p.seances) ? `<span class="chip">${esc(joursSeances(p))}</span>` : ''}${p.groupe && !Array.isArray(p.seances) ? `<span class="chip">${esc(String(p.plage || '').replace(/:/g, 'h').replace('-', ' – '))}</span>` : ''}${p.groupe && Number(p.capacite) > 1 ? `<span class="chip">${esc(p.capacite)} ${Array.isArray(p.seances) ? 'places découverte' : 'pers. max'}</span>` : ''}<span class="chip prix">${prix(p)}</span></div>${p.prixAvant ? `<p class="cdline">⏱ Promo valable encore <b class="cd">--:--:--</b></p>` : ''}
       <button class="btn dark" type="button" data-pick="${esc(p.id)}">Réserver</button>
     </article>`).join('');
-  $('#coachs').innerHTML = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('');
+  $('#coachs').innerHTML = boutonsCoachs();
   $('#nbP').textContent = `Faites glisser pour voir les ${cfg.prestations.length} prestations`;
   $('#plist').innerHTML = cfg.prestations.map(p => `<button type="button" class="popt" data-id="${esc(p.id)}" aria-pressed="false"><span>${esc(p.nom)}</span><small>${p.masquerDuree ? '' : esc(p.duree) + ' min'}</small></button>`).join('');
   const todayDow = new Date().getDay();
@@ -611,8 +639,58 @@ function demarrerCompteurs() {
   majCompteurs(); clearInterval(cdTimer); cdTimer = setInterval(majCompteurs, 1000);
 }
 
+// Conversion : offre en haut, prochain créneau libre, barre fixe sur mobile, WhatsApp
+function conversion() {
+  const bil = cfg.prestations.find(p => p.id === 'bilan');
+  if (bil) {
+    const offert = !bil.prix;
+    $('#offreH').innerHTML = `🎁 Votre bilan bien-être ${offert ? '<b>offert</b>' : '· <b>' + esc(bil.prix) + '</b>'}${bil.prixAvant ? ` <s>${esc(bil.prixAvant)}</s>` : ''}`;
+    $('#offreH').classList.remove('hidden');
+    const t = offert ? 'Réserver mon bilan offert' : 'Réserver mon bilan';
+    $('#heroCta').textContent = t; $('#heroCta').dataset.bilan = '';
+    $('#stickyTxt').textContent = t; $('#stickyCta').dataset.bilan = '';
+  }
+  const sticky = $('#stickyCta');
+  sticky.classList.toggle('hidden', !bil);
+  if (!sticky.querySelector('.cd') || !(cfg.prestations || []).some(p => p.prixAvant)) { const sm = sticky.querySelector('small'); if (sm) sm.remove(); }
+  // la barre s'efface quand on est déjà sur le formulaire de réservation ou en haut de page
+  if ('IntersectionObserver' in window) {
+    const vus = new Set();
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vus.add(e.target.id) : vus.delete(e.target.id)); sticky.classList.toggle('cache', vus.size > 0); });
+    ['reserver', 'accueil'].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+  const wa = String(cfg.centre.whatsapp || '').replace(/\D/g, '');
+  const waBtn = $('#waBtn');
+  if (wa.length >= 9) {
+    const num = wa.startsWith('33') ? wa : '33' + wa.replace(/^0/, '');
+    waBtn.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Bonjour Spot Nutrition, je souhaite des informations.');
+    waBtn.classList.remove('hidden');
+  } else waBtn.classList.add('hidden');
+  if (bil) prochainCreneau(bil);
+}
+async function prochainCreneau(bil) {
+  const co = cfg.coachs.length > 1 ? TOUS : (cfg.coachs[0] || {}).id;
+  for (const d of days.filter(d => C.jourOuvert(cfg, bil, d, '')).slice(0, 14)) {
+    let l = []; try { l = await creneauxPour(d, bil.id, co); } catch (_) { return; }
+    if (!l.length) continue;
+    const x = l[0], nom = (cfg.coachs.find(c => c.id === x.co) || {}).nom || '';
+    const auj = C.localISO(new Date()), dem = C.localISO(new Date(Date.now() + 864e5));
+    const quand = d === auj ? 'aujourd’hui' : d === dem ? 'demain' : longDate(d);
+    const b = $('#nextSlot');
+    b.innerHTML = `<span class="dot" aria-hidden="true"></span><span>Prochain créneau libre pour un bilan : <b>${esc(quand)} à ${esc(fmtH(x.h))}</b>${nom ? ' avec ' + esc(nom) : ''}</span><u>Réserver</u>`;
+    b.classList.remove('hidden');
+    b.onclick = async () => {
+      choix.coach = co; pick(bil.id);
+      $('#reserver').scrollIntoView({ behavior: 'instant' });
+      await selectDay(d);
+      if (document.querySelector(`.slot[data-h="${x.h}"]`)) selectSlot(x.h);
+    };
+    return;
+  }
+}
+
 function pick(id) {
-  choix = { prestationId: id, coach: choix.coach, date: null, heure: null };
+  choix = { prestationId: id, coach: choix.coach, date: null, heure: null, coachSlot: null };
   document.querySelectorAll('.popt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   const g = !!(presta() || {}).groupe;
   $('#coachs').classList.toggle('hidden', g); $('#noCoach').classList.toggle('hidden', !g);
@@ -621,7 +699,7 @@ function pick(id) {
   refresh();
 }
 function pickCoach(id) {
-  choix = { prestationId: choix.prestationId, coach: id, date: null, heure: null };
+  choix = { prestationId: choix.prestationId, coach: id, date: null, heure: null, coachSlot: null };
   document.querySelectorAll('.coach').forEach(b => b.setAttribute('aria-pressed', b.dataset.coach === id));
   refresh();
 }
@@ -633,10 +711,27 @@ function refresh() {
 const presta = () => cfg.prestations.find(x => x.id === choix.prestationId);
 const groupe = () => !!(presta() || {}).groupe;
 const pret = () => !!choix.prestationId && (groupe() || !!choix.coach);
+const TOUS = '*'; // « le premier disponible » : on cherche chez tous les coachs
+const coachFiltre = () => groupe() || choix.coach === TOUS ? '' : choix.coach;
+const coachEffectif = () => groupe() ? '' : choix.coach === TOUS ? choix.coachSlot : choix.coach;
+function boutonsCoachs() {
+  const l = cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="${choix.coach === c.id}"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`);
+  if (cfg.coachs.length > 1) l.unshift(`<button type="button" class="coach tous" data-coach="${TOUS}" aria-pressed="${choix.coach === TOUS}"><span class="av">⚡</span>Le premier disponible</button>`);
+  return l.join('');
+}
+// Créneaux d'un jour ; avec « le premier disponible », on fusionne ceux de tous les coachs
+async function creneauxPour(d, id, co) {
+  const norm = (l, c) => l.map(x => Object.assign(typeof x === 'string' ? { h: x, places: null } : x, { co: c }));
+  const p = cfg.prestations.find(x => x.id === id) || {};
+  if (p.groupe || co !== TOUS) return norm(await S.creneaux(d, id, p.groupe ? '' : co), p.groupe ? '' : co);
+  const res = await Promise.all(cfg.coachs.map(c => S.creneaux(d, id, c.id).then(l => norm(l, c.id)).catch(() => [])));
+  const m = new Map(); res.flat().forEach(x => { if (!m.has(x.h)) m.set(x.h, x); });
+  return [...m.values()].sort((a, b) => a.h.localeCompare(b.h));
+}
 async function firstFree() {
   const id = choix.prestationId, co = choix.coach;
-  for (const d of days.filter(d => C.jourOuvert(cfg, presta(), d, groupe() ? '' : choix.coach)).slice(0, 14)) {
-    let l = []; try { l = await S.creneaux(d, id, co); } catch (_) {}
+  for (const d of days.filter(d => C.jourOuvert(cfg, presta(), d, coachFiltre())).slice(0, 14)) {
+    let l = []; try { l = await creneauxPour(d, id, co); } catch (_) {}
     if (choix.prestationId !== id || choix.coach !== co || choix.date) return;
     if (l.length) return selectDay(d);
   }
@@ -645,14 +740,14 @@ async function firstFree() {
 
 function renderDays() {
   $('#days').innerHTML = days.map(d => {
-    const dt = C.parseDate(d), open = !!presta() && C.jourOuvert(cfg, presta(), d, groupe() ? '' : choix.coach);
+    const dt = C.parseDate(d), open = !!presta() && C.jourOuvert(cfg, presta(), d, coachFiltre());
     return `<button type="button" class="day" data-d="${d}" aria-pressed="${d === choix.date}" ${open && pret() ? '' : 'disabled'}>${JC[dt.getDay()]}<b>${dt.getDate()}</b>${MOIS[dt.getMonth()]}</button>`;
   }).join('');
   if (!pret()) {
     // Prestation choisie mais pas de coach : on propose le choix du coach directement ici, à côté des jours
     const coach = !!choix.prestationId;
     $('#slotTitle').innerHTML = !coach ? 'Choisissez d’abord une prestation.' : '<b class="askCoach">👉 Avec qui souhaitez-vous venir ? Choisissez pour voir les horaires libres :</b>';
-    $('#slots').innerHTML = coach ? `<div class="coachs coachs2">${cfg.coachs.map(c => `<button type="button" class="coach" data-coach="${esc(c.id)}" aria-pressed="false"><span class="av">${esc(c.nom.charAt(0))}</span>${esc(c.nom)}</button>`).join('')}</div>` : '';
+    $('#slots').innerHTML = coach ? `<div class="coachs coachs2">${boutonsCoachs()}</div>` : '';
   }
 }
 
@@ -660,23 +755,24 @@ async function selectDay(d) {
   choix.date = d; choix.heure = null;
   document.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
   const btn = document.querySelector(`.day[data-d="${d}"]`); if (btn) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('#slotTitle').textContent = groupe() ? 'Places libres le ' + longDate(d) : 'Horaires libres avec ' + coachNom() + ' le ' + longDate(d);
+  $('#slotTitle').textContent = groupe() ? 'Places libres le ' + longDate(d) : choix.coach === TOUS ? 'Horaires libres le ' + longDate(d) + ' (tous les coachs)' : 'Horaires libres avec ' + coachNom() + ' le ' + longDate(d);
   $('#slots').innerHTML = '<div class="empty">Chargement…</div>';
   $('#form').classList.add('hidden');
   try {
-    const list = (await S.creneaux(d, choix.prestationId, groupe() ? '' : choix.coach)).map(x => typeof x === 'string' ? { h: x, places: null } : x);
+    const list = await creneauxPour(d, choix.prestationId, choix.coach);
     $('#slots').classList.toggle('grp', groupe());
     $('#slots').classList.toggle('sea', list.some(x => x.nom));
     if (choix.date !== d) return;
-    $('#slots').innerHTML = list.length ? list.map(x => `<button type="button" class="slot" data-h="${esc(x.h)}" data-nom="${esc(x.nom || '')}" aria-pressed="false">${esc(fmtH(x.h))}${x.nom ? `<em>${esc(x.nom)}</em>` : ''}${x.places != null && (Number((presta() || {}).capacite) || 1) > 1 ? `<small>${x.places} place${x.places > 1 ? 's' : ''}${Array.isArray((presta() || {}).seances) ? ' découverte' : ''}</small>` : ''}</button>`).join('')
+    $('#slots').innerHTML = list.length ? list.map(x => `<button type="button" class="slot" data-h="${esc(x.h)}" data-co="${esc(x.co || '')}" data-nom="${esc(x.nom || '')}" aria-pressed="false">${esc(fmtH(x.h))}${x.nom ? `<em>${esc(x.nom)}</em>` : ''}${x.places != null && (Number((presta() || {}).capacite) || 1) > 1 ? (x.places === 1 ? '<small class="der">Dernière place !</small>' : `<small>${x.places < (Number((presta() || {}).capacite) || 1) ? 'Plus que ' : ''}${x.places} places${Array.isArray((presta() || {}).seances) ? ' découverte' : ''}</small>`) : ''}</button>`).join('')
       : '<div class="empty" style="grid-column:1/-1">Plus de créneau libre ce jour-là. Essayez un autre jour.</div>';
   } catch (e) { $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">Impossible de charger les horaires. Réessayez dans un instant.</div>'; }
 }
 
-const coachNom = () => (cfg.coachs.find(c => c.id === choix.coach) || {}).nom || '';
+const coachNom = () => (cfg.coachs.find(c => c.id === coachEffectif()) || {}).nom || '';
 function selectSlot(h) {
   choix.heure = h;
   document.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === h));
+  choix.coachSlot = (document.querySelector(`.slot[data-h="${h}"]`) || { dataset: {} }).dataset.co || null;
   const p = cfg.prestations.find(x => x.id === choix.prestationId);
   const nomS = (document.querySelector(`.slot[data-h="${h}"]`) || { dataset: {} }).dataset.nom;
   $('#recap').textContent = `${p.nom}${nomS ? ' – ' + nomS : ''}${p.groupe ? '' : ' avec ' + coachNom()} · ${longDate(choix.date)} à ${fmtH(h)} (${p.duree} min)`;
@@ -692,7 +788,7 @@ async function submit(e) {
   if (Object.keys(v.errors).length) { showErr(v.errors); return; }
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Envoi…';
   try {
-    const r = await S.reserver(Object.assign({}, fd, choix, groupe() ? { coach: '' } : {}));
+    const r = await S.reserver(Object.assign({}, fd, choix, { coach: coachEffectif() || '' }));
     e.target.reset();
     $('#stepDate').classList.add('hidden'); $('#form').classList.add('hidden');
     $('#done').classList.remove('hidden');
@@ -717,7 +813,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-bilan]')) pick('bilan');
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.pick) { pick(t.dataset.pick); $('#reserver').scrollIntoView(); }
-  else if (t.classList.contains('popt')) { pick(t.dataset.id); suivant(groupe() ? '#bookPanel' : '#step2'); }
+  else if (t.classList.contains('popt')) { pick(t.dataset.id); suivant('#bookPanel'); }
   else if (t.dataset.coach) { pickCoach(t.dataset.coach); suivant('#bookPanel'); }
   else if (t.classList.contains('day')) selectDay(t.dataset.d);
   else if (t.classList.contains('slot')) selectSlot(t.dataset.h);
@@ -754,7 +850,7 @@ route();
 (async () => {
   cfg = await S.config();
   if (S.mode === 'demo') $('#demoBar').classList.remove('hidden');
-  renderConfig(); renderDays(); renderSlider(); demarrerCompteurs();
+  renderConfig(); renderDays(); renderSlider(); demarrerCompteurs(); conversion();
 })();
 }
 </script>
