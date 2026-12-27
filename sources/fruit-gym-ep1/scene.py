@@ -1,0 +1,410 @@
+import bpy,bmesh,sys,math,random,os,time,json
+from mathutils import Vector as V3,Matrix,Euler,noise
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
+from tl import *
+W,H,SPP=map(int,sys.argv[1:4]); OUT=sys.argv[4]; FRAMES=eval(sys.argv[5]); os.makedirs(OUT,exist_ok=True)
+T0=time.time(); AMP=json.load(open(HERE+'/amp.json'))
+bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; pi=math.pi
+def ss(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
+def mix(a,b,t): return a+(b-a)*t
+def mv(a,b,t): return tuple(mix(p,q,t) for p,q in zip(a,b))
+def bs(m): return next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
+def mat(name,col,rough=.5,metal=0,emit=0,bump=0,scale=8,var=.35):
+    m=bpy.data.materials.new(name); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; p=bs(m)
+    p.inputs['Base Color'].default_value=(*col,1); p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal
+    if emit: p.inputs['Emission Color'].default_value=(*col,1); p.inputs['Emission Strength'].default_value=emit
+    if bump:
+        t=n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=5
+        tc=n.new('ShaderNodeTexCoord'); l.new(tc.outputs['Object'],t.inputs['Vector'])
+        b=n.new('ShaderNodeBump'); b.inputs['Strength'].default_value=bump; l.new(t.outputs[0],b.inputs['Height']); l.new(b.outputs[0],p.inputs['Normal'])
+        c=n.new('ShaderNodeValToRGB'); e=c.color_ramp.elements; e[0].position=.35; e[1].position=.65
+        e[0].color=(*[x*(1-var) for x in col],1); e[1].color=(*[min(1,x*(1+var)) for x in col],1); l.new(t.outputs[0],c.inputs[0]); l.new(c.outputs[0],p.inputs['Base Color'])
+    return m
+def emi(name,col,s):
+    m=mat(name,col,.6,0,s or .001); bs(m).inputs['Base Color'].default_value=(*[x*.25 for x in col],1); return m
+WHITE=mat('white',(.93,.93,.93),.25); BLACK=mat('black',(.006,.006,.008),.18); BROWH=mat('brow',(.03,.015,.01),.7)
+KSK=mat('kskin',(.23,.115,.04),.85,bump=.6,scale=55); KLIMB=mat('klimb',(.36,.19,.075),.7)
+ASK=mat('ask',(.70,.24,.006),.5); ABUMP=mat('abump',(.95,.40,.012),.45); ALIMB=mat('alimb',(.92,.38,.012),.5); LEAF=mat('leaf',(.05,.33,.06),.5); 
+FSK=mat('fsk',(.80,.02,.035),.28); SEED=mat('seed',(1,.72,.2),.4); FLIMB=mat('flimb',(.90,.10,.11),.4)
+CSK=mat('csk',(.16,.075,.03),.95,bump=1,scale=22,var=.6); CLIMB=mat('climb',(.24,.12,.05),.8)
+ORG=mat('org',(1,.29,.01),.4,bump=.25,scale=45,var=.1); LEM=mat('lem',(1,.77,.04),.4,bump=.2,scale=40,var=.1)
+RED=mat('red',(.85,.04,.03),.45); TEAL=mat('teal',(.01,.42,.42),.5); PINK=mat('pink',(1,.2,.45),.5); GOLD=mat('gold',(1,.62,.12),.25,1)
+TONG=mat('tong',(.75,.09,.1),.4); STEEL=mat('steel',(.65,.67,.7),.25,1); IRON=mat('iron',(.03,.032,.04),.4); IRON2=mat('iron2',(.10,.105,.12),.45)
+FLOOR=mat('floor',(.052,.056,.07),.55,bump=.15,scale=3,var=.25); WALL=mat('wall',(.085,.10,.17),.8,bump=.1,scale=2,var=.12); WALL2=mat('wall2',(.30,.11,.05),.8,bump=.1,scale=2,var=.1); PAD=mat('pad',(.35,.02,.03),.45)
+WOOD=mat('wood',(.33,.17,.07),.6,bump=.2,scale=4); PLAST=mat('plast',(.75,.73,.68),.5)
+LEDC=emi('ledc',(.05,.75,1),6); LEDP=emi('ledp',(1,.12,.45),6); NEON=emi('neon',(1,.45,.05),7); NEP=emi('nep',(1,.012,.20),0); NE2=emi('ne2',(.03,1,.05),0); GLASS=emi('glass',(1,.62,.25),0); SCREEN=emi('screen',(.55,.8,1),4); CEIL=emi('ceil',(1,.95,.88),7); PUD=emi('pud',(.03,1,.05),0)
+# watermelon stripes
+MEL=mat('mel',(.03,.22,.04),.35); n=MEL.node_tree.nodes;l=MEL.node_tree.links; tc=n.new('ShaderNodeTexCoord');wv=n.new('ShaderNodeTexWave');wv.inputs['Scale'].default_value=1.6;wv.inputs['Distortion'].default_value=3;l.new(tc.outputs['Object'],wv.inputs[0]);cr=n.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].color=(.01,.09,.02,1);cr.color_ramp.elements[1].color=(.18,.5,.10,1);l.new(wv.outputs[0],cr.inputs[0]);l.new(cr.outputs[0],bs(MEL).inputs['Base Color'])
+# kiwi flesh
+KF=mat('kflesh',(.3,.6,.05),.35); n=KF.node_tree.nodes;l=KF.node_tree.links; tc=n.new('ShaderNodeTexCoord');mp=n.new('ShaderNodeVectorMath');mp.operation='MULTIPLY';mp.inputs[1].default_value=(1/.40,0,1/.46);l.new(tc.outputs['Object'],mp.inputs[0]);ln=n.new('ShaderNodeVectorMath');ln.operation='LENGTH';l.new(mp.outputs[0],ln.inputs[0]);cr=n.new('ShaderNodeValToRGB');e=cr.color_ramp.elements;e[0].position=.20;e[0].color=(.88,.86,.50,1);e[1].position=.97;e[1].color=(.12,.30,.015,1);z=e.new(.30);z.color=(.50,.72,.10,1);z=e.new(.8);z.color=(.26,.56,.03,1);l.new(ln.outputs['Value'],cr.inputs[0]);l.new(cr.outputs[0],bs(KF).inputs['Base Color'])
+def reg(o,par): 
+    sc.collection.objects.link(o)
+    if par: o.parent=par
+    return o
+def empty(loc=(0,0,0),par=None): o=bpy.data.objects.new('e',None); o.location=loc; return reg(o,par)
+def nobj(bm,loc,m,par=None,rot=(0,0,0),smooth=True):
+    me=bpy.data.meshes.new('m'); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    if smooth: me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
+    o=bpy.data.objects.new('o',me); o.location=loc; o.rotation_euler=rot; return reg(o,par)
+def box(sz,loc,m,par=None,bev=.03,rot=(0,0,0)):
+    bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1,matrix=Matrix.Diagonal((*sz,1))); o=nobj(bm,loc,m,par,rot,bev>0)
+    if bev: b=o.modifiers.new('b','BEVEL'); b.width=min(bev,min(sz)*.45); b.segments=3
+    return o
+C_={}
+def ball(rad,loc,m,par=None,scale=(1,1,1),seg=24,rot=(0,0,0)):
+    if (seg,m.name) not in C_:
+        bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=seg,v_segments=seg//2,radius=1); t=nobj(bm,(0,0,0),m); C_[seg,m.name]=t.data; bpy.data.objects.remove(t)
+    o=bpy.data.objects.new('o',C_[seg,m.name]); o.location=loc; o.scale=[rad*k for k in scale]; o.rotation_euler=rot; return reg(o,par)
+def cyl(rad,dep,loc,m,par=None,rot=(0,pi/2,0),bev=.02,v=48,r2=None):
+    bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=v,radius1=rad,radius2=rad if r2 is None else r2,depth=dep); o=nobj(bm,loc,m,par,rot)
+    b=o.modifiers.new('b','BEVEL'); b.width=bev; b.segments=2; b.limit_method='ANGLE'; b.harden_normals=True; return o
+FONT=bpy.data.fonts.load(HERE+'/../Poppins-SemiBold.ttf')
+def text(s,size,loc,m,par=None,rot=(pi/2,0,0),ext=.01,bev=0,outline=False):
+    c=bpy.data.curves.new('t','FONT'); c.body=s; c.font=FONT; c.size=size; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=ext; c.bevel_depth=bev; c.materials.append(m)
+    if outline: c.fill_mode='NONE'; c.extrude=0
+    o=bpy.data.objects.new('t',c); o.location=loc; o.rotation_euler=rot; return reg(o,par)
+def arc(m,par,loc,r=.1,th=.012):
+    bm=bmesh.new(); n=14;rings=[]
+    for i in range(n+1):
+        a=pi*1.15+(pi*.70)*i/n; c=V3((math.cos(a)*r,0,(math.sin(a)+.75)*r)); d=V3((math.cos(a),0,math.sin(a)))
+        rings.append([bm.verts.new(c+(d*math.cos(b)+V3((0,1,0))*math.sin(b))*th) for b in [k*pi/4 for k in range(8)]])
+    for a,b in zip(rings,rings[1:]):
+        for k in range(8): bm.faces.new((a[k],a[(k+1)%8],b[(k+1)%8],b[k]))
+    return nobj(bm,loc,m,par)
+# ---------- limbs
+UC=None
+class Limb:
+    def __init__(s,m,r,hand=None,hr=.09,shoe=None):
+        bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=16,radius1=1,radius2=.82,depth=1,matrix=Matrix.Translation((0,0,.5))); a=nobj(bm,(0,0,0),m); b=bpy.data.objects.new('o',a.data); reg(b,None)
+        s.r=r; s.seg=[a,b]; s.j=[ball(r*1.02,(0,0,0),m) for _ in range(2)]; s.h=None; s.shoe=None
+        if hand: s.h=ball(hr,(0,0,0),hand)
+        if shoe: s.shoe=box((hr*1.7,hr*2.7,hr*1.25),(0,0,0),shoe,None,hr*.5)
+        s.all=[a,b]+s.j+[x for x in(s.h,s.shoe) if x]
+    def set(s,a,b,L,pole,rz=0,k=1):
+        a,b=V3(a),V3(b); d=b-a; D=max(1e-4,d.length); u=d/D; h=math.sqrt(max(0,(L/2)**2-(min(D,L)/2)**2)); p=V3(pole); p=(p-u*p.dot(u)); p=p.normalized() if p.length>1e-4 else V3((0,0,1))
+        m=(a+b)/2+p*h; r=s.r*k
+        for o,x,y in((s.seg[0],a,m),(s.seg[1],m,b)):
+            q=(y-x).to_track_quat('Z','Y'); o.matrix_world=Matrix.LocRotScale(x,q,V3((r,r,(y-x).length)))
+        s.j[0].location=a; s.j[1].location=m
+        for j in s.j: j.scale=(r*1.02,)*3
+        if s.h: s.h.location=b
+        if s.shoe: s.shoe.location=b+V3((math.sin(rz)*.06,-math.cos(rz)*.06,0)); s.shoe.rotation_euler=(0,0,rz)
+def sphmesh(r,seg=64): bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=seg,v_segments=seg//2,radius=1,matrix=Matrix.Diagonal((*r,1))); return bm
+def cut(bm,co,no,fill):
+    g=bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=co,plane_no=no,clear_outer=True)
+    if fill: bmesh.ops.edgeloop_fill(bm,edges=[e for e in g['geom_cut'] if isinstance(e,bmesh.types.BMEdge)])
+def phyl(n):
+    for i in range(n): z=1-2*(i+.5)/n; a=i*2.39996; q=math.sqrt(1-z*z); yield V3((q*math.cos(a),q*math.sin(a),z))
+class Fruit:
+    SPEC={'k':dict(r=(.46,.42,.53),leg=.30,ar=.050,lr=.062,hr=.085,al=.62,es=1.12,ez=.10,ex=.150,mz=-.17,lm='klimb',shoe=RED),
+     'a':dict(r=(.60,.52,.86),leg=.52,ar=.125,lr=.11,hr=.16,al=1.10,es=1.15,ez=.34,ex=.17,mz=.03,lm='alimb',shoe=BLACK),
+     'f':dict(r=(.50,.44,.60),leg=.50,ar=.052,lr=.062,hr=.085,al=.78,es=1.2,ez=.14,ex=.155,mz=-.14,lm='flimb',shoe=WHITE),
+     'c':dict(r=(.62,.58,.62),leg=.46,ar=.095,lr=.10,hr=.13,al=.95,es=1.05,ez=.10,ex=.17,mz=-.20,lm='climb',shoe=BLACK),
+     'o':dict(r=(.55,.52,.53),leg=.44,ar=.085,lr=.085,hr=.12,al=.95,es=1.1,ez=.08,ex=.16,mz=-.18,lm='org',shoe=TEAL),
+     'l':dict(r=(.46,.44,.60),leg=.44,ar=.075,lr=.075,hr=.11,al=.95,es=1.05,ez=.10,ex=.145,mz=-.15,lm='lem',shoe=PINK),
+     'm':dict(r=(.72,.66,.66),leg=.44,ar=.11,lr=.11,hr=.14,al=1.05,es=1.15,ez=.10,ex=.18,mz=-.20,lm='mel',shoe=RED)}
+    def __init__(s,k):
+        d=s.d=Fruit.SPEC[k]; s.k=k; s.root=empty(); s.b=empty((0,0,0),s.root); r=s.r=d['r']; B=s.b; LM=bpy.data.materials[d['lm']]
+        s.phase=ord(k)*1.7
+        if k=='k':
+            bm=sphmesh(r); cut(bm,(0,-.5*r[1],0),(0,-1,0),True); nobj(bm,(0,0,0),KSK,B)
+            bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=48,v_segments=24,radius=1,matrix=Matrix.Diagonal((r[0]*.835,.05,r[2]*.835,1))); nobj(bm,(0,-.5*r[1],0),KF,B)
+            for i in range(22): a=i/22*2*pi; q=.33+.05*(i%2); math.sin(a)<-.1 or ball(.016,(math.cos(a)*q*r[0],-.5*r[1]-.046,math.sin(a)*q*r[2]),BLACK,B,(.6,.5,1.3),12,(0,-a+pi/2,0))
+            bm=sphmesh([x*1.045 for x in r]); cut(bm,(0,-.5*r[1]-.062,0),(0,-1,0),True); cut(bm,(0,0,r[2]*.76),(0,0,1),False); cut(bm,(0,0,r[2]*.53),(0,0,-1),False); nobj(bm,(0,0,0),RED,B,smooth=False)
+        elif k=='a':
+            nobj(sphmesh(r),(0,0,0),ASK,B)
+            bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=4,radius1=1,radius2=.12,depth=.5,matrix=Matrix.Translation((0,0,.2))); t=nobj(bm,(0,0,0),ABUMP,smooth=False); me=t.data; bpy.data.objects.remove(t)
+            for p in phyl(230):
+                if p.y<-.25 and ((p.x/.72)**2+((p.z-.27)/.50)**2)<1: continue
+                if p.y<-.3 and abs(p.x)<.52 and -.80<p.z<-.10: continue
+                q=V3([a*b for a,b in zip(p,r)]); nn=V3([a/b for a,b in zip(p,r)]).normalized(); o=bpy.data.objects.new('o',me); o.matrix_basis=Matrix.LocRotScale(q,nn.to_track_quat('Z','Y'),V3((.082,.082,.09))); reg(o,B)
+            for j,z in enumerate((-.13,-.31,-.48)):
+                for x in(-.125,.125): zz=z; y=-r[1]*math.sqrt(max(.01,1-(x/r[0])**2-(zz/r[2])**2)); ball(.12,(x*(1-.08*j),y+.02,zz),ABUMP,B,(1,.55,.72))
+            for i in range(34):
+                a=i*2.4; t=i/34; L=mix(.40,.85,t); tilt=mix(1.05,.05,t**.8); bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=8,radius1=.085,radius2=.004,depth=L,matrix=Matrix.Translation((0,0,L/2)));
+                for v in bm.verts: v.co.y*=.35; v.co.y-=.25*(v.co.z**2)
+                o=nobj(bm,(0,0,r[2]*.93),LEAF,B); o.rotation_euler=(Matrix.Rotation(a,3,'Z')@Matrix.Rotation(tilt,3,'X')).to_euler()
+        elif k=='f':
+            bm=sphmesh((1,1,1))
+            shp=lambda p:V3((p.x*r[0]*(1.08+.34*p.z-.18*p.z*p.z),p.y*r[1]*(1.08+.34*p.z-.18*p.z*p.z),p.z*r[2]))
+            for v in bm.verts: v.co=shp(v.co)
+            nobj(bm,(0,0,0),FSK,B)
+            for p in phyl(130):
+                if p.y<-.3 and ((p.x/.62)**2+((p.z-.08)/.48)**2)<1: continue
+                if p.z>.86: continue
+                ball(.022,shp(p)*1.003,SEED,B,(.7,.7,1.3),12)
+            for i in range(9):
+                a=i/9*2*pi; o=ball(.2,(math.cos(a)*.2,math.sin(a)*.2,r[2]*.93),LEAF,B,(1.25,.55,.14),16); o.rotation_euler=(0,.42,a)
+            cyl(.035,.22,(0,0,r[2]*1.08),LEAF,B,(.15,0,0))
+            for sx in(-1,1):  # bow
+                ball(.10,(.24+sx*.085,-.18,r[2]*.98),PINK,B,(1.05,.5,.8),16)
+            ball(.045,(.24,-.21,r[2]*.98),PINK,B)
+        else:
+            m={'c':CSK,'o':ORG,'l':LEM,'m':MEL}[k]; nobj(sphmesh(r),(0,0,0),m,B)
+            if k=='l': ball(.12,(0,0,r[2]*.98),LEM,B,(.8,.8,1.1))
+            if k in'ol': ball(.12,(.08,0,r[2]*1.07),LEAF,B,(1.3,.6,.15),16,(0,-.4,0))
+            if k=='m': cyl(.03,.2,(0,0,r[2]*1.05),LEAF,B,(.3,0,0))
+            if k=='c':
+                bm=sphmesh([x*1.05 for x in r]); cut(bm,(0,0,r[2]*.52),(0,0,-1),False); nobj(bm,(0,0,0),RED,B); cyl(.34,.035,(0,-.44,r[2]*.55),RED,B,(.12,0,0),.012)
+                ball(.05,(.16,-.60,-.33),GOLD,B); 
+            if k in'om': 
+                bm=sphmesh([x*1.035 for x in r]); cut(bm,(0,0,r[2]*.72),(0,0,1),False); cut(bm,(0,0,r[2]*.52),(0,0,-1),False); nobj(bm,(0,0,0),WHITE if k=='m' else TEAL,B)
+        # face
+        def sy(x,z):
+            if k=='k': return -.5*r[1]-.05
+            if k=='f': 
+                q=z/r[2]; w=1.08+.34*q-.18*q*q; return -r[1]*w*math.sqrt(max(.05,1-q*q-(x/(r[0]*w))**2))
+            return -r[1]*math.sqrt(max(.05,1-(x/r[0])**2-(z/r[2])**2))
+        E=d['es']; s.eyes=[];s.pup=[];s.brow=[]; s.lash=[]
+        for sx in(-1,1):
+            x=sx*d['ex']; e=empty((x,sy(x,d['ez'])-.005,d['ez']),B); e.rotation_euler.z=0 if k=='k' else sx*.28; ball(.115*E,(0,0,0),WHITE,e,(.92,.32,1.12)); p=empty((0,-.034*E,0),e); ball(.060*E,(0,0,0),BLACK,p,(1,.22,1.12)); ball(.02*E,(.022*E,-.013*E,.028*E),WHITE,p,(1,.4,1),12)
+            s.eyes.append(e); s.pup.append(p); bw=box((.20*E,.05,.045*E),(x,sy(x,d['ez']+.15*E)-.035,d['ez']+.17*E),BROWH,B,.018); s.brow.append(bw)
+            if k=='f':
+                bw.scale=(.8,1,.5)
+                for q in range(3): box((.014,.02,.085),(sx*(.055+.032*q),-.03,.125-.022*q),BLACK,e,.005,(0,sx*(.3+.3*q),0))
+        mz=d['mz']; y=sy(0,mz)-.012; s.mz=mz; s.sm=arc(BLACK,B,(0,y,mz),.12*E,.014*E); s.op=empty((0,y,mz-.01),B); ball(.10*E,(0,0,0),BLACK,s.op,(1,.22,1)); ball(.062*E,(0,-.012,-.045*E),TONG,s.op,(1,.25,.62)); s.tee=box((.12*E,.02,.03*E),(0,-.022,.066*E),WHITE,s.op,.008)
+        s.arm=[Limb(LM,d['ar'],LM,d['hr']) for _ in(0,1)]; s.leg=[Limb(LM,d['lr'],None,d['hr']*1.05,d['shoe']) for _ in(0,1)]
+        s.objs=[]; 
+        def kid(o):
+            s.objs.append(o); [kid(c) for c in o.children]
+        kid(s.root); [s.objs.extend(q.all) for q in s.arm+s.leg]; s.vis=True
+    def show(s,v):
+        if v!=s.vis:
+            s.vis=v
+            for o in s.objs: o.hide_render=not v
+    def put(s,t,loc,rz=0,hands=None,world=False,lean=0,roll=0,look=(0,0),brow=0,by=0,smile=.6,talk=0,wide=1,sq=1,crouch=0,legs=True,blink=True,lie=None,feet=None,pole=None):
+        s.show(True); d=s.d; r=s.r; sq*=1+.012*math.sin(t*3.1+s.phase); bz=d['leg']-crouch+r[2]*.93
+        M=Matrix.Translation(loc)@Euler((0,0,rz)).to_matrix().to_4x4()
+        if lie: M=lie
+        B=Matrix.Translation((0,0,bz))@Euler((lean,roll,0)).to_matrix().to_4x4()
+        s.root.matrix_world=M; s.b.location=(0,0,bz); s.b.rotation_euler=(lean,roll,0); s.b.scale=(1/math.sqrt(sq),1/math.sqrt(sq),sq); BS=B@Matrix.Diagonal((1/math.sqrt(sq),1/math.sqrt(sq),sq,1))
+        al=d['al']
+        if hands is None: hands=((-r[0]-.17,-.10,bz-al*.62),(r[0]+.17,-.10,bz-al*.62))
+        for i,sx in enumerate((-1,1)):
+            sh=M@BS@V3((sx*r[0]*.88,-.02,-.02 if s.k!='a' else .10)); h=V3(hands[i]) if world else M@V3(hands[i])
+            dd=h-sh; h=sh+dd*min(1,al*.995/max(dd.length,1e-4)); pl=M.to_3x3()@V3(pole or (sx*1,.35,-.5)); s.arm[i].set(sh,h,al,pl,k=1)
+            hp=M@BS@V3((sx*r[0]*.42,0,-r[2]*.78)); ft=M@V3((sx*r[0]*.50,0,.075) if not feet else feet[i]); s.leg[i].set(hp,ft,max(d['leg']*1.15,(ft-hp).length*1.01),M.to_3x3()@V3((sx*.3,-1,0)),rz)
+        ph=(t+s.phase*.37)%3.3; bl=1-math.exp(-((ph-1.5)/.055)**2) if blink else 1
+        for i in(0,1):
+            s.eyes[i].scale=(wide,1,max(.07,bl)*wide); E=d['es']; s.pup[i].location=(look[0]*.042*E,-.034*E,look[1]*.05*E)
+            s.brow[i].rotation_euler=(0,(1 if i==0 else -1)*brow,0); s.brow[i].location.z=d['ez']+.17*E+by
+        op=talk>.12; 
+        for o in s.op.children: o.hide_render=not op
+        s.sm.hide_render=op; s.op.scale=(mix(.75,1.05,min(1,talk)),1,max(.15,min(1.15,talk*1.05))); s.sm.scale=(1,1,smile if abs(smile)>.05 else .05); s.sm.location.z=s.mz-(.0 if smile>0 else .02)
+# ---------- gym
+box((16,16,.2),(0,-2,-.1),FLOOR,None,0)
+for x in range(-7,8,2): box((.018,15,.004),(x,-2,.002),IRON,None,0)
+for y in range(-8,6,2): box((15,.018,.004),(0,y,.002),IRON,None,0)
+box((15,.2,6),(0,5.1,3),WALL,None,0); box((.2,15,6),(-7.1,-2,3),WALL,None,0); box((.2,15,6),(7.1,-2,3),WALL,None,0)
+box((15,.08,1.0),(0,4.98,.5),WALL2,None,0)
+box((14.2,.06,.06),(0,4.95,1.04),LEDC,None,0); box((.06,12,.06),(-6.96,-1,1.04),LEDP,None,0); box((.06,12,.06),(6.96,-1,1.04),LEDP,None,0)
+box((15,10.5,.1),(0,0,5.85),mat('ceilm',(.03,.035,.06),.9),None,0)
+for y in(-3,-1,1,3): box((15,.18,.22),(0,y,5.66),IRON2,None,0)
+ceil=[box((.35,6.5,.08),(x,1,5.4),CEIL,None,0) for x in(-4,0,4)]
+SIGN=text('FRUIT GYM',1.15,(-1.2,4.9,3.95),NEON,ext=.05,bev=.012)
+box((2.4,.05,1.5),(-5.2,4.96,2.6),IRON2); text('NO PAIN\nNO JUICE',.40,(-5.2,4.92,2.65),SEED)
+def rack(x,y,rz=0):
+    g=empty((x,y,0)); g.rotation_euler.z=rz
+    for zz in(.45,.95,1.45):
+        box((2.6,.42,.06),(0,0,zz),IRON2,g); 
+        for i in range(5):
+            X=-1.04+i*.52; R=.11+.018*(i%3); m=[RED,TEAL,IRON,SEED,PINK][(i+int(zz*2))%5]
+            cyl(.03,.34,(X,-.05,zz+.03+R),STEEL,g); [cyl(R,.10,(X+q,-.05,zz+.03+R),m,g,v=20) for q in(-.14,.14)]
+    for q in(-1.3,1.3): box((.07,.45,1.65),(q,0,.82),IRON,g)
+rack(-4.7,4.4); rack(-1.4,4.4); 
+cyl(.33,1.5,(-6.0,1.2,2.2),RED,None,(0,0,0),.08); cyl(.02,2.6,(-6.0,1.2,4.2),STEEL,None,(0,0,0))
+for i,(x,y) in enumerate([(5.9,1.6),(6.1,2.4),(5.5,2.2),(-5.4,-.6)]): ball(.2+.02*i,(x,y,.22),[TEAL,RED,IRON,SEED][i]); cyl(.10,.05,(x,y,.50),STEEL,None,(pi/2,0,0),.02)
+# door (right part of back wall)
+DX=3.9; box((2.0,.16,3.5),(DX,4.98,1.75),WOOD); box((1.62,.10,3.3),(DX,4.88,1.67),IRON2)
+box((1.22,.05,2.15),(DX,4.83,2.02),GLASS,None,0); DOOR=[]
+for x in(-.66,.66): box((.09,.12,2.32),(DX+x,4.80,2.02),IRON)
+for z in(.88,3.16): box((1.4,.12,.09),(DX,4.80,z),IRON)
+HAND=box((.34,.08,.07),(DX+.56,4.70,1.25),GOLD); text('SORTIE',.22,(DX,4.84,3.62),NE2 if False else LEDC)
+SIL=empty((DX,4.785,0)); SM=mat('sil',(.004,.003,.003),1)
+ball(1,(0,0,1.62),SM,SIL,(.40,.006,.60)); 
+for i in range(11): a=(i-5)*.20; bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=6,radius1=.075,radius2=.004,depth=.72,matrix=Matrix.Translation((0,0,.36))); o=nobj(bm,(a*.12,0,2.12),SM,SIL,(0,a,0)); o.scale=(1,.04,1-abs(a)*.25)
+SA=ball(1,(.42,0,1.68),SM,SIL,(.085,.006,.30),24,(0,.25,0)); SH=ball(.13,(.46,0,2.0),SM,SIL,(1,.04,1)); ball(1,(-.44,0,1.45),SM,SIL,(.095,.006,.36),24,(0,.30,0)); ball(.13,(-.53,0,1.15),SM,SIL,(1,.04,1))
+# bench
+BEN=empty((0,0,0)); box((.62,2.1,.16),(0,.2,.72),PAD,BEN,.06); box((.12,1.6,.5),(0,.2,.4),IRON2,BEN); box((.8,.12,.1),(0,-.7,.07),IRON2,BEN); box((.8,.12,.1),(0,1.1,.07),IRON2,BEN)
+def tree(o): 
+    yield o
+    for c in o.children: yield from tree(c)
+class Bar:
+    def __init__(s,half=1.05,R=.55,plates=2,hollow=False,col=RED,r=.035,label=None):
+        s.g=empty(); g=s.g; cyl(r,half*2+.75,(0,0,0),STEEL,g,v=16); s.cap=[]; s.x=[]
+        for sx in(-1,1):
+            for k in range(plates):
+                x=sx*(half+k*.17); rr=R*(1-.18*k); m=[col,IRON,TEAL][k%3]
+                if hollow and k==0:
+                    bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=False,segments=64,radius1=rr,radius2=rr,depth=.22); o=nobj(bm,(x,0,0),m,g,(0,pi/2,0)); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.045; so.offset=-1
+                    cyl(rr-.02,.025,(x+sx*.095,0,0),m,g,v=64); cyl(rr-.05,.012,(x+sx*.078,0,0),PLAST,g,v=64); s.cap.append(cyl(rr-.03,.05,(x-sx*.08,0,0),m,g,v=64))
+                    text('VRAI POIDS',.105,(x+sx*.066,0,.41),BLACK,g,(pi/2,0,-sx*pi/2),.001); text('100 g',.30,(x+sx*.066,0,.20),RED,g,(pi/2,0,-sx*pi/2),.004)
+                else: cyl(rr,.15,(x,0,0),m,g,v=48)
+                if k==plates-1 or (hollow and k==0): 
+                    if label: text(label,rr*.5,(x+sx*(.112 if hollow and k==0 else .08),0,rr*.55),WHITE,g,(pi/2,0,sx*pi/2),.006)
+            cyl(r*2,.12,(sx*(half-.17),0,0),STEEL,g,v=20)
+        s.o=list(tree(g)); s.vis=True
+    def show(s,v):
+        if v!=s.vis:
+            s.vis=v
+            for o in s.o: o.hide_render=not v
+    def at(s,loc,rot=(0,0,0),k=1): s.show(True); s.g.location=loc; s.g.rotation_euler=rot; s.g.scale=(k,)*3
+CAPFIX=0
+KING=Bar(1.25,.62,1,True,RED,.04,'100'); EMP=Bar(.8,.3,0); B3=[Bar(.80,.40,2,False,c,.03) for c in(TEAL,RED,PINK)]
+DB=empty(); cyl(.03,.34,(0,0,.12),STEEL,DB); [cyl(.12,.10,(q,0,.12),TEAL,DB) for q in(-.14,.14)]
+PH=empty(); box((.20,.025,.36),(0,0,0),BLACK,PH,.02); box((.175,.004,.32),(0,.0145,0),SCREEN,PH,0); ball(.022,(.055,-.014,.13),IRON2,PH,(1,.3,1)); ball(.014,(-.05,-.014,.14),emi('rec',(1,.02,.02),12),PH,(1,.3,1))
+# finale
+EP=text('ÉPISODE',1.35,(-.05,4.8,4.12),NEP,ext=.09,bev=.015)
+TWO=empty((0,1.5,0)); tw=text('2',4.0,(0,0,1.42),NE2,TWO,ext=.22,bev=.05); PUDO=ball(1,(0,1.35,.0),PUD,None,(1.7,1.0,.02),48)
+DRIP=[ball(1,(0,0,0),PUD,None) for _ in range(9)]
+# lights
+def light(t,e,col,loc,tgt=None,size=1,rot=None,sp=1):
+    d=bpy.data.lights.new('l',t); d.energy=e; d.color=col; o=bpy.data.objects.new('l',d); reg(o,None); o.location=loc
+    if tgt: o.rotation_euler=(V3(tgt)-V3(loc)).to_track_quat('-Z','Y').to_euler()
+    if t=='AREA': d.size=size
+    if t=='SPOT': d.spot_size=sp; d.spot_blend=.5; d.shadow_soft_size=.15
+    return o
+Lk=light('AREA',900,(1,.90,.78),(-3.5,-6,5.6),(0,0,.8),2.6); Lf=light('AREA',260,(.55,.75,1),(5,-6,3),(0,0,1),4); Lr=light('AREA',420,(.35,.7,1),(3.5,3.8,4.8),(0,-.5,1),2); Lr2=light('AREA',380,(1,.3,.55),(-4,3.8,4.6),(0,-.5,1),2)
+Sp=light('SPOT',0,(1,.85,.6),(0,-.6,5.2),(0,0,0),sp=.62); Lg=light('POINT',0,(.1,1,.2),(0,.3,1.3)); Lg.data.shadow_soft_size=.7; Lp=light('AREA',0,(1,.1,.4),(0,4,4),(0,-1,.5),3)
+w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=next(x for x in w.node_tree.nodes if x.type=='BACKGROUND'); bg.inputs[0].default_value=(.45,.55,.8,1)
+def em(m,v): bs(m).inputs['Emission Strength'].default_value=v
+def mood(day,spot=0,ep=0,two=0,door=0,sign=1):
+    n=1-day; Lk.data.energy=mix(26,760,day); Lk.data.color=mv((.35,.5,1),(1,.90,.78),day); Lf.data.energy=mix(75,170,day); Lf.data.color=mv((.22,.38,1),(.55,.75,1),day); Lr.data.energy=mix(260,420,day); Lr2.data.energy=mix(50,380,day); bg.inputs[1].default_value=mix(.06,.26,day)
+    em(CEIL,mix(.0,5,day)); bs(CEIL).inputs['Base Color'].default_value=(.1,.1,.12,1); em(LEDC,mix(1.0,2.2,day)*sign); em(LEDP,mix(.8,2.2,day)*sign); em(NEON,mix(.6,1.7,day)*sign); Sp.data.energy=spot; em(NEP,2.2*ep); em(NE2,1.0*two); em(PUD,.7*two); Lg.data.energy=110*two; Lp.data.energy=170*ep; em(GLASS,door)
+cam_=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',cam_); reg(cam,None); sc.camera=cam; cam.rotation_mode='QUATERNION'; cam_.clip_end=200
+def look(pos,tgt,lens,roll=0,fs=None):
+    from mathutils import Quaternion
+    cam.location=pos; d=V3(tgt)-V3(pos); cam.rotation_quaternion=d.to_track_quat('-Z','Y')@Quaternion((0,0,1),roll); cam_.lens=lens*ZM.get(CN[0],1); cam_.dof.use_dof=fs is not None
+    if fs: cam_.dof.focus_distance=d.length; cam_.dof.aperture_fstop=fs
+F={k:Fruit(k) for k in'kafcolm'}; K,A,S,C,O,L,M_=[F[k] for k in'kafcolm']; bars=[KING,EMP]+B3
+props={'bench':list(tree(BEN)),'db':list(tree(DB)),'ph':list(tree(PH)),'sil':list(tree(SIL)),'fin':[EP,tw,PUDO]+DRIP,'sign':[SIGN]}
+SOL=[o for o in sc.objects]
+def lie(loc): return Matrix.Translation(loc)@Euler((-pi/2,0,0)).to_matrix().to_4x4()
+ZM={1:1.12,3:1.25,5:1.04,6:1.15,7:1.15,8:1.12,11:1.18,12:1.2,13:1.12,14:1.1,15:1.3,17:1.45,18:1.1,20:1.15,22:1.12,23:1.12,28:1.15}; CN=[0]
+def pose(f):
+    t=f/FPS; i=max(k for k in range(len(CUTS)-1) if t>=CUTS[k]-1e-6); a,b=CUTS[i],CUTS[i+1]; u=(t-a)/(b-a); s=t-a; n=i+1; CN[0]=n
+    tk=lambda c: AMP[c][min(f,len(AMP[c])-1)]; sh=lambda k,q,sp=9:q*noise.noise(V3((t*sp,k*13.7,0))); wob=math.sin
+    use=set(); 
+    for x in F.values(): x.show(False)
+    for x in bars: x.show(False)
+    def P(*k): use.update(k)
+    P('sign'); mood(1)
+    if n!=21: [setattr(x,'hide_render',True) for x in KING.cap]; KING.vis=True; KING.show(False)
+    def crowd(laugh,lk=(0,0)):
+        for x,p,r in((O,(-1.75,1.7,0),.35),(L,(-.75,2.3,0),.15),(M_,(1.55,2.1,0),-.25),(C,(2.75,1.5,0),-.5)):
+            q=abs(wob(t*13+x.phase))*laugh; x.put(t,(p[0],p[1],0),r,look=lk,talk=.35+.6*q if laugh else 0,smile=.8,sq=1+.07*q,lean=-.12*laugh if x is not C else 0,by=.03*laugh,hands=None)
+    if n in(1,2):      # HOOK
+        mood(.10,2600); bob=.05*wob(t*5); hx=.42; hz=2.05+bob+.35*(1-ss(0,.35,t))*-1
+        K.put(t,(0,0,0),.0,hands=((-.62,-.28,.55),(hx*.55,-.02,1.38+bob*.6)),look=(.3,1) if n==1 or s<1.0 else (0,0),wide=1.12,by=.05,talk=tk('k'),smile=.8,roll=-.05,sq=1+.03*wob(t*5),pole=None)
+        KING.at((.23,-.02,1.50+bob*.6+.0),(0,.045*wob(t*3.3),.10*wob(t*1.3)))
+        if n==1: look(mv((-1.0,-4.6,.38),(-.5,-3.7,.5),u),(.08,0,1.12),25)
+        else: look(mv((.15,-2.9,.85),(.1,-2.35,.92),u),(.05,0,1.02),30,.05*u)
+    elif n==3:         # weakest
+        P('db'); DB.location=(.55,-.55,0); DB.rotation_euler=(0,sh(1,.10)*1,0); tr=sh(2,.05,14); K.put(t,(.55,.10,0),0,hands=((-.17,-.62,.20),(.17,-.62,.20)),lean=.38+tr*.6,roll=tr,crouch=.10,look=(0,-.7),brow=.42,by=-.03,smile=-.9,talk=0,sq=.95+tr)
+        for x,p,r in((O,(-1.35,1.9,0),.45),(M_,(1.9,2.2,0),-.3),(L,(.15,2.9,0),.1)): x.put(t,p,r,look=(.4 if x is O else -.3,-.7),smile=.3,by=.05)
+        look(mv((-.5,-3.6,.75),(-.15,-3.1,.7),u),(.42,0,.62),27)
+    elif n==4:
+        wv=.16*wob(t*12); K.put(t,(0,-.3,0),.06,hands=((-.62,-.12,.42),(.66+wv,-.18,1.28)),look=(0,0),talk=tk('k'),smile=1,by=.04,roll=.06*wob(t*6),sq=1+.03*wob(t*6))
+        look(mv((.1,-3.0,.95),(.05,-2.55,.92),u),(.05,-.2,.80),30,fs=2.2)
+    elif n==5:
+        for j,(x,X) in enumerate(((M_,1.62),(O,-.05),(L,-1.60))):
+            z=.5+.5*wob(t*4.6+j*.55); x.put(t,(X,.5+.25*j,0),0,hands=((-.5,-.15,mix(1.35,1.98,z)),(.5,-.15,mix(1.35,1.98,z))),look=(0,.2),brow=.3,smile=.7,sq=1-.05*(1-z)); B3[j].at((X,.35+.25*j,mix(1.40,2.03,z)),(0,.02*wob(t*4),0),.72)
+        look(mv((-2.0,-4.9,1.0),(1.0,-4.9,1.1),u),mv((-.7,.5,1.35),(.5,.5,1.35),u),21)
+    elif n in(6,7):
+        tr=sh(3,.09,16); z=.98+(.0 if n==6 else .22*ss(.35,.62,u)); K.put(t,(0,0,0),0,hands=((-.36,-.38,z+tr),(.36,-.38,z-tr)),lean=-.10,look=(0,.5),brow=-.35 if n==7 else .4,smile=-.9,talk=0,sq=.95+tr*.5,roll=tr*.8,crouch=.05)
+        EMP.at((0,-.40,z+.03),(0,tr*1.2,0),1)
+        if n==7:
+            C.put(t,(.72,.55,0),-.30,hands=((-.42,-.72,z-.12+.0),(.72,-.1,.75)),look=(-.6,-.5),smile=-.35,brow=.32,by=-.02)
+            look(mv((-.9,-4.1,1.0),(-.6,-3.6,1.05),u),(.25,.1,.98),27)
+        else:
+            for x,p,r in((O,(-1.6,2.6,0),.4),(L,(1.4,2.9,0),-.3)): x.put(t,p,r,look=(0,-.5),smile=.5)
+            look(mv((.8,-3.2,.8),(.5,-2.8,.82),u),(0,0,.75),29,.04)
+    elif n==8:
+        A.put(t,(0,.2,0),.10,hands=((-.86,-.12,.98),(.86,-.12,.98)),pole=(0,.6,0) if 0 else None,look=(0,-.35),brow=.18,smile=1,sq=1+.02*wob(t*4)); Sp.data.energy=2500
+        look(mv((.8,-4.4,.35),(.3,-3.9,.45),u),mv((0,0,1.0),(0,0,1.55),ss(0,.8,u)),21,-.05)
+    elif n==9:
+        P('bench'); z=.5+.5*wob(t*5.2); A.put(t,(0,0,0),lie=lie((0,-1.15,1.08)),hands=((-.72,.2,mix(1.62,2.12,z)),(.72,.2,mix(1.62,2.12,z))),world=True,look=(0,-.2),brow=.4,smile=.6,talk=.5*z+.13,feet=((-.55,.95,.35),(.55,.95,.35)),pole=(1,0,0) if 0 else None)
+        KING.at((0,.2,mix(1.66,2.16,z)),(0,.015*wob(t*7),0)); S.put(t,(-1.75,1.5,0),.6,look=(.7,0),smile=1,by=.03)
+        look(mv((1.7,-3.0,3.7),(1.0,-3.1,3.9),u),(0,.15,1.15),27)
+    elif n==10:
+        fl=.5+.5*wob(t*7); A.put(t,(0,.2,0),0,hands=((-.92,-.25,2.05+.08*fl),(.92,-.25,2.05+.08*fl)),pole=(0,0,-1),look=(.6*wob(t*3),-.1),brow=.15,smile=1,sq=1+.02*fl)
+        q=ss(.25,.62,u); look(mv((.25,-3.1,2.65),(-.1,-2.5,1.1),q),mv((0,0,2.45),(0,0,1.05),q),27)
+    elif n==11:
+        A.put(t,(.48,.35,0),.12,hands=((-1.05,-.30,1.12),(.86,-.12,.98)),look=(-.7,-.3),smile=1,brow=.1); S.put(t,(-.62,.0,0),.12,hands=((-.62,-.1,.62),(.55,-.25,1.02)),look=(.7,.55),smile=1,by=.05,roll=.10+.03*wob(t*4))
+        look(mv((-.2,-4.1,1.1),(-.1,-3.7,1.2),u),(.0,0,1.18),27)
+    elif n in(12,13):
+        crowd(0,(-.1,-.4)); A.put(t,(.62,.35,0),-.42,hands=((-.80,-.72,1.05+.05*wob(t*8)*(n==13)),(.86,-.05,.98)),lean=.20,look=(-.35,-.9),brow=.42,smile=.8,talk=tk('a')); S.put(t,(1.75,.9,0),-.35,look=(-.7,-.4),smile=.2)
+        K.put(t,(-.72,-.35,0),.75 if n==12 else .62,look=(.7,.9),brow=-.35,by=.03,smile=-.6,sq=.94,wide=1.05,lean=-.06)
+        if n==12: look(mv((-.4,-5.2,1.5),(-.2,-4.7,1.4),u),(.05,.2,1.12),24)
+        else: look(mv((-.55,-3.7,.62),(-.45,-3.4,.60),u),(-.06,0,1.05),24,.03)
+    elif n==14:
+        q=ss(.42,.55,u); lf=q*abs(wob(t*13)); A.put(t,(0,.2,0),-.10,hands=((-.58,-.62,1.15),(.86,-.05,.98)) if q<.5 else ((-.45,-.55,.95),(.45,-.55,.95)),lean=mix(.16,-.10,q),look=(-.1,-.7),brow=mix(.42,.0,q),talk=max(tk('a'),(.5+.5*lf)*q),smile=1,sq=1+.05*lf)
+        look(mv((-.25,-2.9,.85),(-.15,-2.45,1.0),u),(0,0,1.52),24,.06)
+    elif n==15:
+        crowd(1); look(mv((-1.0,-3.6,1.1),(.8,-3.6,1.1),u),mv((-.5,1.9,1.05),(.9,1.9,1.05),u),24)
+    elif n==16:
+        lf=abs(wob(t*12)); S.put(t,(0,0,0),.12,hands=((-.62,-.1,.6),(.16,-.60,.86)),talk=.25+.35*lf,look=(-.4,-.2),by=.03,sq=1+.05*lf,roll=.05); O.put(t,(-1.4,1.6,0),.3,talk=.3+.5*lf); M_.put(t,(1.4,1.7,0),-.3,talk=.9-.5*lf)
+        look(mv((0,-2.9,1.1),(0,-2.55,1.12),u),(0,0,1.12),29,fs=2.5)
+    elif n==17:
+        mood(.0,700,sign=.6); P('db'); DB.location=(-.35,-.62,.50+.10*wob(t*4)); DB.rotation_euler=(0,0,0); K.put(t,(0,0,0),.1,hands=((-.35,-.60,.60+.10*wob(t*4)),(.60,-.1,.42)),look=(-.4,-.5),brow=-.35,by=.0,smile=-.8,sq=.98); Sp.location=(0,-.6,5.2); 
+        look(mv((1.9,-7.0,2.6),(1.2,-5.4,2.0),u),mv((0,.6,1.3),(0,.3,1.0),u),25)
+    elif n==18:
+        mood(.0,2400,sign=.6); Lk.data.energy=170; KING.at((0,1.9,.62)); K.put(t,(-.45,-1.6,0),pi-.15,hands=None,smile=0)
+        look(mv((.25,-4.7,1.25),(.1,-4.0,1.15),u),(0,1.4,.72),27)
+    elif n==19:
+        mood(.05,2200); KING.at((.0,-.30,.62)); q=ss(.05,.45,u); K.put(t,(0,.42,0),0,hands=((-.62,-.1,.45),(mix(.62,.12,q),mix(-.2,-.70,q),mix(.95,.70,q))),look=(.1,-.9),brow=-.3,by=.03,smile=.25,wide=1.03,lean=.12)
+        look(mv((-.7,-2.9,1.05),(-.45,-2.4,1.0),u),(.02,.1,.72),29)
+    elif n==20:
+        mood(.05,2600); q=ss(.02,.30,u); ov=q+.10*wob(q*pi)-.0; z=.62+.98*ov; K.put(t,(0,.0,0),0,hands=((-.75,-.2,.9),(.10,-.25*(1-q)-.02,min(1.40,.60+.80*ov))),look=(.1,mix(-.6,1,q)),wide=1.18,by=.07,talk=.75*q,smile=.5,sq=1+.08*q,roll=-.04)
+        KING.at((.10,mix(-.45,-.02,q),min(z,1.55)+.04*wob(t*6)),(0,.10*wob(t*5)*q,0))
+        look(mv((-.6,-3.9,.6),(-.4,-3.5,.62),u),(.05,0,1.08),25,sh(4,.03)*(1-u))
+    elif n==21:
+        mood(.12,1500); KING.at((-1.25,0,.95),(.25*wob(t*1.2),0,0)); [setattr(x,'hide_render',True) for x in KING.cap]; K.put(t,(-.50,.78,0),-.10,hands=((.0,-.62,.62),(.55,-.62,.80)),look=(.75,.10),wide=1.12,by=.06,talk=tk('k')*.8,smile=-.2,lean=.05)
+        look(mv((-1.55,-1.75,1.25),(-1.25,-1.55,1.2),u),mv((-.05,.0,.93),(-.03,.05,.93),u),24)
+    elif n in(22,23):
+        on=1 if (n==23 and t>=52.35) else 0; on=on*(1 if t>52.5 or int(t*24)%2 else .3); mood(max(.04,on),900*(1-on)); P('ph'); KING.at((1.0,1.2,.62),(0,0,.3)); pd=.42*ss(.05,.3,s-1.25)*(n==23); K.put(t,(0,0,0),.10,hands=((-.60,-.1,.45),(.16+pd*.5,-.62,.98-pd)),look=(.2,.1) if on<.5 else (.9,.3),brow=0,by=.03+.05*on,smile=.4 if on<.5 else -.6,wide=1+.2*on,sq=1+.06*on,roll=.0)
+        PH.location=(.24+pd*.5,-.70,1.08-pd); PH.rotation_euler=(0,pd*.6,.10)
+        if n==22: look(mv((-1.3,-3.0,1.0),(-1.0,-2.7,1.0),u),(.05,-.1,.80),28)
+        else: look(mv((.9,-3.3,.9),(.8,-2.9,.9),u),(.05,0,.80),28)
+    elif n==24:
+        q=1 if s>1.15 else 0; S.put(t,(0,0,0),0,hands=((-.60,-.30,.98),(.60,-.30,.98)) if q==0 else ((-.60,-.3,.95),(.32,-.66,1.10)),look=(0,-.25),brow=.34,by=-.01,smile=-.5,talk=tk('f'),lean=.05*q); Lk.data.energy=500
+        if q==0: look(mv((.9,-4.0,.55),(.7,-3.6,.6),s/1.15),(0,0,1.02),27,.04)
+        else: look(mv((0,-2.7,1.10),(0,-2.35,1.12),(s-1.15)/(b-a-1.15)),(0,0,1.10),32,fs=2.5)
+    elif n==25:
+        P('ph'); K.put(t,(0,0,0),.05,hands=((-.55,-.35,.62),(.42,-.52,.50)),look=(.2,.45),by=.05,brow=-.25,smile=-.4,talk=tk('k'),wide=1.08,lean=-.04); PH.location=(.44,-.60,.55); PH.rotation_euler=(.4,.4,.2); KING.at((-.8,1.3,.62),(0,0,-.2))
+        look(mv((.25,-3.0,1.0),(.15,-2.6,.92),u),(.02,0,.76),29)
+    elif n==26:
+        mood(mix(.75,.22,ss(0,.8,u)),300); S.put(t,(0,0,0),0,hands=((-.56,-.2,.7),(.30,-.62,.95)),look=(0,-.1),brow=-.12,by=.0,smile=.45 if s>2.3 else -.1,talk=tk('f'),lean=.08)
+        look(mv((0,-2.75,1.05),(0,-1.95,1.12),u),(0,0,1.13),34)
+    elif n==27 or n==29:
+        kn=[66.12-.0,66.36,66.6]; mood(.10,0,door=1.0 if (n==29 or s>1.5 or 1.3<s<1.4) else 0); P('sil')
+        SIL.location=(DX+.03*wob(t*2),4.785,.03*wob(t*3)); hk=0 if n==27 else .06*wob(t*9); SH.location=(.46+hk,0,2.0); SIL.scale=(.92,1,.97)
+        for o in props['sil']: o.hide_render=False
+        HAND.rotation_euler=(0,.55*ss(.55,.7,u)*abs(wob(t*8)) if n==29 else 0,0)
+        if n==27: look(mv((2.6,-1.4,1.5),(3.3,.9,1.7),ss(0,1,u)),(DX-.05,4.9,1.85),28)
+        else: look(mv((DX-.5,.75,1.55),(DX-.25,1.75,1.75),u),(DX-.03,4.9,1.90),26,sh(5,.05))
+    elif n==28:
+        mood(.32,400,door=0); j=ss(0,.12,u); K.put(t,(-.55,-.1,0),mix(0,.35,j),hands=((-.42,-.45,1.02),(.42,-.45,1.02)),look=(.9,.3),wide=1.25,by=.08,smile=-.8,sq=1+.08*j*(1-u)); S.put(t,(.55,.1,0),mix(0,.35,j),hands=((-.40,-.55,1.15),(.40,-.55,1.15)),look=(.9,.2),wide=1.2,by=.07,brow=-.3,talk=.5*j,sq=1+.05*j*(1-u))
+        look(mv((0,-4.0,1.05),(0,-3.4,1.02),u),(0,0,.98),25,sh(6,.02))
+    else:
+        use.discard('sign'); P('fin'); q=t-70.15; fk=lambda a:0 if q<a else (1 if q>a+.55 else (1 if int((q-a)*24)%4<2 else .15)); e=fk(.35); g=ss(.75,1.25,q); g2=g*(1+.16*wob(min(1,max(0,(q-.95)/.6))*pi*2)*(1-ss(.95,1.6,q)))
+        mood(.02,0,ep=e*(.92+.08*wob(t*40)),two=ss(.6,.9,q),sign=.35); TWO.scale=(1+.35*(1-g),1,max(.01,g2)); TWO.location=(0,1.5,0); PUDO.scale=(1.75*ss(.5,1.0,q)+.01,1.05*ss(.5,1.0,q)+.01,.02)
+        for j,o in enumerate(DRIP): X=-1.0+j*.25; pz=(q*.55+j*.37)%1; o.location=(X,1.22,mix(1.0+.9*abs(wob(j*2.1)),.03,pz**2) if q>1.2 else -5); o.scale=(.035,.035,.06+.05*pz)
+        pk=ss(1.55,1.95,q); K.put(t,(mix(.7,1.0,pk),mix(1.9,.35,pk),0),-.2,hands=((-.55,-.45,.85),(.62,-.25,1.02+.08*wob(t*9)*pk)),look=(-.05,.1),by=.05,wide=1.08,talk=tk('k'),smile=.8,roll=-.06)
+        if pk<=0: K.show(False)
+        Lf.data.energy=160*pk+75; look(mv((-.1,-6.6,1.5),(0,-5.8,1.55),ss(0,1,u)),(.05,2.0,2.15),37)
+    for k,v in props.items():
+        for o in v: o.hide_render=k not in use
+    if n in(27,29): 
+        pass
+    F_=F
+sc.render.engine='CYCLES'; cy=sc.cycles; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.08; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'; cy.denoising_quality='BALANCED'
+cy.max_bounces=2; cy.diffuse_bounces=1; cy.glossy_bounces=1; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=3; cy.sample_clamp_direct=12; cy.seed=1; cy.use_light_tree=True
+r=sc.render; r.use_persistent_data=True; r.resolution_x=W; r.resolution_y=H; r.fps=FPS; r.image_settings.color_mode='RGB'
+sc.view_settings.look='AgX - High Contrast'; sc.view_settings.exposure=.45
+exec(os.environ.get('X',''))
+print('SETUP',round(time.time()-T0,1),len(sc.objects),flush=True)
+for f in FRAMES:
+    fp=f'{OUT}/{f:04d}.png'
+    if os.path.exists(fp): continue
+    t0=time.time(); pose(f); r.filepath=fp; bpy.ops.render.render(write_still=True); print('FR',f,round(time.time()-t0,1),flush=True)
