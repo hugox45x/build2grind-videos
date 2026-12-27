@@ -1,0 +1,47 @@
+exec(open('../fg/audio.py').read().split('# hook')[0].replace('groove(4.6,31.7)',''))
+S=dict(SH)
+# hook
+pad([33,39,45,51],0,22.4,.12)
+for q in(.02,.26,.5,1.15,1.4): add(fx,knock(),q,1.0)
+add(fx,boom(),0,.7)
+for q in np.arange(2.3,11.6,.55): add(fx,boom(.25,50,15),q,.32)
+for q in np.arange(4.45,6.9,.145): add(fx,lp(rg.standard_normal(1400),1500)*np.exp(-np.arange(1400)/260),q,.35)
+for q in(4.45,5.03,5.6,6.17): add(fx,whoosh(.35),q,.3)
+add(fx,pop(900),8.15,.35); add(fx,pop(1300),8.27,.3)
+x=T(.45); add(fx,np.sin(2*np.pi*np.cumsum(700-480*(x/.45))/sr)*np.minimum(1,(.45-x)/.1),9.8,.14); add(fx,pop(180),10.08,.7); add(fx,pop(500),11.0,.2)
+add(fx,knock(),11.72,1.3); add(fx,boom(2.2,38,1.8),11.75,.95)
+for q in(12.2,12.6,13.0): add(fx,boom(.35,60,12),q,.55)
+for q in np.arange(16,22,.6): add(fx,boom(.25,50,15),q,.28)
+add(fx,pop(300),20.3,.25)
+# reps comedy
+groove(22.5,26.45); 
+for q in np.arange(22.5,24.6,1.96): add(fx,whoosh(.5),q+.3,.3)
+for q in np.arange(24.7,26.45,.571): add(fx,whoosh(.25),q,.35); add(fx,pop(260),q+.25,.3)
+x=T(.9); add(fx,np.sin(2*np.pi*np.cumsum(260-120*(x/.9))/sr)*np.exp(-x*2),26.55,.22)
+for j in range(9): add(fx,pop(900+120*(j%3)),28.4+j*.33,.07)
+# sad reveal
+pad([33,45,48,52],31.3,40.0,.13)
+for k,q in enumerate(np.arange(33.4,47.6,.62)):
+    if not 39.9<q<42.6: add(mu,pl(hz([69,72,76,72,67,71,74,71][k%8]),1.4,2.6),q,.085)
+add(fx,boom(2.2,36,1.8),35.2,.6); add(fx,boom(),40.0,.9); add(fx,metal(1.2),40.0,.07); pad([32,38,44],40,42.8,.13); pad([41,48,53,57],42.7,48.4,.11); add(fx,pop(500),47.2,.25)
+# show day
+groove(48.5,S['pale'])
+def cheer(a,e,g):
+    n=int((e-a)*sr); x=np.arange(n)/sr; y=hp(lp(rg.standard_normal(n),2200),500)*(.75+.25*np.sin(2*np.pi*3.1*x))*np.clip(x/.25,0,1)*np.clip((e-a-x)/.35,0,1); add(fx,y,a,g)
+cheer(48.6,51.3,.13); cheer(T11+1.9,S['plate']+.6,.16); cheer(S['cheer']-.1,S['pale']+.3,.24)
+add(fx,metal(1.4),S['plate'],.14); add(fx,boom(1.6,40,3),S['plate'],.8)
+pad([32,38,44,50],S['pale']-.1,S['fin'],.16)
+x=T(1.2); add(fx,np.sin(2*np.pi*3200*x)*np.minimum(1,x/.3)*np.exp(-x*1.5),S['pale'],.035)
+for q in np.arange(S['pale'],S['unrack'],.62): add(fx,boom(.3,50,14),q,.42); add(fx,boom(.3,46,14),q+.2,.3)
+add(fx,boom(2.4,34,1.6),S['plate2'],.8); add(fx,boom(2.8,32,1.3),S['coco'],1.0); add(fx,whoosh(.6),S['eyes']+.6,.3)
+add(fx,metal(1.0),S['unrack'],.16)
+l=S['fin']-S['unrack']; x=T(l); add(fx,np.sin(2*np.pi*np.cumsum(120+700*(x/l)**2)/sr)*(x/l)**1.5,S['unrack'],.20); add(fx,lp(rg.standard_normal(len(x)),160)*(x/l)**1.5,S['unrack'],2.2)
+Fz=S['fin']; add(fx,boom(3,30,1.1),Fz,1.3); add(fx,metal(1.8),Fz,.30); add(fx,knock(),Fz,1.2)
+for q in(.55,.67,.83,1.0): add(fx,zap(),Fz+q,.35)
+x=T(.6); add(fx,np.sin(2*np.pi*np.cumsum(120+380*(x/.6)**1.5+30*np.sin(2*np.pi*14*x))/sr)*np.sin(np.pi*x/.6),Fz+1.0,.28)
+for q in np.arange(Fz+1.7,DUR-.3,.31): add(fx,pop(rg.uniform(500,900)),q,.05)
+groove(Fz+1.5,DUR-.25,.9)
+for c in CUTS[12:24]: add(fx,whoosh(.3),c-.16,.13)
+m=mu*.55+fx*.8; m=np.tanh(m*.9)*np.clip((DUR-t)/.3,0,1)
+g=np.ones(N); i=int((Fz-.12)*sr); g[i:int(Fz*sr)]=0; m*=g   # breath of silence before the impact
+w=wave.open('bed.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr);w.writeframes((m/abs(m).max()*.88*32767).astype('<i2').tobytes())

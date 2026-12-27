@@ -1,0 +1,128 @@
+BIG=Bar(1.25,.66,2,False,IRON2,.045,'150'); 
+BL=[]
+for i,(x,y,r,m) in enumerate([(4.25,2.05,.36,RED),(6.1,2.0,.40,TEAL),(5.65,2.95,.44,SEED),(4.65,3.0,.42,PINK),(6.55,1.2,.30,SEED)]):
+    BL.append(ball(r,(x,y,r),m)); q=cyl(r*1.012,.035,(x,y,r),WHITE,None,(.4*i,.3+i,0),.005); BL.append(q)
+SWM=mat('sweat',(.35,.75,1),.1); SW=[ball(.028,(0,0,-3),SWM,None,(.8,.8,1.5),12) for _ in range(6)]
+BAN=[box((.34,.03,.10),(.20,-.455,.60),WHITE,A.b,.02,(.25,0,.35+q)) for q in(0,)]+[cyl(.155,.20,(0,0,0),WHITE,None,(0,0,0),.02)]
+STARS=[ball(.05,(0,0,-3),SEED,None,(1,1,1),8) for _ in range(5)]
+ZM={'run':1.15,'enter':1.2,'stage':1.12,'cheer':1.25,'dizzy':1.12,'lift':1.1}; CN=['']
+bars.append(BIG)
+props.update(balls=BL,sweat=SW,ban=BAN,stars=STARS)
+for m,col in((NE2,(1,.42,.0)),(PUD,(1,.42,.0))): bs(m).inputs['Emission Color'].default_value=(*col,1); bs(m).inputs['Base Color'].default_value=(.25,.1,0,1)
+Lg.data.color=(1,.5,.08)
+def balled(x):
+    for q in x.arm+x.leg:
+        for o in q.all: o.hide_render=True
+def pose(f):
+    t=f/FPS; i=max(k for k in range(len(SH)) if t>=CUTS[k]-1e-6); a,b=CUTS[i],CUTS[i+1]; u=(t-a)/(b-a); s=t-a; n=SH[i][0]; CN[0]=n
+    tk=lambda c: AMP[c][min(f,len(AMP[c])-1)]; sh=lambda k,q,sp=9:q*noise.noise(V3((t*sp,k*13.7,0))); wob=math.sin
+    use=set(['sign']); P=use.update
+    for x in F.values(): x.show(False)
+    for x in bars: x.show(False)
+    [setattr(x,'hide_render',True) for x in KING.cap]; KING.vis=True; KING.show(False)
+    mood(1); Sp.location=(0,-.6,5.2)
+    KB=-.263
+    def sweat(x,y,z,k=1):
+        P(['sweat'])
+        for j,o in enumerate(SW): p=(t*1.3+j/6)%1; sx=-1 if j%2 else 1; o.location=(x+sx*(.30+.22*p),y-.30,z+.32+.10*math.sin(p*pi)-.28*p*p*2); o.scale=(.03*k,.03*k,.05*k)
+    def crowd(ch,lk=(0,0),d=0):
+        for x,p,r in((O,(-1.75,1.9+d,0),.30),(L,(-.75,2.5+d,0),.12),(M_,(1.60,2.2+d,0),-.20)):
+            q=abs(wob(t*10+x.phase)); up=.35*q*ch; al=x.d['al']; x.put(t,(p[0],p[1],.16*q*ch),r,look=lk,talk=(.4+.5*q)*ch,smile=.9,sq=1+.05*q*ch,by=.04*ch,hands=((-.75,-.15,1.55+up),(.75,-.15,1.55+up)) if ch else None)
+    if n=='door':
+        mood(.10,0,door=1.0); P(['sil']); hk=.07*wob(t*22)*(1 if (t%1.15)<.45 else 0); SIL.location=(DX+.02*wob(t*2),4.785,0); SIL.scale=(.92,1,.97); SH.location if 0 else None
+        bpyS.location=(.46+hk,0,2.0); HAND.rotation_euler=(0,.6*abs(wob(t*9)),0)
+        look(mv((DX-.9,-.6,1.4),(DX-.2,1.5,1.75),ss(0,1,u)),(DX-.03,4.9,1.88),27,sh(5,.06))
+    elif n=='panic':
+        mood(.35,500); K.put(t,(0,0,0),0,hands=((-.40,-.52,.92+sh(1,.06,14)),(.40,-.52,.92+sh(2,.06,14))),look=(.9*wob(t*7),.1),wide=1.22,by=.08,brow=-.3,talk=tk('k'),smile=-.8,sq=1+sh(3,.05,16)); sweat(0,0,.85)
+        look(mv((.1,-2.9,.85),(0,-2.2,.90),u),(0,0,.86),29,sh(4,.03))
+    elif n=='run':
+        mood(.35,500); w_=wob(s*4.4); vx=math.cos(s*4.4); st=t*22; K.put(t,(1.15*w_,0,.10*abs(wob(st))),-.0+.9*(1 if vx>0 else -1),hands=((-.62,-.25+.2*wob(st),1.15),(.62,-.25-.2*wob(st),1.15)),look=(.5,.2),wide=1.2,by=.07,brow=-.3,talk=.8,feet=((-.25,.28*wob(st),.10+.12*max(0,wob(st+1.5))),(.25,-.28*wob(st),.10+.12*max(0,-wob(st+1.5)))),lean=.12); S.put(t,(-.2,2.0,0),.1,hands=((-.42,-.50,1.12),(.42,-.50,1.12)),look=(w_*.8,-.3),wide=1.12,by=.05,smile=-.6); sweat(1.15*w_,0,.85)
+        look((0,-4.6,1.15),(.35*w_,.2,.92),25)
+    elif n=='idea':
+        mood(.45,500); P(['balls']); Sp.location=(5.0,.5,5.2); turn=ss(.30,.45,u); K.put(t,(4.95,.85,0),mix(.55,-.35,turn),hands=((-.60,-.15,.45),(.16,-.60,.62)) if turn<.5 else ((-.60,-.2,.50),(.42,-.35,1.32)),look=(-.7,.2) if turn<.5 else (.25,.5),talk=tk('k'),by=.06*turn,brow=-.2+.2*turn,smile=.8 if turn>.5 else -.5,wide=1.08+.08*turn)
+        look(mv((4.4,-2.7,1.1),(4.6,-2.2,1.05),u),(5.05,1.1,.80),27)
+    elif n=='boule':
+        mood(.50,600); P(['balls']); Sp.location=(5.1,.6,5.2); dr=1-ss(0,.10,u); K.put(t,(5.15,1.75,KB+1.0*dr),-.05,look=(0,0) if s<1.2 else (-.9 if s<1.6 else .9 if s<1.9 else 0,0),wide=1.12,smile=1,by=.05,sq=1-.12*math.exp(-abs(s-.22)*9),blink=False); balled(K)
+        look(mv((4.7,-2.6,.95),(4.95,-.9,.75),ss(.15,1,u)),(5.15,1.8,.52),27)
+    elif n=='enter':
+        mood(.40,300,door=.9); P(['balls']); Sp.location=(DX,2.2,5.2); A.put(t,(DX-.05,3.55,0),0,hands=((-.92,-.1,.80),(.92,-.1,.80)),brow=.45,smile=-.7,look=(-.35,-.2),lean=.06); S.put(t,(2.75,1.3,0),.0,hands=((-.42,-.5,1.12),(.42,-.5,1.12)),look=(.9,.3),wide=1.2,by=.07,smile=-.6)
+        look(mv((3.3,-4.2,1.1),(3.4,-3.5,1.15),u),(3.5,2.0,1.2),25,sh(6,.05)*(1-u))
+    elif n=='loom':
+        mood(.45,300,door=.9); Sp.location=(DX,1.2,5.2); A.put(t,(DX,2.6,0),0,hands=((-.86,-.12,.98),(.86,-.12,.98)),brow=.42,smile=-.6,look=(-.5,-.55),talk=tk('a'),lean=.12)
+        look(mv((3.6,-.7,.85),(3.65,-.25,.95),u),(DX,2.5,1.52),25,.05)
+    elif n=='nerv':
+        mood(.75,200); P(['balls']); Sp.location=(5.0,.5,5.2); S.put(t,(4.25,.55,0),.08,hands=((-.62,-.35,.98+.05*wob(t*6)),(mix(.35,.75,ss(.45,.6,u)),-.5,1.02)),look=(-.6*wob(t*2.2),.45),wide=1.1,by=.05,brow=-.3,talk=tk('f'),smile=.7,sq=1+sh(3,.02,12)); K.put(t,(5.45,2.0,KB),-.15,look=(-.7,.1),wide=1.15,smile=1,by=.05); balled(K); sweat(4.25,.45,1.18,1.1)
+        look(mv((4.35,-3.1,1.1),(4.5,-2.6,1.08),u),(4.72,.7,.98),27)
+    elif n=='find':
+        mood(.85,300); P(['balls']); Sp.location=(5.1,.6,5.2); le=ss(0,.35,u); A.put(t,(4.5,2.55,0),.38,lean=mix(.05,.30,le),hands=((-.80,-.1,.85),(mix(.8,.42,le),mix(-.1,-.78,le),mix(.9,.95,le))),look=(.55,-.9),brow=-.12,by=.03,smile=.3,talk=tk('a')); K.put(t,(5.2,1.25,KB),-.05,look=(-.55 if s<1.6 else 0,.95 if s<1.6 else 0),wide=1.2,by=.06,smile=1,blink=False,sq=1+sh(2,.02,18)); balled(K); sweat(5.2,1.25,.60)
+        look(mv((5.1,-2.9,.75),(5.1,-2.4,.78),u),(4.95,1.7,1.05),25)
+    elif n in('lift','reps','deadpan'):
+        mood(1); sp={'lift':3.2,'reps':11,'deadpan':0}[n]; z=.5-.5*math.cos(s*sp); h=mix(1.02,1.98,z) if n!='deadpan' else 1.30; A.put(t,(0,.25,0),0,hands=((-.50,-.72,h),(.50,-.72,h)),pole=(0,.2,-1),look=(0,.3),brow=.35 if n!='deadpan' else 0,smile=.8,talk=.5*z if n!='deadpan' else 0)
+        K.put(t,(0,-.52,h-.30-.493),0,look=(0,0) if n=='deadpan' else (.7*wob(t*13),.7*wob(t*13+1.6)),wide=1.15 if n!='deadpan' else .95,by=.05 if n!='deadpan' else -.05,brow=0,smile=-.8 if n!='lift' else .8,talk=(.9 if n=='reps' else 0),roll=.0 if n!='reps' else .12*wob(t*8),blink=n=='deadpan',sq=1+(.10*wob(s*sp) if n=='reps' else 0)); balled(K)
+        if n!='deadpan': S.put(t,(-1.55,1.7,0),.4,hands=((-.42,-.5,1.15),(.42,-.5,1.15)),look=(.6,.3),wide=1.15,by=.06,smile=-.7)
+        if n=='lift': look(mv((.9,-4.7,1.0),(.6,-4.2,1.1),u),(0,0,1.32),25)
+        elif n=='reps': look((mix(-.6,-.3,u),-3.3,1.2),(0,0,mix(1.35,1.45,z)),25,.05*wob(s*sp))
+        else: look(mv((0,-3.1,1.32),(0,-2.55,1.32),u),(0,-.4,1.34),29)
+    elif n=='dizzy':
+        mood(.55,600); P(['stars']); K.put(t,(-.45,-.1,0),.15+.05*wob(t*3),look=(.8*wob(t*6),.8*wob(t*6+1.6)),roll=.16*wob(t*3.4),smile=-.6,wide=1.05,hands=((-.70,-.2,.55+.08*wob(t*4)),(.70,-.2,.55-.08*wob(t*4))),blink=False); S.put(t,(.72,.2,0),-.25,hands=((-.40,-.55,.95),(.40,-.55,.95)),look=(-.7,-.4),by=.04,brow=-.35,smile=-.4)
+        for j,o in enumerate(STARS): q=t*3.5+j*2*pi/5; o.location=(-.45+.42*math.cos(q),-.1+.42*wob(q),1.42+.03*wob(q*2)); o.scale=(.045,)*3
+        look(mv((.1,-4.0,1.05),(.05,-3.6,1.0),u),(.08,0,.95),26)
+    elif n=='why':
+        mood(.55,600); K.put(t,(0,0,0),-.12,look=(.45,.40),talk=tk('k'),brow=.28,smile=-.4,hands=((-.62,-.15,.42),(.55,-.45,.72)))
+        look(mv((.2,-2.8,.92),(.12,-2.35,.88),u),(.02,0,.80),29)
+    elif n in('sad','sad2'):
+        q=0 if n=='sad' else 1; mood(.42-.08*q,500); S.put(t,(0,0,0),.10,hands=((-.34,-.60,.92),(.34,-.60,.92)),look=(-.35,-.55) if not q else (0,-.05),brow=-.38,by=.02,smile=-.7,talk=tk('f'),lean=.04)
+        look(mv((.1,-2.8,1.10),(.05,-2.45,1.12),u) if not q else mv((0,-2.4,1.12),(0,-1.95,1.14),u),(0,0,1.12),30)
+    elif n=='flash':
+        mood(.02,3000); P(['db','ban']); tr=sh(1,.05,15); z=.62+.10*ss(.1,.5,u)+tr; A.put(t,(0,.2,0),0,lean=.16,hands=((-.80,-.1,.80),(.42,-.75,z)),look=(.35,-.75),brow=-.40,smile=-1,by=.02,sq=.97+tr*.3); DB.location=(.42,-.62-.12,z-.10); DB.rotation_euler=(0,tr*2,0)
+        j=A.arm[1].j[1]; BAN[1].location=j.location; BAN[1].rotation_euler=A.arm[1].seg[1].rotation_euler
+        look(mv((.7,-4.3,1.0),(.5,-3.7,1.05),u),(.05,0,1.18),25)
+    elif n=='shock':
+        mood(.60,500); j=ss(0,.1,u); K.put(t,(0,0,0),0,hands=((-.72,-.3,.95+.1*j),(.72,-.3,.95+.1*j)),look=(0,0),wide=1.0+.28*j,by=.09*j,talk=tk('k'),smile=-.8,sq=1+.06*j)
+        look(mv((0,-2.9,.85),(0,-2.1,.9),ss(0,.9,u)),(0,0,.84),29,.04)
+    elif n=='beg':
+        mood(.50,500); S.put(t,(.55,.1,0),-.38,hands=((-.12,-.66,1.02+.02*wob(t*7)),(.12,-.66,1.02+.02*wob(t*7))),look=(-.6,-.45),brow=-.40,by=.03,smile=-.6,talk=tk('f'),lean=.14); K.put(t,(-.62,-.15,0),.42,look=(.6,.75),brow=-.25,smile=-.4)
+        look(mv((.1,-3.9,1.05),(.2,-3.2,1.08),u),(.10,0,1.0),26)
+    elif n=='promise':
+        mood(.60,500); K.put(t,(0,0,0),0,hands=((-.60,-.12,.42),(.62,-.20,1.30)),look=(0,.1),brow=-.05,smile=-.15,talk=tk('k'))
+        look(mv((0,-2.9,.92),(0,-2.6,.92),u),(.03,0,.86),29)
+    elif n=='stage':
+        crowd(.6,(0,-.2),.2); P(['bench']); BIG.at((0,.45,1.30)); A.put(t,(0,-.75,0),.0+.0*wob(t),hands=((-.92,-.2,2.0+.08*wob(t*6)),(.92,-.2,2.0+.08*wob(t*6))),pole=(0,0,-1),look=(.5*wob(t*3),.1),smile=1,brow=.1)
+        look(mv((-1.0,-6.4,1.7),(-.3,-5.4,1.5),u),(0,.3,1.35),25)
+    elif n=='shout':
+        A.put(t,(0,0,0),0,hands=((-.92,-.2,1.95+.05*wob(t*8)),(.62,-.75,1.75)),pole=(0,0,-1),look=(0,.1),brow=.30,smile=1,talk=tk('a'),sq=1+.03*tk('a')); crowd(1,(0,0),.4)
+        look(mv((-.2,-3.7,.9),(-.1,-3.1,1.0),u),(0,0,1.50),24,-.05)
+    elif n in('plate','plate2'):
+        q=n=='plate2'; mood(.75 if not q else .18,0 if not q else 1300); Sp.location=(1.2,-.4,5.2); BIG.at((0,.1,1.25),(.15*wob(t*.8),0,0)); 
+        look(mv((3.9,-1.6,1.45),(3.2,-1.1,1.4),u) if not q else mv((3.6,-1.5,1.05),(2.75,-.75,1.20),u),(1.40,.1,1.27),27 if not q else 29,0 if not q else .06)
+    elif n=='cheer':
+        crowd(1); K.put(t,(.45,.9,0),-.1,look=(-.5,.1),smile=-.3,brow=-.2)
+        look(mv((-.9,-3.4,1.2),(.5,-3.4,1.2),u),mv((-.4,1.9,1.15),(.3,1.9,1.15),u),24)
+    elif n=='pale':
+        mood(.40,350); crowd(.8,(0,0),.6); pl=ss(.1,.6,u); S.put(t,(0,0,0),0,hands=((-.40,-.55,1.12),(.40,-.55,1.12)),look=(0,0),wide=1.0+.22*pl,by=.06*pl,brow=-.35,smile=-1,sq=1+sh(1,.02,16)); sweat(0,0,1.22,1.1); Lk.data.color=mv((1,.9,.78),(.45,.65,1),pl)
+        look(mv((0,-3.3,1.08),(0,-2.2,1.14),ss(0,1,u)),(0,0,1.13),30)
+    elif n=='eyes':
+        mood(.40,500); K.put(t,(-.35,.0,0),.0,look=(mix(0,.95,ss(.35,.5,u)),.25),wide=1.15,by=.05,smile=-.5,talk=tk('k'),brow=-.1); q=ss(.25,.6,u); C.put(t,(1.15,1.5,0),-.35,look=(-.5,-.3),brow=.40,by=-.02,smile=.5,hands=((-.3,-.70,.78),(.3,-.70,.72)))
+        look(mv((0,-3.2,.98),(.15,-2.9,.98),u),(.12,.2,.90),27)
+    elif n=='coco':
+        mood(.12,2600); C.put(t,(0,0,0),0,hands=((-.28,-.74,.78),(.28,-.74,.72)),look=(0,-.15),brow=.42,by=-.025,smile=.55,talk=tk('c'),lean=.05)
+        look(mv((.35,-3.6,.75),(.1,-2.7,.88),ss(0,1,u)),(0,0,1.05),29,.04)
+    elif n=='kshout':
+        mood(.75); crowd(0,(0,.1)); K.put(t,(0,-.3,.12*abs(wob(t*9))),0,hands=((-.62,-.35,1.25),(.45,-.62,1.05+.1*wob(t*12))),look=(.1,.2),wide=1.18,by=.08,brow=-.25,talk=max(tk('k'),.15),smile=-.8,lean=.08)
+        look(mv((0,-3.2,.9),(0,-2.3,.92),u),(0,-.2,.90),28,sh(3,.05))
+    elif n=='unrack':
+        mood(.55,900); P(['bench']); fall=ss(.55,.92,u)**2; tr=sh(1,.07,18)*(1-fall); z=mix(mix(2.16,2.02,ss(.1,.5,u)),1.50,fall)+tr*.6; A.put(t,(0,0,0),lie=lie((0,-1.15,1.08)),hands=((-.72,.2,z),(.72,.2,z)),world=True,look=(0,.1),wide=1.25,brow=-.45,by=.06,smile=-1,talk=.75+.25*wob(t*20),feet=((-.55,.95,.35),(.55,.95,.35)))
+        BIG.at((0,.2,z+.04),(0,tr*.9,0)); Lk.data.color=mv((1,.9,.78),(1,.25,.15),ss(.3,.9,u))
+        look(mv((1.5,-3.0,3.6),(.4,-1.7,3.9),ss(0,.9,u)),(0,.35,1.35),27,sh(4,.10)*ss(.3,1,u))
+    else:
+        use.discard('sign'); P(['fin']); q=s; fk=lambda a:0 if q<a else (1 if q>a+.55 else (1 if int((q-a)*24)%4<2 else .15)); e=fk(.55); g=ss(.95,1.45,q); g2=g*(1+.16*wob(min(1,max(0,(q-1.15)/.6))*pi*2)*(1-ss(1.15,1.8,q)))
+        k0=ss(0,.35,q) if q<.35 else 1; mood(.02,0,ep=e*(.92+.08*wob(t*40)),two=ss(.8,1.1,q),sign=.35); TWO.scale=(1+.35*(1-g),1,max(.01,g2)); TWO.location=(0,1.5,0); PUDO.scale=(1.75*ss(.6,1.2,q)+.01,1.05*ss(.6,1.2,q)+.01,.02)
+        for j,o in enumerate(DRIP): X=-1.0+j*.25; pz=(q*.55+j*.37)%1; o.location=(X,1.22,mix(1.0+.9*abs(wob(j*2.1)),.03,pz**2) if q>1.4 else -5); o.scale=(.035,.035,.06+.05*pz)
+        pk=ss(1.3,1.75,q); K.put(t,(mix(.7,1.0,pk),mix(1.9,.35,pk),0),-.2,hands=((-.55,-.45,.85),(.62,-.25,1.02+.08*wob(t*9)*pk)),look=(-.05,.1),by=.05,wide=1.08,talk=tk('k'),smile=.8,roll=-.06)
+        if pk<=0: K.show(False)
+        if q<.3: cam_.clip_end=.2
+        Lf.data.energy=160*pk+75; look(mv((-.1,-6.6,1.5),(0,-5.8,1.55),ss(0,1,u)),(.05,2.0,2.15),37)
+    if not(n=='fin' and s<.3): cam_.clip_end=200
+    for k,v in props.items():
+        for o in v: o.hide_render=k not in use
+    if n=='flash': pass
