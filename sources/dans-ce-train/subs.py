@@ -26,7 +26,6 @@ for i,x in TX.items():
 def toast(a,x): return f"Dialogue: 2,{ts(a)},{ts(a+2.1)},T,,0,0,0,,{{\\move(-500,560,60,560,0,160)\\fad(0,250)}}{x}"
 tb=dict(SH); c2=(tb['chase2']+CUTS[[n for n,_ in SH].index('chase2')+1])/2
 EV+=[toast(B0+.12,"Tom_07 a disparu"),toast(tb['four']+.35,"7 joueurs ont disparu"),toast(c2+.1,"Sam et Lina ont disparu"),toast(BS+.2,"Léo a disparu")]
-EV.append(f"Dialogue: 0,{ts(0)},{ts(DUR)},B,,0,0,0,,{{\\fad(0,0)}} TU T'ASSOIS = TU DISPARAIS ")
 open('s.ass','w').write("""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080

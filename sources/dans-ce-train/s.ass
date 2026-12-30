@@ -84,4 +84,3 @@ Dialogue: 2,0:00:02.88,0:00:04.98,T,,0,0,0,,{\move(-500,560,60,560,0,160)\fad(0,
 Dialogue: 2,0:00:19.18,0:00:21.28,T,,0,0,0,,{\move(-500,560,60,560,0,160)\fad(0,250)}7 joueurs ont disparu
 Dialogue: 2,0:00:33.45,0:00:35.55,T,,0,0,0,,{\move(-500,560,60,560,0,160)\fad(0,250)}Sam et Lina ont disparu
 Dialogue: 2,0:00:55.55,0:00:57.65,T,,0,0,0,,{\move(-500,560,60,560,0,160)\fad(0,250)}Léo a disparu
-Dialogue: 0,0:00:00.00,0:01:13.54,B,,0,0,0,,{\fad(0,0)} TU T'ASSOIS = TU DISPARAIS 
