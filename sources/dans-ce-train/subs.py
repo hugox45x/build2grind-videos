@@ -23,9 +23,6 @@ for i,x in TX.items():
     for j,c in enumerate(ch):
         a=ws[k][1]; k+=n[j]; b=ws[k][1] if k<len(ws) else min(D[i]+.25,ws[-1][2]+.35); b=min(b,ws[k-1][2]+.5)
         EV.append(f"Dialogue: 1,{ts(off[i]+a-.03)},{ts(off[i]+b-.03)},D,,0,0,0,,{{\\fscx70\\fscy70\\t(0,80,\\fscx108\\fscy108)\\t(80,140,\\fscx100\\fscy100)}}{fm(wrap(c))}")
-def toast(a,x): return f"Dialogue: 2,{ts(a)},{ts(a+2.1)},T,,0,0,0,,{{\\move(-500,560,60,560,0,160)\\fad(0,250)}}{x}"
-tb=dict(SH); c2=(tb['chase2']+CUTS[[n for n,_ in SH].index('chase2')+1])/2
-EV+=[toast(B0+.12,"Tom_07 a disparu"),toast(tb['four']+.35,"7 joueurs ont disparu"),toast(c2+.1,"Sam et Lina ont disparu"),toast(BS+.2,"Léo a disparu")]
 open('s.ass','w').write("""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -35,7 +32,6 @@ WrapStyle: 2
 Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV
 Style: D,Poppins SemiBold,104,&H00FFFFFF,&H00080408,&H80000000,0,1,9,4,2,60,60,520
 Style: B,Poppins SemiBold,64,&H00FFFFFF,&H002A1AE0,&H002A1AE0,0,3,14,0,8,40,40,270
-Style: T,Poppins SemiBold,56,&H00FFFFFF,&H50201010,&H50201010,0,3,16,0,7,40,40,0
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """+"\n".join(EV)+"\n")
