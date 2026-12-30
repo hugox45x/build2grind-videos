@@ -1,0 +1,20 @@
+00 K [tense, dramatic] Dans ce train, si tu t'assois… tu disparais.
+01 K [tense] Au-dessus de la porte, le compteur est passé de douze… à onze.
+02 K Et moi… j'allais m'asseoir aussi.
+03 F [urgent whisper] Reste debout ! Et quand les lumières s'éteignent… accroche-toi.
+04 K [tense] Premier tunnel. Noir total. [whispering] Quand ça s'est rallumé… on n'était plus que quatre.
+05 C [cold, slow, menacing] Asseyez-vous… s'il vous plaît.
+06 K [scared] Il n'avait pas de visage. Et à chaque pas qu'il faisait… un siège sortait du sol.
+07 F [shouting] COURS !
+08 K [breathless, fast] Un wagon. Deux wagons. Les sièges surgissaient de partout pour nous attraper !
+09 K [breathless] Plus d'issue. Alors on est montés… sur le toit.
+10 F [screaming] Tunnel ! Baisse-toi !
+11 K [out of breath] On a sauté dans la locomotive. Et là… personne aux commandes.
+12 K [tense] Juste un bouton stop. Sauf que pour appuyer dessus… il fallait s'asseoir.
+13 F [trembling, pleading] Non… fais pas ça.
+14 K [quietly, determined] Je me suis assis.
+15 K [stunned] Et je me suis réveillé… sur le quai. Avec tous les autres. Vivants.
+16 K [realizing] On disparaissait pas. On descendait.
+17 K [horrified whisper] Le vrai piège… c'était de rester debout.
+18 K [panicked] Et Nina… était encore dedans.
+19 K [low, intense] Et toi… tu te serais assis ?
