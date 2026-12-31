@@ -1,0 +1,78 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV
+Style: D,Poppins SemiBold,104,&H00FFFFFF,&H00080408,&H80000000,0,1,9,4,2,60,60,520
+Style: B,Poppins SemiBold,64,&H00FFFFFF,&H002A1AE0,&H002A1AE0,0,3,14,0,8,40,40,270
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 1,0:00:00.07,0:00:01.16,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Dans cette\Nville,
+Dialogue: 1,0:00:01.16,0:00:02.58,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}quand la\N{\c&H4B4BFF&}SIRÈNE{\c&HFFFFFF&} sonne…
+Dialogue: 1,0:00:02.63,0:00:03.31,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H33D6FF&}plus personne
+Dialogue: 1,0:00:03.31,0:00:04.09,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H33D6FF&}ne bouge
+Dialogue: 1,0:00:04.49,0:00:05.16,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Tom…
+Dialogue: 1,0:00:05.16,0:00:06.13,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}a {\c&H4B4BFF&}ÉTERNUÉ
+Dialogue: 1,0:00:07.83,0:00:08.19,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H4B4BFF&}LA MAIN
+Dialogue: 1,0:00:08.19,0:00:09.43,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}l'a emporté\Nlà-haut
+Dialogue: 1,0:00:09.43,0:00:10.47,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}On l'a\N{\c&H4B4BFF&}JAMAIS{\c&HFFFFFF&} revu
+Dialogue: 1,0:00:10.92,0:00:11.37,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et dès que
+Dialogue: 1,0:00:11.37,0:00:12.57,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}la sirène\Ns'arrête…
+Dialogue: 1,0:00:12.57,0:00:13.74,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}tout le\Nmonde {\c&H33D6FF&}REPART
+Dialogue: 1,0:00:13.74,0:00:14.08,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Comme si
+Dialogue: 1,0:00:14.08,0:00:15.01,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}de rien n'était
+Dialogue: 1,0:00:15.34,0:00:16.38,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&HB08CFF&}« T'es\N{\c&HB08CFF&}nouveau, toi.
+Dialogue: 1,0:00:16.38,0:00:17.50,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&HB08CFF&}Alors\N{\c&HB08CFF&}écoute-moi.
+Dialogue: 1,0:00:17.50,0:00:18.62,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&HB08CFF&}Quand ça sonne…
+Dialogue: 1,0:00:18.62,0:00:19.38,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&HB08CFF&}même {\c&H4B4BFF&}TES YEUX,
+Dialogue: 1,0:00:19.38,0:00:20.49,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&HB08CFF&}tu les\N{\c&HB08CFF&}bouges pas »
+Dialogue: 1,0:00:21.34,0:00:22.27,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Le lendemain…
+Dialogue: 1,0:00:22.27,0:00:22.70,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}ça a {\c&H4B4BFF&}SONNÉ
+Dialogue: 1,0:00:22.70,0:00:23.34,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}en plein milieu
+Dialogue: 1,0:00:23.34,0:00:24.17,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}de la route
+Dialogue: 1,0:00:24.41,0:00:25.03,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Le petit frère
+Dialogue: 1,0:00:25.03,0:00:25.49,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}de {\c&HB08CFF&}NINA…
+Dialogue: 1,0:00:25.49,0:00:25.86,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}a lâché
+Dialogue: 1,0:00:25.86,0:00:26.65,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}son {\c&H33D6FF&}BALLON
+Dialogue: 1,0:00:26.65,0:00:27.97,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et il a\Ncouru {\c&H4B4BFF&}APRÈS
+Dialogue: 1,0:00:28.08,0:00:28.64,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&HB08CFF&}MILO,
+Dialogue: 1,0:00:28.64,0:00:29.31,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H4B4BFF&}NON !
+Dialogue: 1,0:00:30.29,0:00:31.09,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Elle l'a {\c&H33D6FF&}POUSSÉ
+Dialogue: 1,0:00:31.09,0:00:31.82,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et la {\c&H4B4BFF&}MAIN…
+Dialogue: 1,0:00:31.82,0:00:33.14,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}l'a prise, {\c&HB08CFF&}ELLE
+Dialogue: 1,0:00:33.33,0:00:34.08,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Alors j'ai couru
+Dialogue: 1,0:00:34.08,0:00:34.99,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et j'ai {\c&H33D6FF&}SAUTÉ…
+Dialogue: 1,0:00:34.99,0:00:35.86,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}sur la {\c&H4B4BFF&}MAIN
+Dialogue: 1,0:00:36.26,0:00:36.96,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}On est montés
+Dialogue: 1,0:00:36.96,0:00:37.39,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Au-dessus
+Dialogue: 1,0:00:37.39,0:00:37.99,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}des {\c&H33D6FF&}TOITS
+Dialogue: 1,0:00:37.99,0:00:38.48,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Au-dessus
+Dialogue: 1,0:00:38.48,0:00:39.42,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}des {\c&H33D6FF&}NUAGES
+Dialogue: 1,0:00:39.77,0:00:40.61,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et là…
+Dialogue: 1,0:00:40.66,0:00:42.03,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}j'ai touché\N{\c&H33D6FF&}LE CIEL
+Dialogue: 1,0:00:42.03,0:00:42.89,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}C'était…
+Dialogue: 1,0:00:42.89,0:00:43.78,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}du {\c&H4B4BFF&}CARTON
+Dialogue: 1,0:00:44.49,0:00:45.43,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Notre ville…
+Dialogue: 1,0:00:45.43,0:00:46.48,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}c'était {\c&H4B4BFF&}UN JOUET
+Dialogue: 1,0:00:46.73,0:00:47.16,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et tous ceux
+Dialogue: 1,0:00:47.16,0:00:48.12,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}qui avaient\N{\c&H33D6FF&}BOUGÉ…
+Dialogue: 1,0:00:48.12,0:00:48.63,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}étaient sur
+Dialogue: 1,0:00:48.63,0:00:49.38,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H4B4BFF&}L'ÉTAGÈRE
+Dialogue: 1,0:00:49.83,0:00:50.87,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H7DF25A&}« Oh…
+Dialogue: 1,0:00:50.87,0:00:52.03,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H7DF25A&}il bouge encore,
+Dialogue: 1,0:00:52.03,0:00:53.15,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}{\c&H7DF25A&}celui-là »
+Dialogue: 1,0:00:53.35,0:00:54.05,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Alors j'ai\Narrêté
+Dialogue: 1,0:00:54.05,0:00:54.89,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}de {\c&H4B4BFF&}RESPIRER
+Dialogue: 1,0:00:55.44,0:00:56.51,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Elle m'a reposé
+Dialogue: 1,0:00:56.51,0:00:57.40,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}À ma place
+Dialogue: 1,0:00:57.40,0:00:58.29,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Comme les {\c&H33D6FF&}AUTRES
+Dialogue: 1,0:00:58.78,0:00:59.23,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Mais depuis
+Dialogue: 1,0:00:59.23,0:00:59.96,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}le début…
+Dialogue: 1,0:00:59.96,0:01:00.48,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}y a {\c&H4B4BFF&}QUELQU'UN
+Dialogue: 1,0:01:00.48,0:01:01.36,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}qui {\c&H4B4BFF&}BOUGE
+Dialogue: 1,0:01:01.36,0:01:02.13,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et la main…
+Dialogue: 1,0:01:02.13,0:01:03.10,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}l'a {\c&H4B4BFF&}JAMAIS{\c&HFFFFFF&} pris
+Dialogue: 1,0:01:03.59,0:01:04.37,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}Et {\c&H33D6FF&}TOI…
+Dialogue: 1,0:01:04.37,0:01:05.08,D,,0,0,0,,{\fscx70\fscy70\t(0,80,\fscx108\fscy108)\t(80,140,\fscx100\fscy100)}tu l'as {\c&H4B4BFF&}VU ?

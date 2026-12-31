@@ -1,0 +1,19 @@
+00 K [tense, dramatic] Dans cette ville, quand la sirène sonne… plus personne ne bouge.
+01 K [whispering, tense] Tom… a éternué.
+02 K [shocked] La main l'a emporté là-haut. On l'a jamais revu.
+03 K [uneasy] Et dès que la sirène s'arrête… tout le monde repart. Comme si de rien n'était.
+04 F [urgent whisper] T'es nouveau, toi. Alors écoute-moi. Quand ça sonne… même tes yeux, tu les bouges pas.
+05 K [tense] Le lendemain… ça a sonné en plein milieu de la route.
+06 K [scared] Le petit frère de Nina… a lâché son ballon. Et il a couru après.
+07 F [screaming] Milo, NON !
+08 K [breathless] Elle l'a poussé. Et la main… l'a prise, elle.
+09 K [determined, fast] Alors j'ai couru. Et j'ai sauté… sur la main.
+10 K [breathless, amazed] On est montés. Au-dessus des toits. Au-dessus des nuages.
+11 K [confused, slow] Et là… j'ai touché le ciel. C'était… du carton.
+12 K [stunned whisper] Notre ville… c'était un jouet.
+13 K [horrified] Et tous ceux qui avaient bougé… étaient sur l'étagère.
+14 G [slow, curious, sing-song little girl] Oh… il bouge encore, celui-là.
+15 K [whispering, terrified] Alors j'ai arrêté de respirer.
+16 K [low] Elle m'a reposé. À ma place. Comme les autres.
+17 K [low, intense] Mais depuis le début… y a quelqu'un qui bouge. Et la main… l'a jamais pris.
+18 K [whispering, intense] Et toi… tu l'as vu ?
