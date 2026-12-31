@@ -1,0 +1,19 @@
+00 K [tense, dramatic] Dans cet ascenseur… ne sors jamais le premier.
+01 K [shocked] On était cinq. Maintenant… on est quatre.
+02 F [shouting, panicked] Plus personne ne sort ! C'est clair ?
+03 K [amazed] Deuxième étage. De l'or. Partout.
+04 K [uneasy] Maya a juste voulu… une pièce.
+05 K [whispering, scared] Et là… j'ai regardé le miroir. On était trois. Mais dans le miroir… on était toujours cinq.
+06 K [moved, uneasy] Troisième étage. Ma chambre. Et ma mère… qui m'attendait.
+07 M [tender, soft, motherly] Léo… viens, mon cœur.
+08 K [tense] J'ai avancé un pied. Un seul.
+09 F [screaming] C'est PAS ta mère !
+10 K [horrified] Ses bras se sont allongés. Elle a attrapé Lina.
+11 K [panicked] Et l'ascenseur… est tombé.
+12 K [breathless] Dix étages. Cinquante. Cent.
+13 K [whispering] Et puis… plus un bruit. Les portes se sont ouvertes.
+14 K [stunned] En face… c'était le même ascenseur. Avec nous dedans.
+15 D [cold, slow, menacing] Sors… le premier.
+16 K [scared] J'ai voulu prendre la main de Nina.
+17 K [horrified whisper] Elle souriait. Comme eux.
+18 K [low, intense] Et toi… tu sors ? Ou tu restes ?
